@@ -1,0 +1,54 @@
+{
+  "step": 3,
+  "timestamp": 1756701531.3750908,
+  "globals": {
+    "simulation_time": 0,
+    "world_events": []
+  },
+  "agents": {
+    "alice": {
+      "id": "alice",
+      "type": "user",
+      "state": {
+        "energy": 100,
+        "mood": "curious",
+        "inventory": {},
+        "memory": []
+      }
+    },
+    "bob": {
+      "id": "bob",
+      "type": "worker",
+      "state": {
+        "energy": 100,
+        "mood": "practical",
+        "inventory": {},
+        "task_queue": [
+          "gather_resources",
+          "build_shelter"
+        ]
+      }
+    },
+    "charlie": {
+      "id": "charlie",
+      "type": "social_coordinator",
+      "state": {
+        "energy": 100,
+        "mood": "social",
+        "inventory": {},
+        "friends": []
+      }
+    }
+  },
+  "environment": {
+    "type": "basic",
+    "state": {
+      "temperature": 20.0,
+      "weather": "sunny",
+      "resources": {
+        "food": 1000,
+        "water": 1000
+      }
+    }
+  }
+}

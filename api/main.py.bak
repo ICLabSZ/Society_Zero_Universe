@@ -1,0 +1,32 @@
+import asyncio
+from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks, APIRouter, BackgroundTasks, Response, File, UploadFile, Request
+from api.components.auth_middleware import AuthMiddleware
+
+
+# FastAPI 事件处理
+# async def lifespan(app: FastAPI):
+#     # 将加载实验的任务放到后台执行
+#     async def initial_experiment_task():
+#         await experiment_manager.load_all_experiments_on_startup()
+#         await experiment_manager.resume_running_experiments()
+#     asyncio.create_task(initial_experiment_task())
+
+#     yield
+#     print("Society0 正在关闭，执行最终的保存...")
+#     await experiment_manager.save_all_on_shutdown()
+
+app = FastAPI(
+    title="Society Zero Simulation API",
+    description="API for running simulations and retrieving data from Society Zero.",
+    version="0.5.0",
+    # lifespan=lifespan
+)
+
+app.add_middleware(AuthMiddleware)
+
+# 在主app中注册router_v4
+# app.include_router(router)
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=False)

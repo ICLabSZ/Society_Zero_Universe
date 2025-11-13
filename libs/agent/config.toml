@@ -1,0 +1,4 @@
+[llm]
+base_url = "http://172.31.198.110:30000/v1"
+model = "openai/qwen3-30b"
+api_key = "empty"

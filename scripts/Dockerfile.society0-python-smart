@@ -1,0 +1,118 @@
+# Dockerfile.society0-python-smart
+# 智能网络配置版本：针对混合网络环境优化
+
+# 1. 声明构建参数以接收代理设置
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
+ARG NO_PROXY
+
+# Society0 Custom Python Environment for Docker Sandbox - Smart Network Version
+FROM python:3.12-slim as base
+
+# 2. 将参数设置为环境变量
+ENV http_proxy=${HTTP_PROXY}
+ENV https_proxy=${HTTPS_PROXY}
+ENV no_proxy=${NO_PROXY}
+
+# 设置环境变量
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    DEBIAN_FRONTEND=noninteractive \
+    PATH="/home/sandbox/.local/bin:$PATH"
+
+# Stage 1: 系统依赖安装 - 不使用代理访问国内镜像源
+FROM base as system-deps
+# 清除代理设置以访问国内镜像源
+ENV http_proxy=
+ENV https_proxy=
+ENV no_proxy=
+
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    git \
+    vim \
+    htop \
+    wget \
+    unzip \
+    procps \
+    && apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# 创建用户
+RUN useradd -m -s /bin/bash sandbox && \
+    mkdir -p /home/sandbox/.local/bin && \
+    chown -R sandbox:sandbox /home/sandbox
+
+# Stage 2: UV安装 - 使用代理访问GitHub
+FROM system-deps as uv-install
+# 恢复代理设置访问GitHub
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
+ENV http_proxy=${HTTP_PROXY}
+ENV https_proxy=${HTTPS_PROXY}
+
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Stage 3: Python包安装 - 使用代理访问PyPI
+FROM uv-install as python-packages
+# 使用代理访问PyPI（如果PyPI也需要代理的话）
+RUN /root/.local/bin/uv pip install --system \
+    "openai" \
+    "chromadb>=1.1.0,<1.2.0" \
+    "json-repair" "networkx" "ollama" "PyYAML" "jmespath" \
+    "numpy" "pandas" "matplotlib" "scipy" "seaborn" "plotly" \
+    "requests" "httpx" "fastapi" "pydantic" "uvicorn" \
+    "beautifulsoup4" "lxml" "openpyxl" \
+    "jupyter" "ipython" "pytest" "black" "isort" "flake8" \
+    "python-dateutil" "pytz" "pillow" "tqdm" "python-dotenv" "click" "rich" "typer"
+
+# Stage 4: ChromaDB预加载
+FROM python-packages as chromadb-preload
+RUN python - <<'PY'
+import chromadb
+client = chromadb.PersistentClient(path="/tmp/chroma_preload", settings=chromadb.get_settings())
+col = client.get_or_create_collection("preload_col")
+col.add(documents=["hello"], metadatas=[{"key": "value"}], ids=["0"])
+print("✅ Preloaded ONNX model and collection")
+PY
+
+RUN python - <<'PY'
+import chromadb
+client = chromadb.PersistentClient(path="/tmp/chroma_test")
+col = client.get_or_create_collection("test_col")
+col.add(documents=["test"], metadatas=[{"a":1}], ids=["id1"])
+res = col.query(query_texts=["test"], n_results=1)
+print("✅ Chroma test query successful:", res)
+PY
+
+# Stage 5: 为sandbox用户安装UV
+FROM chromadb-preload as user-setup
+RUN su - sandbox -c "curl -LsSf https://astral.sh/uv/install.sh | sh"
+
+# Final stage
+FROM user-setup as final
+
+# 创建工作区目录并设置权限
+RUN mkdir -p /workspace/{data,src,tests,notebooks,output} && \
+    chown -R sandbox:sandbox /workspace
+
+# 最终切换到 sandbox 用户作为默认运行时用户
+USER sandbox
+
+# 设置工作目录
+WORKDIR /workspace
+
+# 为 Python 开发添加环境变量
+ENV PYTHONPATH="/workspace/src"
+ENV JUPYTER_ENABLE_LAB=yes
+
+# 添加镜像元数据标签
+LABEL maintainer="society0"
+LABEL description="Custom Python environment for Society0 with smart network configuration"
+LABEL version="2.1.0-smart-network"
+
+# 默认命令，用于保持容器在前台运行
+CMD ["tail", "-f", "/dev/null"]

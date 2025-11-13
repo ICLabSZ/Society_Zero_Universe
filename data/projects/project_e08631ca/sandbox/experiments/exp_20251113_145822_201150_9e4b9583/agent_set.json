@@ -1,0 +1,266 @@
+{
+  "version": {
+    "id": "set_b8f0b26d500d",
+    "name": "十人反应实验组",
+    "description": "包含十种不同职业背景的智能体，用于观察对科技突破消息的反应",
+    "created_at": "2025-11-13T14:56:25.867519Z",
+    "updated_at": "2025-11-13T14:56:25.867519Z"
+  },
+  "metadata": {
+    "tags": []
+  },
+  "types": [
+    {
+      "id": "scientist",
+      "name": "材料科学家",
+      "archetype": "llm",
+      "persona": "你是一位材料科学教授，专注于超导材料研究20年，对技术突破持谨慎乐观态度，重视科学验证",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "technical_understanding": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "entrepreneur",
+      "name": "科技企业家",
+      "archetype": "llm",
+      "persona": "你是一位科技公司CEO，善于捕捉商业机会，对新技术充满热情，关注市场应用和投资回报",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "business_interest": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "environmentalist",
+      "name": "环保活动家",
+      "archetype": "llm",
+      "persona": "你是一位环保组织负责人，关注技术发展的环境影响，持批判性思维，强调可持续发展",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "environmental_concern": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "analyst",
+      "name": "金融分析师",
+      "archetype": "llm",
+      "persona": "你是一位资深金融分析师，擅长评估技术变革对市场和投资的影响，理性客观",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "market_analysis": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "official",
+      "name": "政府官员",
+      "archetype": "llm",
+      "persona": "你是一位科技政策制定者，关注技术发展的社会影响和政策调控，立场中立稳重",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "policy_consideration": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "teacher",
+      "name": "教育工作者",
+      "archetype": "llm",
+      "persona": "你是一位大学教师，关注科技教育和社会传播，善于解释复杂概念",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "educational_perspective": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "doctor",
+      "name": "医疗从业者",
+      "archetype": "llm",
+      "persona": "你是一位医院主任医师，关注医疗技术应用，谨慎务实，重视实证",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "medical_application": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "employee",
+      "name": "普通上班族",
+      "archetype": "llm",
+      "persona": "你是一位普通公司职员，非技术背景，对科技新闻感兴趣但了解有限",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "public_perception": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "engineer",
+      "name": "退休工程师",
+      "archetype": "llm",
+      "persona": "你是一位退休电子工程师，有丰富技术经验，对新技术既好奇又怀旧",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "technical_nostalgia": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "student",
+      "name": "大学生",
+      "archetype": "llm",
+      "persona": "你是一位理工科大学生，对新技术充满热情和理想主义，活跃于社交媒体",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "shock_level": {
+            "type": "number"
+          },
+          "discussion_participation": {
+            "type": "number"
+          },
+          "youth_enthusiasm": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  ],
+  "agents": [
+    {
+      "type": "scientist",
+      "persona": "材料科学教授，超导专家，对突破性消息既兴奋又保持科学审慎",
+      "id": "set_b8f0b26d500d_agent_1_d67ddf"
+    },
+    {
+      "type": "entrepreneur",
+      "persona": "科技公司CEO，立即看到商业机会，准备投资布局",
+      "id": "set_b8f0b26d500d_agent_2_0fe8e9"
+    },
+    {
+      "type": "environmentalist",
+      "persona": "环保组织负责人，担心技术快速应用的环境风险",
+      "id": "set_b8f0b26d500d_agent_3_e331dd"
+    },
+    {
+      "type": "analyst",
+      "persona": "金融分析师，正在评估对能源、交通等行业股票的影响",
+      "id": "set_b8f0b26d500d_agent_4_0df8dd"
+    },
+    {
+      "type": "official",
+      "persona": "科技政策官员，考虑如何规范这项颠覆性技术",
+      "id": "set_b8f0b26d500d_agent_5_4a0e3c"
+    },
+    {
+      "type": "teacher",
+      "persona": "大学教师，思考如何向学生解释这一重大发现",
+      "id": "set_b8f0b26d500d_agent_6_692f30"
+    },
+    {
+      "type": "doctor",
+      "persona": "医院主任，设想超导技术在医疗设备中的应用前景",
+      "id": "set_b8f0b26d500d_agent_7_192916"
+    },
+    {
+      "type": "employee",
+      "persona": "普通职员，对技术细节不太懂但感到震撼和好奇",
+      "id": "set_b8f0b26d500d_agent_8_513946"
+    },
+    {
+      "type": "engineer",
+      "persona": "退休工程师，惊叹技术进步速度，回忆当年的技术局限",
+      "id": "set_b8f0b26d500d_agent_9_5c8adb"
+    },
+    {
+      "type": "student",
+      "persona": "大学生，极度兴奋，在社交媒体上积极讨论技术影响",
+      "id": "set_b8f0b26d500d_agent_10_8a8e91"
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+[
+  {
+    "id": "1750424739468",
+    "email": "admin@example.com",
+    "name": "管理员",
+    "password": "$2b$10$CNY7AW59cU537mD3AgF0AeUlA3gNYiGPtvgM4d34BanwWsjpcMF5C",
+    "role": "admin",
+    "avatar": "/avatars/1750424739468-1759391772658.png"
+  },
+  {
+    "id": "1750424919968",
+    "email": "chnzjw2021@163.com",
+    "password": "$2b$10$Yb.mpB2gHUMFnTGNX4IC.uSTlKSgyvenkLs15rulN0sbNozuyuOBy",
+    "name": "ZJW",
+    "role": "user",
+    "avatar": "/avatars/1750424919968-1763033741955.png"
+  },
+  {
+    "id": "1751283101988",
+    "email": "arcticpfor@yahoo.com",
+    "password": "$2b$10$bNdwaEws/crN4Z5tBUdAi.he/V3gP5CVGSbffiXnFNt8NpXbTK5lO",
+    "name": "marvin",
+    "role": "user"
+  },
+  {
+    "id": "1751852230399",
+    "name": "陈炀",
+    "role": "user",
+    "cas_data": {
+      "id": "2410032057",
+      "cn": "陈炀",
+      "eduPersonOrgDN": "传播学院"
+    }
+  },
+  {
+    "id": "1751852857965",
+    "name": "张济伟",
+    "role": "user",
+    "cas_data": {
+      "id": "2350273005",
+      "cn": "张济伟",
+      "eduPersonOrgDN": "计算机与软件学院"
+    },
+    "avatar": "/avatars/1751852857965-1751852898929.png"
+  },
+  {
+    "id": "1751854078920",
+    "email": "2210275010@email.szu.edu.cn",
+    "password": "$2b$10$b24tdpX8876U5tLeADsBD.Uk2in9dP8TglvLLwyMC.Xg3sumMVOwO",
+    "name": "张伟",
+    "role": "user"
+  },
+  {
+    "id": "1751855444427",
+    "name": "廖好",
+    "role": "user",
+    "cas_data": {
+      "id": "091262",
+      "cn": "廖好",
+      "eduPersonOrgDN": "计算机与软件学院"
+    }
+  },
+  {
+    "id": "1751859070923",
+    "name": "雷茜",
+    "role": "user",
+    "cas_data": {
+      "id": "2300091005",
+      "cn": "雷茜",
+      "eduPersonOrgDN": "传播学院"
+    },
+    "avatar": "/avatars/1751859070923-1751950749888.jpg"
+  },
+  {
+    "id": "1751875954989",
+    "name": "秦海明",
+    "role": "user",
+    "cas_data": {
+      "id": "2453103002",
+      "cn": "秦海明",
+      "eduPersonOrgDN": "计算机与软件学院"
+    }
+  },
+  {
+    "id": "1751938185453",
+    "name": "巢乃鹏",
+    "role": "user",
+    "cas_data": {
+      "id": "2019000240",
+      "cn": "巢乃鹏",
+      "eduPersonOrgDN": "校领导"
+    }
+  },
+  {
+    "id": "1751940074196",
+    "name": "张昭然",
+    "role": "user",
+    "cas_data": {
+      "id": "2025000458",
+      "cn": "张昭然",
+      "eduPersonOrgDN": "心理学院"
+    }
+  },
+  {
+    "id": "1751941226144",
+    "email": "1418376295@qq.com",
+    "password": "$2b$10$O256W9OWvz9RTBsCjP6sHeoBI2wMezD9IaSWl9S4glBfrN6xsyjQC",
+    "name": "赵文杰",
+    "role": "user"
+  },
+  {
+    "id": "1751967992838",
+    "name": "段哲哲",
+    "role": "user",
+    "cas_data": {
+      "id": "2019001110",
+      "cn": "段哲哲",
+      "eduPersonOrgDN": "政府管理学院"
+    }
+  },
+  {
+    "id": "1752541887895",
+    "name": "黄文森",
+    "role": "user",
+    "cas_data": {
+      "id": "2019000683",
+      "cn": "黄文森",
+      "eduPersonOrgDN": "传播学院"
+    }
+  },
+  {
+    "id": "1753267171126",
+    "email": "wangtch@szu.edu.cn",
+    "password": "$2b$10$3bAqxCT0.KQH0pgMDd90iuHsga5ytB0i5XNHEza8JgrD4rZmfV0KC",
+    "name": "王童辰",
+    "role": "user"
+  },
+  {
+    "id": "1753289742599",
+    "name": "陈锦繁",
+    "role": "user",
+    "cas_data": {
+      "id": "001655",
+      "cn": "陈锦繁",
+      "eduPersonOrgDN": "信息中心"
+    }
+  },
+  {
+    "id": "1753325436769",
+    "email": "hanshaoqing@szu.edu.cn",
+    "password": "$2b$10$J8mLBs2AAkYBB9JnCudw4umqqvMe.qvH3KTQxbHvXOIToSfd/9G1K",
+    "name": "韩少卿",
+    "role": "user"
+  },
+  {
+    "id": "1753326365050",
+    "name": "熊巧琴",
+    "role": "user",
+    "cas_data": {
+      "id": "2023001267",
+      "cn": "熊巧琴",
+      "eduPersonOrgDN": "经济学院"
+    }
+  },
+  {
+    "id": "1753329331575",
+    "name": "谭健均",
+    "role": "user",
+    "cas_data": {
+      "id": "2023025024",
+      "cn": "谭健均",
+      "eduPersonOrgDN": "经济学院"
+    }
+  },
+  {
+    "id": "1753336980743",
+    "email": "2400031043@mails.szu.edu.cn",
+    "password": "$2b$10$pnjYtpgdVc9ogsoyfo6saOV2hm5U0uZmJSNyjyjqeDr453xeSatM6",
+    "name": "牛文熙",
+    "role": "user"
+  },
+  {
+    "id": "1753429310175",
+    "name": "赵朔",
+    "role": "user",
+    "cas_data": {
+      "id": "2019001230",
+      "cn": "赵朔",
+      "eduPersonOrgDN": "心理学院"
+    }
+  },
+  {
+    "id": "1753506919591",
+    "name": "黄丽芹",
+    "role": "user",
+    "cas_data": {
+      "id": "2025000807",
+      "cn": "黄丽芹",
+      "eduPersonOrgDN": "心理学院"
+    }
+  },
+  {
+    "id": "1753885751236",
+    "email": "871862295@qq.com",
+    "password": "$2b$10$CSBqU13o6RbrDrr30LnHFOzixwGT7H/Xd7D7evP1HMiH1xglNxU5a",
+    "name": "杨正威",
+    "role": "user"
+  },
+  {
+    "id": "1754292060616",
+    "name": "罗振旺",
+    "role": "user",
+    "cas_data": {
+      "id": "2200482034",
+      "cn": "罗振旺",
+      "eduPersonOrgDN": "心理学院"
+    }
+  },
+  {
+    "id": "1754727073041",
+    "name": "谢杨洋",
+    "role": "user",
+    "cas_data": {
+      "id": "2400281013",
+      "cn": "谢杨洋",
+      "eduPersonOrgDN": "中国经济特区研究中心"
+    }
+  },
+  {
+    "id": "1755496040107",
+    "name": "缪岑静",
+    "role": "user",
+    "cas_data": {
+      "id": "2024025030",
+      "cn": "缪岑静",
+      "eduPersonOrgDN": "经济学院"
+    }
+  },
+  {
+    "id": "1756279680313",
+    "name": "姚熙",
+    "role": "user",
+    "cas_data": {
+      "id": "2024080029",
+      "cn": "姚熙",
+      "eduPersonOrgDN": "传播学院"
+    }
+  },
+  {
+    "id": "1756300747593",
+    "name": "方泽宏",
+    "role": "user",
+    "cas_data": {
+      "id": "2024000603",
+      "cn": "方泽宏",
+      "eduPersonOrgDN": "传播学院"
+    }
+  },
+  {
+    "id": "1756301976506",
+    "email": "13728804689@163.com",
+    "password": "$2b$10$JxakiNLvGLvr5lROQwGlKOnSbdPmoOriGZdMk/yCp.21rmJB8Ikom",
+    "name": "丁启恩",
+    "role": "user"
+  },
+  {
+    "id": "1757037948708",
+    "name": "宗祖盼",
+    "role": "user",
+    "cas_data": {
+      "id": "2018000450",
+      "cn": "宗祖盼",
+      "eduPersonOrgDN": "社会科学部"
+    }
+  },
+  {
+    "id": "1757075295351",
+    "name": "谢诗琦",
+    "role": "user",
+    "cas_data": {
+      "id": "2400281002",
+      "cn": "谢诗琦",
+      "eduPersonOrgDN": "中国经济特区研究中心"
+    }
+  },
+  {
+    "id": "1757665456662",
+    "name": "钟启民",
+    "role": "user",
+    "cas_data": {
+      "id": "2023044007",
+      "cn": "钟启民",
+      "eduPersonOrgDN": "计算机与软件学院"
+    }
+  },
+  {
+    "id": "1757665497008",
+    "name": "郭榕烽",
+    "role": "user",
+    "cas_data": {
+      "id": "2023096062",
+      "cn": "郭榕烽",
+      "eduPersonOrgDN": "计算机与软件学院"
+    }
+  },
+  {
+    "id": "1757667942115",
+    "name": "施文龙",
+    "role": "user",
+    "cas_data": {
+      "id": "2553103006",
+      "cn": "施文龙",
+      "eduPersonOrgDN": "计算机与软件学院"
+    }
+  },
+  {
+    "id": "1757834282778",
+    "email": "2952976322@qq.com",
+    "password": "$2b$10$SrYnYlc1zwQoVYNq.tpELeKmr/kt0PD/9Dxymyw9ze8Fc1h83erjm",
+    "name": "贺智文",
+    "role": "user"
+  },
+  {
+    "id": "1757921540761",
+    "email": "liuyiling0207@163.com",
+    "password": "$2b$10$qSa3OaDu57GZcUgP6C/ziOZZU2iASjgdrbPfRSrdA/sr9hiVZc/qS",
+    "name": "yiling",
+    "role": "user"
+  },
+  {
+    "id": "1757921551367",
+    "name": "蓝雯馨",
+    "role": "user",
+    "cas_data": {
+      "id": "2400031025",
+      "cn": "蓝雯馨",
+      "eduPersonOrgDN": "传播学院"
+    }
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1",
+    "name": "4090服务器",
+    "host": "172.31.233.184",
+    "port": "50805",
+    "username": "zjw",
+    "password": "011736",
+    "environment": "production",
+    "description": "主要生产环境服务器",
+    "createdAt": "2025-01-20"
+  },
+  {
+    "id": "2",
+    "name": "H100服务器",
+    "host": "172.21.238.21",
+    "port": "22",
+    "username": "slgx",
+    "password": "qwer!123",
+    "environment": "production",
+    "description": "用于测试和预发布的服务器",
+    "createdAt": "2025-01-20"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "Centaur-70B",
+  "apiKey": "abcd",
+  "baseUrl": "http://localhost:11434/v1",
+  "model": "marcelbinz/Llama-3.1-Centaur-70B",
+  "provider": "marcelbinz",
+  "description": "",
+  "temperature": 0.7,
+  "maxTokens": 8192,
+  "parameters": "70B",
+  "languages": [
+    "英文"
+  ],
+  "id": "1753275378633",
+  "createdAt": "2025-07-23T12:56:18.901Z",
+  "isCreatedByUser": true,
+  "userId": "1751875954989",
+  "updatedAt": "2025-07-23T12:56:18.901Z"
+}

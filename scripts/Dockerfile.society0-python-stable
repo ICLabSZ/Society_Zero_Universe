@@ -1,0 +1,116 @@
+# Dockerfile.society0-python-stable
+# 稳定版本：使用官方Debian源，避免镜像同步问题
+
+# 1. 声明构建参数以接收代理设置
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
+ARG NO_PROXY
+
+# Society0 Custom Python Environment for Docker Sandbox - Stable Version
+FROM python:3.12-slim
+
+# 2. 将参数设置为环境变量
+ENV http_proxy=${HTTP_PROXY}
+ENV https_proxy=${HTTPS_PROXY}
+ENV no_proxy=${NO_PROXY}
+
+# 设置环境变量
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    DEBIAN_FRONTEND=noninteractive \
+    PATH="/home/sandbox/.local/bin:$PATH"
+
+# 步骤1: 使用官方Debian源安装系统依赖
+# 对于trixie版本，使用官方源避免镜像同步问题
+RUN unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    git \
+    vim \
+    htop \
+    wget \
+    unzip \
+    procps \
+    && apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# 创建一个安全的非 root 用户
+RUN useradd -m -s /bin/bash sandbox && \
+    mkdir -p /home/sandbox/.local/bin && \
+    chown -R sandbox:sandbox /home/sandbox
+
+# 步骤2: 安装 UV 包管理器
+# 恢复代理设置以访问国外资源（GitHub）
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 作为 root 用户，使用 UV 在一个 RUN 指令中安装所有系统级 Python 包
+# 注意：这会安装到系统 Python 环境中，所有用户可用
+RUN /root/.local/bin/uv pip install --system \
+    # Core AI/DB
+    "openai" \
+    "chromadb>=1.1.0,<1.2.0" \
+    # Simengine dependencies
+    "json-repair" "networkx" "ollama" "PyYAML" "jmespath" \
+    # Scientific computing
+    "numpy" "pandas" "matplotlib" "scipy" "seaborn" "plotly" \
+    # Web and API
+    "requests" "httpx" "fastapi" "pydantic" "uvicorn" \
+    # Data processing
+    "beautifulsoup4" "lxml" "openpyxl" \
+    # Development tools
+    "jupyter" "ipython" "pytest" "black" "isort" "flake8" \
+    # Utility packages
+    "python-dateutil" "pytz" "pillow" "tqdm" "python-dotenv" "click" "rich" "typer"
+
+# 预加载 ChromaDB 的 ONNX 模型以下载并缓存它
+# 这避免了在容器首次运行时出现网络延迟或失败
+RUN python - <<'PY'
+import chromadb
+# 创建 client 会触发模型加载
+client = chromadb.PersistentClient(path="/tmp/chroma_preload", settings=chromadb.get_settings())
+# 创建一个虚拟 collection，添加一个文本以便模型下载
+col = client.get_or_create_collection("preload_col")
+col.add(documents=["hello"], metadatas=[{"key": "value"}], ids=["0"])
+print("✅ Preloaded ONNX model and collection")
+PY
+
+# 运行一个简单的 ChromaDB 查询测试，确保其工作正常
+RUN python - <<'PY'
+import chromadb
+client = chromadb.PersistentClient(path="/tmp/chroma_test")
+col = client.get_or_create_collection("test_col")
+col.add(documents=["test"], metadatas=[{"a":1}], ids=["id1"])
+res = col.query(query_texts=["test"], n_results=1)
+print("✅ Chroma test query successful:", res)
+PY
+
+# 切换到 sandbox 用户，为该用户也安装 UV
+USER sandbox
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 切换回 root 用户进行最后的权限设置
+USER root
+
+# 创建工作区目录并设置权限
+RUN mkdir -p /workspace/{data,src,tests,notebooks,output} && \
+    chown -R sandbox:sandbox /workspace
+
+# 最终切换到 sandbox 用户作为默认运行时用户
+USER sandbox
+
+# 设置工作目录
+WORKDIR /workspace
+
+# 为 Python 开发添加环境变量
+ENV PYTHONPATH="/workspace/src"
+ENV JUPYTER_ENABLE_LAB=yes
+
+# 添加镜像元数据标签
+LABEL maintainer="society0"
+LABEL description="Custom Python environment for Society0 (stable version with official sources)"
+LABEL version="2.1.0-stable"
+
+# 默认命令，用于保持容器在前台运行
+CMD ["tail", "-f", "/dev/null"]

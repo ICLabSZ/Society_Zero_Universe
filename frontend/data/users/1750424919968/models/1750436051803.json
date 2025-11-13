@@ -1,0 +1,17 @@
+{
+  "name": "",
+  "apiKey": "",
+  "baseUrl": "",
+  "model": "",
+  "provider": "",
+  "description": "",
+  "temperature": 0.7,
+  "maxTokens": 2000,
+  "parameters": "",
+  "languages": [],
+  "id": "1750436051803",
+  "createdAt": "2025-06-20T16:14:12.166Z",
+  "isCreatedByUser": true,
+  "userId": "1750424919968",
+  "updatedAt": "2025-06-20T16:14:12.166Z"
+}

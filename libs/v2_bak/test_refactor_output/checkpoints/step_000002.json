@@ -1,0 +1,112 @@
+{
+  "step": 2,
+  "timestamp": 1756856674.364235,
+  "globals": {
+    "interest_rate": 0.05
+  },
+  "agents": {
+    "alice": {
+      "id": "alice",
+      "type": "user",
+      "archetype": "rule",
+      "state": {
+        "money": 4436.25,
+        "value": 1500
+      }
+    },
+    "bob": {
+      "id": "bob",
+      "type": "user",
+      "archetype": "rule",
+      "state": {
+        "money": 2231.25,
+        "value": 2000
+      }
+    },
+    "charlie": {
+      "id": "charlie",
+      "type": "user",
+      "archetype": "llm",
+      "state": {
+        "money": 1102.5,
+        "value": 500
+      }
+    },
+    "bank": {
+      "id": "bank",
+      "type": "institution",
+      "archetype": "rule",
+      "state": {
+        "money": 13177.5,
+        "value": 50000
+      }
+    }
+  },
+  "environment": {
+    "type": "market",
+    "state": {
+      "market_open": true
+    }
+  },
+  "events": [
+    {
+      "timestamp": "2025-09-03T07:44:34.364196",
+      "step": 1,
+      "node_id": null,
+      "event_type": "selector_execution",
+      "source": "high_value_agents",
+      "data": {
+        "threshold": 1000,
+        "total_agents": 4
+      }
+    },
+    {
+      "timestamp": "2025-09-03T07:44:34.364208",
+      "step": 1,
+      "node_id": null,
+      "event_type": "wealth_transfer",
+      "source": "operator_select_wealthy",
+      "data": {
+        "from_agent": "alice",
+        "to_agent": "bank",
+        "amount": 500
+      }
+    },
+    {
+      "timestamp": "2025-09-03T07:44:34.364210",
+      "step": 1,
+      "node_id": null,
+      "event_type": "wealth_transfer",
+      "source": "operator_select_wealthy",
+      "data": {
+        "from_agent": "bob",
+        "to_agent": "bank",
+        "amount": 500
+      }
+    },
+    {
+      "timestamp": "2025-09-03T07:44:34.364211",
+      "step": 1,
+      "node_id": null,
+      "event_type": "wealth_transfer",
+      "source": "operator_select_wealthy",
+      "data": {
+        "from_agent": "bank",
+        "to_agent": "bank",
+        "amount": 500
+      }
+    },
+    {
+      "timestamp": "2025-09-03T07:44:34.364215",
+      "step": 1,
+      "node_id": null,
+      "event_type": "transfer_summary",
+      "source": "converter",
+      "data": {
+        "total_amount": 1500,
+        "total_agents": 3,
+        "step": 1
+      }
+    }
+  ]
+}

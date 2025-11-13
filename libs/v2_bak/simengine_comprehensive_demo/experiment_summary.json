@@ -1,0 +1,586 @@
+{
+  "experiment_config": {
+    "experiment": {
+      "name": "comprehensive_v2_demo",
+      "description": "Testing all V2 architectural features"
+    },
+    "globals": {
+      "simulation_time": 0,
+      "market_volatility": 0.1,
+      "resource_scarcity": {
+        "food": 0.8,
+        "water": 0.9,
+        "energy": 0.7
+      },
+      "weather_patterns": [
+        "sunny",
+        "rainy",
+        "stormy",
+        "foggy"
+      ],
+      "economic_indicators": {
+        "gdp_growth": 0.03,
+        "inflation": 0.02,
+        "unemployment": 0.05
+      }
+    },
+    "environment": {
+      "type": "complex_ecosystem",
+      "state": {
+        "temperature": 22.0,
+        "weather": "sunny",
+        "season": "spring",
+        "resources": {
+          "food": 1000,
+          "water": 800,
+          "energy": 1200
+        },
+        "market_prices": {
+          "food": 1.0,
+          "water": 1.5,
+          "energy": 1.4701837812499996
+        },
+        "events": [
+          {
+            "step": 0,
+            "type": "economic_update",
+            "resource_changes": {},
+            "price_changes": {
+              "food": "1.00",
+              "water": "1.50",
+              "energy": "1.90"
+            }
+          },
+          {
+            "step": 0,
+            "type": "economic_update",
+            "resource_changes": {},
+            "price_changes": {
+              "food": "1.00",
+              "water": "1.50",
+              "energy": "1.80"
+            }
+          },
+          {
+            "step": 1,
+            "type": "economic_update",
+            "resource_changes": {},
+            "price_changes": {
+              "food": "1.00",
+              "water": "1.50",
+              "energy": "1.71"
+            }
+          },
+          {
+            "step": 2,
+            "type": "economic_update",
+            "resource_changes": {},
+            "price_changes": {
+              "food": "1.00",
+              "water": "1.50",
+              "energy": "1.63"
+            }
+          },
+          {
+            "step": 3,
+            "type": "economic_update",
+            "resource_changes": {},
+            "price_changes": {
+              "food": "1.00",
+              "water": "1.50",
+              "energy": "1.55"
+            }
+          },
+          {
+            "step": 4,
+            "type": "economic_update",
+            "resource_changes": {},
+            "price_changes": {
+              "food": "1.00",
+              "water": "1.50",
+              "energy": "1.47"
+            }
+          }
+        ],
+        "economic_climate": "stable"
+      }
+    },
+    "agents": [
+      {
+        "id": "central_bank",
+        "type": "financial_institution",
+        "archetype": "llm",
+        "state": {
+          "reserves": 10000,
+          "interest_rate": 0.05,
+          "mood": "conservative",
+          "decisions": [],
+          "market_analysis": {
+            "price_trend": "bullish",
+            "volatility_assessment": "moderate",
+            "risk_level": 1.0
+          },
+          "last_analysis_step": 4
+        }
+      },
+      {
+        "id": "government",
+        "type": "policy_maker",
+        "archetype": "rule",
+        "state": {
+          "budget": 5000,
+          "policies": [
+            "environmental_protection",
+            "economic_growth"
+          ],
+          "approval_rating": 0.75,
+          "enacted_policies": []
+        }
+      },
+      {
+        "id": "trader_alice",
+        "type": "market_participant",
+        "archetype": "llm",
+        "state": {
+          "portfolio": {
+            "food": 50,
+            "water": 30,
+            "energy": 80
+          },
+          "cash": 880,
+          "strategy": "momentum",
+          "risk_tolerance": 0.7,
+          "trade_history": [
+            [
+              {
+                "action": "buy",
+                "resource": "energy",
+                "quantity": 10,
+                "price": 2.0
+              }
+            ],
+            [
+              {
+                "action": "buy",
+                "resource": "energy",
+                "quantity": 10,
+                "price": 2.0
+              }
+            ],
+            [
+              {
+                "action": "buy",
+                "resource": "energy",
+                "quantity": 10,
+                "price": 2.0
+              }
+            ],
+            [
+              {
+                "action": "buy",
+                "resource": "energy",
+                "quantity": 10,
+                "price": 2.0
+              }
+            ],
+            [
+              {
+                "action": "buy",
+                "resource": "energy",
+                "quantity": 10,
+                "price": 2.0
+              }
+            ],
+            [
+              {
+                "action": "buy",
+                "resource": "energy",
+                "quantity": 10,
+                "price": 2.0
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "id": "farmer_bob",
+        "type": "resource_producer",
+        "archetype": "rule",
+        "state": {
+          "land_size": 100,
+          "crop_type": "wheat",
+          "production_capacity": 200,
+          "inventory": {
+            "food": 150,
+            "wheat": 672
+          },
+          "harvest_schedule": []
+        }
+      },
+      {
+        "id": "consumer_charlie",
+        "type": "individual_consumer",
+        "archetype": "rule",
+        "state": {
+          "needs": {
+            "food": 10,
+            "water": 8,
+            "energy": 5
+          },
+          "budget": 8.0,
+          "satisfaction": 1.0,
+          "consumption_history": [
+            {
+              "food": 10,
+              "water": 8,
+              "energy": 5
+            },
+            {
+              "food": 10,
+              "water": 8,
+              "energy": 5
+            },
+            {
+              "food": 10,
+              "water": 8,
+              "energy": 5
+            },
+            {
+              "food": 10,
+              "water": 8,
+              "energy": 5
+            },
+            {
+              "food": 10,
+              "water": 8,
+              "energy": 5
+            },
+            {
+              "food": 10,
+              "water": 8,
+              "energy": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ai_advisor",
+        "type": "decision_support",
+        "archetype": "llm",
+        "state": {
+          "expertise": [
+            "economics",
+            "environment",
+            "policy"
+          ],
+          "confidence": 0.9,
+          "recommendations": [],
+          "interaction_history": []
+        }
+      }
+    ],
+    "schedule": {
+      "nodes": [
+        {
+          "id": "market_analysis",
+          "selector": {
+            "type": "by_type",
+            "agent_type": "financial_institution"
+          },
+          "operators": [
+            {
+              "type": "instruct",
+              "instruction": "Analyze current market conditions based on resource prices: food=${globals.market_prices.food}, water=${globals.market_prices.water}, energy=${globals.market_prices.energy}. Consider volatility ${globals.market_volatility}."
+            },
+            {
+              "type": "rule",
+              "rule_name": "market_analysis_rule"
+            }
+          ],
+          "converter": {
+            "type": "custom",
+            "function": "aggregate_market_insights"
+          },
+          "dependencies": []
+        },
+        {
+          "id": "policy_decisions",
+          "inputs": {
+            "market_conditions": {
+              "source": "market_analysis.market_sentiment",
+              "default": 0.5
+            },
+            "economic_data": {
+              "source": "market_analysis.economic_indicators",
+              "default": {}
+            }
+          },
+          "selector": {
+            "type": "by_type",
+            "agent_type": "policy_maker"
+          },
+          "operators": [
+            {
+              "type": "rule",
+              "rule_name": "policy_making",
+              "market_sentiment": 0.5,
+              "economic_data": {}
+            }
+          ],
+          "converter": {
+            "type": "summary"
+          },
+          "dependencies": [
+            "market_analysis"
+          ]
+        },
+        {
+          "id": "production_planning",
+          "inputs": {
+            "market_insights": {
+              "source": "market_analysis.price_forecast",
+              "default": {
+                "food": 1.0,
+                "water": 1.5,
+                "energy": 2.0
+              }
+            },
+            "policies": {
+              "source": "policy_decisions.enacted_policies",
+              "default": []
+            }
+          },
+          "selector": {
+            "type": "by_type",
+            "agent_type": "resource_producer"
+          },
+          "operators": [
+            {
+              "type": "rule",
+              "rule_name": "production_optimization",
+              "market_forecast": {
+                "food": 1.0
+              },
+              "government_policies": []
+            }
+          ],
+          "converter": {
+            "type": "custom",
+            "function": "production_summary"
+          },
+          "dependencies": [
+            "market_analysis",
+            "policy_decisions"
+          ]
+        },
+        {
+          "id": "trading_activity",
+          "inputs": {
+            "market_analysis": {
+              "source": "market_analysis",
+              "default": {}
+            },
+            "policy_impact": {
+              "source": "policy_decisions.policy_impact_score",
+              "default": 0.0
+            },
+            "production_forecast": {
+              "source": "production_planning.total_supply",
+              "default": {}
+            }
+          },
+          "selector": {
+            "type": "by_type",
+            "agent_type": "market_participant"
+          },
+          "operators": [
+            {
+              "type": "instruct",
+              "instruction": "Based on market analysis, policy changes (impact: {inputs.policy_impact}), and production forecast (supply: {inputs.production_forecast}), decide your trading strategy for step {step}."
+            },
+            {
+              "type": "rule",
+              "rule_name": "execute_trades"
+            }
+          ],
+          "converter": {
+            "type": "custom",
+            "function": "trading_summary"
+          },
+          "dependencies": [
+            "market_analysis",
+            "policy_decisions",
+            "production_planning"
+          ]
+        },
+        {
+          "id": "consumer_behavior",
+          "inputs": {
+            "current_prices": {
+              "source": "trading_activity.new_prices",
+              "default": {
+                "food": 1.0,
+                "water": 1.5,
+                "energy": 2.0
+              }
+            },
+            "availability": {
+              "source": "production_planning.resource_availability",
+              "default": {
+                "food": "limited",
+                "water": "limited",
+                "energy": "limited"
+              }
+            }
+          },
+          "selector": {
+            "type": "by_type",
+            "agent_type": "individual_consumer"
+          },
+          "operators": [
+            {
+              "type": "rule",
+              "rule_name": "consumption_decision",
+              "prices": {
+                "food": 1.0,
+                "water": 1.5,
+                "energy": 2.0
+              },
+              "availability": {
+                "food": "limited"
+              }
+            }
+          ],
+          "converter": {
+            "type": "aggregate",
+            "aggregation_type": "count"
+          },
+          "dependencies": [
+            "trading_activity",
+            "production_planning"
+          ]
+        },
+        {
+          "id": "ai_advisory",
+          "inputs": {
+            "market_state": {
+              "source": "trading_activity.market_summary",
+              "default": "No trading activity"
+            },
+            "policy_effects": {
+              "source": "policy_decisions.policy_outcomes",
+              "default": "No policy changes"
+            },
+            "consumer_sentiment": {
+              "source": "consumer_behavior.total_executions",
+              "default": 0
+            }
+          },
+          "selector": {
+            "type": "by_type",
+            "agent_type": "decision_support"
+          },
+          "operators": [
+            {
+              "type": "instruct",
+              "instruction": "Provide strategic recommendations for the next step based on: Market state: {inputs.market_state}, Policy effects: {inputs.policy_effects}, Consumer activity: {inputs.consumer_sentiment} transactions."
+            }
+          ],
+          "converter": {
+            "type": "passthrough"
+          },
+          "dependencies": [
+            "trading_activity",
+            "policy_decisions",
+            "consumer_behavior"
+          ]
+        },
+        {
+          "id": "environment_update",
+          "inputs": {
+            "resource_changes": {
+              "source": "production_planning.resource_delta",
+              "default": {}
+            },
+            "price_changes": {
+              "source": "trading_activity.price_changes",
+              "default": {}
+            },
+            "policy_effects": {
+              "source": "policy_decisions.environmental_impact",
+              "default": 0.0
+            }
+          },
+          "selector": {
+            "type": "environment"
+          },
+          "operators": [
+            {
+              "type": "rule",
+              "rule_name": "environment_dynamics",
+              "resource_delta": {},
+              "price_delta": {},
+              "environmental_policies": 0.0
+            }
+          ],
+          "converter": {
+            "type": "summary"
+          },
+          "dependencies": [
+            "production_planning",
+            "trading_activity",
+            "policy_decisions"
+          ]
+        }
+      ]
+    }
+  },
+  "execution_summary": {
+    "steps_run": 5,
+    "total_execution_time": 0.0020720958709716797,
+    "average_step_time": 0.00041441917419433595,
+    "final_step": 5
+  },
+  "world_state_summary": {
+    "step": 5,
+    "agent_count": 6,
+    "agent_types": [
+      "financial_institution",
+      "market_participant",
+      "policy_maker",
+      "individual_consumer",
+      "decision_support",
+      "resource_producer"
+    ],
+    "agent_archetypes": [
+      "llm",
+      "rule"
+    ],
+    "environment_type": "complex_ecosystem",
+    "globals_keys": [
+      "simulation_time",
+      "market_volatility",
+      "resource_scarcity",
+      "weather_patterns",
+      "economic_indicators"
+    ]
+  },
+  "function_registry_stats": {
+    "environment": {
+      "fovs": 0,
+      "rules": 1,
+      "empowers": 0
+    },
+    "agent": {
+      "rules": 5,
+      "actions": 0
+    },
+    "schedule": {
+      "selectors": 0,
+      "operators": 0,
+      "converters": 3
+    },
+    "total_functions": 9
+  },
+  "completed_at": 1756747014.6733172
+}

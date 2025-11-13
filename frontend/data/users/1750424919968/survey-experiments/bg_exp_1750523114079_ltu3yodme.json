@@ -1,0 +1,33 @@
+{
+  "id": "bg_exp_1750523114079_ltu3yodme",
+  "userId": "1750424919968",
+  "config": {
+    "name": "ss",
+    "models": [
+      "openai-q7bc"
+    ],
+    "agents": [
+      "young_professional",
+      "senior_retiree",
+      "working_mother"
+    ],
+    "surveyType": "acs2019",
+    "experimentType": "naive",
+    "batchSize": 10,
+    "maxPermutations": 50,
+    "apiKeys": {
+      "openai-q7bc": "sss"
+    },
+    "sleepTime": 0.1
+  },
+  "status": "completed",
+  "startTime": "2025-06-21T16:25:14.079Z",
+  "progress": {
+    "total": 17,
+    "completed": 16,
+    "currentModel": "openai-q7bc",
+    "currentQuestion": "MIL",
+    "status": "running"
+  },
+  "endTime": "2025-06-21T16:25:15.788Z"
+}
