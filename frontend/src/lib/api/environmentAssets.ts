@@ -1,6 +1,6 @@
 /** @format */
 
-import apiClient from "@/app/dashboard/pro/lib/api-client"
+import apiClient, { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 import type {
   EnvAssetSummary,
   EnvAssetDetail,
@@ -14,13 +14,13 @@ import type { PatchOperation } from "@/app/dashboard/pro/lib/json-patch-utils"
 // 项目内 Environment 资产 CRUD API 客户端
 
 export async function listEnvironments(projectId: string): Promise<EnvAssetSummary[]> {
-  const resp = await apiClient.get(`/api/projects/${encodeURIComponent(projectId)}/environments`)
+  const resp = await apiClient.get(`${apiPrefix}/projects/${encodeURIComponent(projectId)}/environments`)
   const data = resp.data as EnvAssetsListResponse
   return data.items || []
 }
 
 export async function getEnvironment(projectId: string, name: string): Promise<EnvAssetDetail> {
-  const resp = await apiClient.get(`/api/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(name)}`)
+  const resp = await apiClient.get(`${apiPrefix}/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(name)}`)
   const data = resp.data as EnvAssetGetResponse
   return data.env
 }
@@ -40,7 +40,7 @@ export async function createEnvironment(
   projectId: string,
   body: CreateEnvironmentBody,
 ): Promise<EnvAssetSummary> {
-  const resp = await apiClient.post(`/api/projects/${encodeURIComponent(projectId)}/environments`, body)
+  const resp = await apiClient.post(`${apiPrefix}/projects/${encodeURIComponent(projectId)}/environments`, body)
   const data = resp.data as EnvAssetCreateResponse
   return data.summary
 }
@@ -59,13 +59,13 @@ export async function updateEnvironment(
   name: string,
   body: UpdateEnvironmentBody,
 ): Promise<EnvAssetDetail> {
-  const resp = await apiClient.put(`/api/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(name)}`, body)
+  const resp = await apiClient.put(`${apiPrefix}/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(name)}`, body)
   const data = resp.data as EnvAssetUpdateResponse
   return data.env
 }
 
 export async function deleteEnvironment(projectId: string, identifier: string): Promise<void> {
-  await apiClient.delete(`/api/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(identifier)}`)
+  await apiClient.delete(`${apiPrefix}/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(identifier)}`)
 }
 
 /**
@@ -77,7 +77,7 @@ export async function patchEnvironment(
   patches: PatchOperation[]
 ): Promise<EnvAssetDetail> {
   const resp = await apiClient.patch(
-    `/api/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(name)}`,
+    `${apiPrefix}/projects/${encodeURIComponent(projectId)}/environments/${encodeURIComponent(name)}`,
     { patches }
   )
   const data = resp.data as EnvAssetUpdateResponse

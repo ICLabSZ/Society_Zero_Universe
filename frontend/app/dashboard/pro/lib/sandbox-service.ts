@@ -3,7 +3,7 @@
  * @format
  */
 
-import apiClient from "./api-client"
+import apiClient, { apiPrefix } from "./api-client"
 
 export interface CommandResponse {
 	exit_code: number
@@ -46,7 +46,7 @@ export class SandboxService {
 	): Promise<CommandResponse> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/execute`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/execute`,
 				{
 					command,
 					timeout: timeout || 300,
@@ -71,7 +71,7 @@ export class SandboxService {
 	async runPythonCode(code: string): Promise<CommandResponse> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/run-python`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/run-python`,
 				{
 					code,
 				}
@@ -95,7 +95,7 @@ export class SandboxService {
 	async createFile(path: string, content: string): Promise<any> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/files`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/files`,
 				{
 					path,
 					content,
@@ -119,7 +119,7 @@ export class SandboxService {
 	async readFile(path: string): Promise<FileResponse> {
 		try {
 			const response = await apiClient.get(
-				`/api/projects/${
+				`${apiPrefix}/projects/${
 					this.projectId
 				}/sandbox/files/${encodeURIComponent(path)}`
 			)
@@ -139,7 +139,7 @@ export class SandboxService {
 	async getStatus(): Promise<SandboxStatus> {
 		try {
 			const response = await apiClient.get(
-				`/api/projects/${this.projectId}/sandbox/status`
+				`${apiPrefix}/projects/${this.projectId}/sandbox/status`
 			)
 			return response.data
 		} catch (error: any) {
@@ -159,7 +159,7 @@ export class SandboxService {
 	async createSandbox(): Promise<any> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/create`
+				`${apiPrefix}/projects/${this.projectId}/sandbox/create`
 			)
 			return response.data
 		} catch (error: any) {
@@ -179,7 +179,7 @@ export class SandboxService {
 	async destroySandbox(): Promise<any> {
 		try {
 			const response = await apiClient.delete(
-				`/api/projects/${this.projectId}/sandbox/destroy`
+				`${apiPrefix}/projects/${this.projectId}/sandbox/destroy`
 			)
 			return response.data
 		} catch (error: any) {
@@ -199,7 +199,7 @@ export class SandboxService {
 	async listFiles(path: string = "/workspace"): Promise<FileListResponse> {
 		try {
 			const response = await apiClient.get(
-				`/api/projects/${this.projectId}/sandbox/list-files`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/list-files`,
 				{
 					params: { path },
 				}

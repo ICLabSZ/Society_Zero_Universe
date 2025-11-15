@@ -1,4 +1,4 @@
-import apiClient from "@/app/dashboard/pro/lib/api-client"
+import apiClient, { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 
 export interface ModelSummary {
 	modelId: string
@@ -42,13 +42,13 @@ function transformSummary(raw: any): ModelSummary {
 }
 
 export async function listModels(): Promise<ModelSummary[]> {
-	const resp = await apiClient.get("/api/models")
+	const resp = await apiClient.get(`${apiPrefix}/models`)
 	const data = Array.isArray(resp.data) ? resp.data : []
 	return data.map(transformSummary)
 }
 
 export async function createModel(payload: ModelUpsertPayload): Promise<ModelSummary> {
-	const resp = await apiClient.post("/api/models", toApiPayload(payload))
+	const resp = await apiClient.post(`${apiPrefix}/models`, toApiPayload(payload))
 	return transformSummary(resp.data)
 }
 
@@ -56,12 +56,12 @@ export async function updateModel(
 	modelId: string,
 	payload: ModelUpsertPayload,
 ): Promise<ModelSummary> {
-	const resp = await apiClient.put(`/api/models/${encodeURIComponent(modelId)}`, toApiPayload(payload))
+	const resp = await apiClient.put(`${apiPrefix}/models/${encodeURIComponent(modelId)}`, toApiPayload(payload))
 	return transformSummary(resp.data)
 }
 
 export async function deleteModel(modelId: string): Promise<void> {
-	await apiClient.delete(`/api/models/${encodeURIComponent(modelId)}`)
+	await apiClient.delete(`${apiPrefix}/models/${encodeURIComponent(modelId)}`)
 }
 
 function toApiPayload(payload: ModelUpsertPayload) {
@@ -88,4 +88,3 @@ function toApiPayload(payload: ModelUpsertPayload) {
 
 	return apiPayload
 }
-

@@ -3,7 +3,7 @@
  * @format
  */
 
-import apiClient from "./api-client"
+import apiClient, { apiPrefix } from "./api-client"
 import { PathUtils } from "./path-utils"
 
 export interface FileNode {
@@ -220,7 +220,7 @@ export class FileService {
  */
 export function createFileService(projectId: string): FileService {
 	return new FileService({
-		apiBaseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
+		apiBaseUrl: process.env.NEXT_PUBLIC_API_URL || "http://172.31.198.123:8000",
 		projectId,
 	})
 }
@@ -256,7 +256,7 @@ export async function uploadProjectFiles({
 	}
 
 	const response = await apiClient.post<UploadResponse>(
-		`/api/projects/${projectId}/space/files/upload`,
+		`${apiPrefix}/projects/${projectId}/space/files/upload`,
 		formData,
 		{
 			headers: { "Content-Type": "multipart/form-data" },

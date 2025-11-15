@@ -1,6 +1,6 @@
 /** @format */
 
-import apiClient from "@/app/dashboard/pro/lib/api-client"
+import apiClient, { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 import type {
   DataAssetsListResponse,
   DataAssetDetailResponse,
@@ -41,7 +41,7 @@ const buildPreviewParams = (params?: DataAssetPreviewParams) => {
 
 export async function listDataAssets(projectId: string, path?: string): Promise<DataAssetsListResponse> {
   const resp = await apiClient.get(
-    `/api/projects/${encodeProjectId(projectId)}/data/assets`,
+    `${apiPrefix}/projects/${encodeProjectId(projectId)}/data/assets`,
     {
       params: path ? { path } : undefined,
     }
@@ -56,7 +56,7 @@ export async function getDataAsset(
 ) {
   const encoded = encodeAssetPath(path)
   const resp = await apiClient.get(
-    `/api/projects/${encodeProjectId(projectId)}/data/assets/${encoded}`,
+    `${apiPrefix}/projects/${encodeProjectId(projectId)}/data/assets/${encoded}`,
     {
       params: buildPreviewParams(params),
     }
@@ -78,7 +78,7 @@ export async function uploadDataAssets(
     formData.append("directory", directory)
   }
   const resp = await apiClient.post<DataAssetUploadResponse>(
-    `/api/projects/${encodeProjectId(projectId)}/data/assets/upload`,
+    `${apiPrefix}/projects/${encodeProjectId(projectId)}/data/assets/upload`,
     formData,
     {
       headers: { "Content-Type": "multipart/form-data" },
@@ -90,14 +90,14 @@ export async function uploadDataAssets(
 export async function deleteDataAsset(projectId: string, path: string): Promise<void> {
   const encoded = encodeAssetPath(path)
   await apiClient.delete<DataAssetDeleteResponse>(
-    `/api/projects/${encodeProjectId(projectId)}/data/assets/${encoded}`
+    `${apiPrefix}/projects/${encodeProjectId(projectId)}/data/assets/${encoded}`
   )
 }
 
 export async function downloadDataAsset(projectId: string, path: string): Promise<Blob> {
   const encoded = encodeAssetPath(path)
   const resp = await apiClient.get(
-    `/api/projects/${encodeProjectId(projectId)}/data/assets/${encoded}/download`,
+    `${apiPrefix}/projects/${encodeProjectId(projectId)}/data/assets/${encoded}/download`,
     {
       responseType: "blob",
     }

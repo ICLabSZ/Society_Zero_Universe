@@ -24,7 +24,7 @@ export function LoadingDialog({
 }: LoadingDialogProps) {
     return (
         <Dialog open={open}>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md bg-slate-100 dark:bg-slate-800">
                 <DialogHeader>
                     <div className="flex items-center gap-3">
                         <Loader2 className="h-6 w-6 animate-spin text-primary" />

@@ -18,7 +18,7 @@ from core.services.model_configuration_service import (
     ModelValidationResult,
 )
 
-router = APIRouter(prefix="/api/models", tags=["models"])
+router = APIRouter(prefix="/models", tags=["models"])
 
 TEST_USER_ID = "test_user"
 

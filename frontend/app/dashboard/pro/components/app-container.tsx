@@ -634,8 +634,13 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 	)
 
 	const handleCancelOnboarding = useCallback(async () => {
+		console.log("🔍 handleCancelOnboarding called");
+		console.log("🔍 currentProjectId:", state.currentProjectId);
+		console.log("🔍 DEFAULT_PROJECT_ID:", DEFAULT_PROJECT_ID);
+
 		if (!state.currentProjectId || state.currentProjectId === DEFAULT_PROJECT_ID) {
-			router.push("/projects")
+			console.log("🔍 Jumping to /dashboard/pro (no project case)");
+			router.push("/dashboard/pro")
 			return
 		}
 		const projectId = state.currentProjectId
@@ -652,7 +657,8 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 				description: error?.message ?? "无法删除刚创建的项目，请稍后重试。",
 			})
 		} finally {
-			router.push("/projects")
+			console.log("🔍 Jumping to /dashboard/pro (after deletion)");
+			router.push("/dashboard/pro")
 		}
 	}, [actions, router, state.currentProjectId, toast])
 
@@ -708,13 +714,16 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 	}, [showInitializingDialog, state.projectStatus, state.currentProjectId, showInitializing])
 
 	useEffect(() => {
-		const isProjectsPage = pathname === "/projects"
-		const isProjectDetail = pathname.startsWith("/project/")
+		const isProProjectsPage = pathname === "/dashboard/pro"
+		const isBasicProjectsPage = pathname === "/dashboard/basic"
+		const isProjectsPage = isProProjectsPage || isBasicProjectsPage || pathname === "/projects"
+		const isProjectDetail = pathname.startsWith("/dashboard/pro/project/") || pathname.startsWith("/dashboard/basic/project/") || pathname.startsWith("/project/")
 		const hasActiveProject =
 			state.currentProjectId && state.currentProjectId !== DEFAULT_PROJECT_ID
 
 		if (!hasActiveProject && !isProjectsPage && !isProjectDetail) {
-			router.replace("/projects")
+			console.log("🔍 useEffect redirecting to /dashboard/pro (no active project)")
+			router.replace("/dashboard/pro")
 		}
 	}, [pathname, router, state.currentProjectId])
 

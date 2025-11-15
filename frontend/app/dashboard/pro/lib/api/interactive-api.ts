@@ -1,6 +1,6 @@
 /** @format */
 
-import apiClient from "../api-client"
+import apiClient, { apiPrefix } from "../api-client"
 import type { LogicKind } from "@/app/dashboard/pro/types/logics"
 
 export interface LogicParameterContextPayload {
@@ -46,7 +46,7 @@ class InteractiveAPI {
 
 	async injectLogicContext(payload: InjectLogicContextPayload): Promise<void> {
 		await apiClient.post(
-			`/api/projects/${this.projectId}/interactive/magic-context/logic`,
+			`${apiPrefix}/projects/${this.projectId}/interactive/magic-context/logic`,
 			payload,
 		)
 	}

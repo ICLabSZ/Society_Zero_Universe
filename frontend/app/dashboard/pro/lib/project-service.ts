@@ -3,7 +3,7 @@
  * @format
  */
 
-import apiClient, { isNetworkError } from "./api-client"
+import apiClient, { isNetworkError, apiPrefix } from "./api-client"
 import { TurnRecord } from "./chunk-types"
 
 export interface Project {
@@ -74,7 +74,7 @@ export class ProjectService {
 	 */
 	async getProjects(): Promise<Project[]> {
 		try {
-			const response = await apiClient.get("/api/projects")
+			const response = await apiClient.get(`${apiPrefix}/projects`)
 			const rawList = Array.isArray(response.data?.projects)
 				? response.data.projects
 				: Array.isArray(response.data)
@@ -96,7 +96,7 @@ export class ProjectService {
 	 */
 	async createProject(payload?: { name?: string; description?: string }): Promise<Project> {
 		try {
-			const response = await apiClient.post("/api/projects", payload ?? {})
+			const response = await apiClient.post(`${apiPrefix}/projects`, payload ?? {})
 			return this.normalizeProject(response.data)
 		} catch (error: any) {
 			if (isNetworkError(error)) {
@@ -131,7 +131,7 @@ export class ProjectService {
 	): Promise<Project> {
 		try {
 			const response = await apiClient.put(
-				`/api/projects/${projectId}`,
+				`${apiPrefix}/projects/${projectId}`,
 				payload
 			)
 			return this.normalizeProject(response.data ?? { ...payload, project_id: projectId })
@@ -154,7 +154,7 @@ export class ProjectService {
 	): Promise<{ turns: TurnRecord[]; pluginStates: Record<string, any> }> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${projectId}/chat/messages`,
+				`${apiPrefix}/projects/${projectId}/chat/messages`,
 				{
 					conversation_id: conversationId,
 				}
@@ -190,7 +190,7 @@ export class ProjectService {
 	async getProjectConversations(projectId: string): Promise<Conversation[]> {
 		try {
 			const response = await apiClient.get(
-				`/api/projects/${projectId}/conversations`
+				`${apiPrefix}/projects/${projectId}/conversations`
 			)
 			return response.data.conversations || []
 		} catch (error) {
@@ -212,7 +212,7 @@ export class ProjectService {
 	): Promise<string> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${projectId}/conversations`,
+				`${apiPrefix}/projects/${projectId}/conversations`,
 				{
 					name: name || undefined,
 				}
@@ -237,7 +237,7 @@ export class ProjectService {
 	): Promise<boolean> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${projectId}/chat/delete`,
+				`${apiPrefix}/projects/${projectId}/chat/delete`,
 				{
 					conversation_id: conversationId,
 				}
@@ -262,7 +262,7 @@ export class ProjectService {
 	): Promise<boolean> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${projectId}/chat/clear`,
+				`${apiPrefix}/projects/${projectId}/chat/clear`,
 				{
 					conversation_id: conversationId,
 				}
@@ -288,7 +288,7 @@ export class ProjectService {
 	): Promise<boolean> {
 		try {
 			const response = await apiClient.put(
-				`/api/projects/${projectId}/conversations/${conversationId}`,
+				`${apiPrefix}/projects/${projectId}/conversations/${conversationId}`,
 				{ title }
 			)
 			return response.data.success
@@ -311,7 +311,7 @@ export class ProjectService {
 	): Promise<string> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${projectId}/chat/auto-title`,
+				`${apiPrefix}/projects/${projectId}/chat/auto-title`,
 				{ conversation_id: conversationId }
 			)
 
@@ -349,7 +349,7 @@ export class ProjectService {
 	 */
 	async deleteProject(projectId: string): Promise<boolean> {
 		try {
-			const response = await apiClient.delete(`/api/projects/${projectId}`)
+			const response = await apiClient.delete(`${apiPrefix}/projects/${projectId}`)
 			return Boolean(response.data?.success)
 		} catch (error) {
 			if (isNetworkError(error)) {

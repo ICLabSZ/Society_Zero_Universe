@@ -22,7 +22,7 @@ if str(project_root) not in sys.path:
 from core.project_manager import ProjectManager
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/projects", tags=["projects"])
+router = APIRouter(prefix="/projects", tags=["projects"])
 
 
 @router.get("")

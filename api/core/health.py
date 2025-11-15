@@ -16,7 +16,7 @@ async def root():
     return {"message": "Society Simulation Platform API", "status": "running"}
 
 
-@router.get("/api/health")
+@router.get("/health")
 async def health_check():
     """API健康检查"""
     # stats = agent_manager.get_stats()  # 暂时注释掉

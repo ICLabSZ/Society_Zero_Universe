@@ -197,10 +197,14 @@ export function ProjectOnboarding({ initialProjectName, initialModelId, onSubmit
 					{onCancel && (
 						<Button
 							variant='outline'
-							onClick={onCancel}
+							onClick={() => {
+								console.log("🔍 返回我的项目按钮被点击");
+								console.log("🔍 onCancel函数:", onCancel);
+								onCancel();
+							}}
 							disabled={isSubmitting || localSubmitting}
 						>
-							返回“我的项目”
+							返回"我的项目"
 						</Button>
 					)}
 					<Button onClick={handleSubmit} disabled={isSubmitting || localSubmitting || !projectName.trim() || !selectedModelId}>

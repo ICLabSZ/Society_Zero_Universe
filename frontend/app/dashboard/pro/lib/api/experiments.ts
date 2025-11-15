@@ -1,6 +1,6 @@
 /** @format */
 
-import apiClient from "../api-client"
+import apiClient, { apiPrefix } from "../api-client"
 import type {
 	ExperimentStatusResponse,
 	ExperimentEventsResponse,
@@ -153,7 +153,7 @@ export function createExperimentsAPI(projectId: string) {
 	return {
 		async checkPrerequisites(): Promise<ExperimentPrerequisites> {
 			const response = await apiClient.get(
-				`/api/projects/${encode(pid)}/experiments/prerequisites`
+				`${apiPrefix}/projects/${encode(pid)}/experiments/prerequisites`
 			)
 			return response.data as ExperimentPrerequisites
 		},
@@ -162,7 +162,7 @@ export function createExperimentsAPI(projectId: string) {
 			payload: CreateExperimentPayload
 		): Promise<{ experimentId: string; experimentName: string }> {
 			const response = await apiClient.post(
-				`/api/projects/${encode(pid)}/experiments`,
+				`${apiPrefix}/projects/${encode(pid)}/experiments`,
 				payload
 			)
 			const data = response.data ?? {}
@@ -211,7 +211,7 @@ export function createExperimentsAPI(projectId: string) {
             }
 			console.log("Sending payload to /run:", payload);
             const response = await apiClient.post(
-                `/api/projects/${encode(pid)}/experiments/${encode(
+                `${apiPrefix}/projects/${encode(pid)}/experiments/${encode(
                     experimentId
                 )}/run`,
                 payload
@@ -253,7 +253,7 @@ export function createExperimentsAPI(projectId: string) {
 
 		async listExperiments(): Promise<ExperimentSummary[]> {
 			const response = await apiClient.get(
-				`/api/projects/${encode(pid)}/experiments`
+				`${apiPrefix}/projects/${encode(pid)}/experiments`
 			)
 			if (!Array.isArray(response.data)) {
 				return []
@@ -263,7 +263,7 @@ export function createExperimentsAPI(projectId: string) {
 
 		async deleteExperiment(experimentId: string): Promise<{ success: boolean; message: string }> {
 			const response = await apiClient.delete(
-				`/api/projects/${encode(pid)}/experiments/${encode(experimentId)}`
+				`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(experimentId)}`
 			)
 			return response.data as { success: boolean; message: string }
 		},
@@ -272,7 +272,7 @@ export function createExperimentsAPI(projectId: string) {
 		experimentId: string
 	): Promise<ExperimentStatus> {
 		const response = await apiClient.get(
-			`/api/projects/${encode(pid)}/experiments/${encode(experimentId)}`
+			`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(experimentId)}`
 		)
 		return response.data as ExperimentStatus
 	},
@@ -289,7 +289,7 @@ export function createExperimentsAPI(projectId: string) {
 				params.raw_assets = options.rawAssets.filter(Boolean).join(",")
 			}
 			const response = await apiClient.get(
-				`/api/projects/${encode(pid)}/experiments/${encode(
+				`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(
 					experimentId
 				)}/notebook`,
 				{ params }
@@ -306,7 +306,7 @@ export function createExperimentsAPI(projectId: string) {
 			assetKey: string
 		): Promise<ExperimentNotebookAsset> {
 			const response = await apiClient.get(
-				`/api/projects/${encode(pid)}/experiments/${encode(
+				`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(
 					experimentId
 				)}/notebook/raw/${encode(assetKey)}`
 			)
@@ -321,7 +321,7 @@ export function createExperimentsAPI(projectId: string) {
 		experimentId: string
 	): Promise<ExperimentStatusResponse> {
 		const response = await apiClient.get(
-			`/api/projects/${encode(pid)}/experiments/${encode(experimentId)}/status`
+			`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(experimentId)}/status`
 		)
 		return response.data as ExperimentStatusResponse
 	},
@@ -331,7 +331,7 @@ export function createExperimentsAPI(projectId: string) {
 		params: ExperimentEventsQuery = {}
 	): Promise<ExperimentEventsResponse> {
 		const response = await apiClient.get(
-			`/api/projects/${encode(pid)}/experiments/${encode(experimentId)}/events`,
+			`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(experimentId)}/events`,
 			{
 				params: {
 					from_step: params.from_step,
@@ -358,7 +358,7 @@ export function createExperimentsAPI(projectId: string) {
 		}
 
 		const response = await apiClient.get(
-			`/api/projects/${encode(pid)}/experiments/${encode(
+			`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(
 				experimentId
 			)}/snapshots/${encode(String(stepNumber))}`,
 			{
@@ -373,7 +373,7 @@ export function createExperimentsAPI(projectId: string) {
 		stepNumber: number
 	): Promise<ObservationData> {
 		const response = await apiClient.get(
-			`/api/projects/${encode(pid)}/experiments/${encode(
+			`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(
 				experimentId
 			)}/observations/${encode(String(stepNumber))}`
 		)
@@ -403,7 +403,7 @@ export function createExperimentsAPI(projectId: string) {
 			search.set("agent_id", params.agentId)
 		}
 
-		const url = `/api/projects/${encode(pid)}/experiments/${encode(
+		const url = `${apiPrefix}/projects/${encode(pid)}/experiments/${encode(
 			experimentId
 		)}/logs/${encode(logType)}`
 		const finalUrl =
@@ -417,7 +417,7 @@ export function createExperimentsAPI(projectId: string) {
 		experimentId: string
 	): Promise<AgentLogsListResponse> {
 		const response = await apiClient.get(
-			`/api/projects/${encode(pid)}/experiments/${encode(
+			`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(
 				experimentId
 			)}/logs/agents`
 		)
@@ -432,7 +432,7 @@ export function createExperimentsAPI(projectId: string) {
 			typeof window !== "undefined" ? window.location.origin : ""
 		const baseURL = apiClient.defaults.baseURL || defaultOrigin
 		const url = new URL(
-			`/api/projects/${encode(pid)}/experiments/${encode(experimentId)}/stream`,
+			`${apiPrefix}/projects/${encode(pid)}/experiments/${encode(experimentId)}/stream`,
 			baseURL
 		)
 		if (options?.includeHistory === false) {

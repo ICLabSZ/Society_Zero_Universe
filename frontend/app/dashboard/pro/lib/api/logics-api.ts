@@ -1,6 +1,6 @@
 /** @format */
 
-import apiClient from "../api-client"
+import apiClient, { apiPrefix } from "../api-client"
 import {
 	normalizeLogicModuleDetail,
 	normalizeLogicModuleSummary,
@@ -29,7 +29,7 @@ export class LogicsAPI {
 
 	async listModules(): Promise<LogicModuleSummary[]> {
 		const response = await apiClient.get(
-			`/api/projects/${this.projectId}/logics/logics`
+			`${apiPrefix}/projects/${this.projectId}/logics/logics`
 		)
 		const itemsRaw = Array.isArray(response.data?.modules)
 			? response.data.modules
@@ -41,7 +41,7 @@ export class LogicsAPI {
 
 	async getModule(moduleName: string): Promise<LogicModuleDetail> {
 		const response = await apiClient.get(
-			`/api/projects/${this.projectId}/logics/logics/${moduleName}`
+			`${apiPrefix}/projects/${this.projectId}/logics/logics/${moduleName}`
 		)
 		const normalized = normalizeLogicModuleDetail(response.data)
 		if (!normalized) {
@@ -63,7 +63,7 @@ export class LogicsAPI {
 			...(options.version ? { version: options.version } : {}),
 		}
 		const response = await apiClient.post(
-			`/api/projects/${this.projectId}/logics/logics`,
+			`${apiPrefix}/projects/${this.projectId}/logics/logics`,
 			payload,
 		)
 		const normalized = normalizeLogicModuleDetail(response.data)
@@ -75,7 +75,7 @@ export class LogicsAPI {
 
 	async updateModuleSource(moduleName: string, diff: string): Promise<LogicModuleDetail> {
 		const response = await apiClient.patch(
-			`/api/projects/${this.projectId}/logics/logics/${moduleName}`,
+			`${apiPrefix}/projects/${this.projectId}/logics/logics/${moduleName}`,
 			{ diff },
 		)
 		const normalized = normalizeLogicModuleDetail(response.data)
@@ -107,7 +107,7 @@ export class LogicsAPI {
 			...(payload.version !== undefined ? { version: payload.version } : {}),
 		}
 		const response = await apiClient.patch(
-			`/api/projects/${this.projectId}/logics/logics/${moduleName}/meta`,
+			`${apiPrefix}/projects/${this.projectId}/logics/logics/${moduleName}/meta`,
 			body,
 		)
 		const normalized = normalizeLogicModuleDetail(response.data)
@@ -119,7 +119,7 @@ export class LogicsAPI {
 
 	async deleteModule(moduleName: string): Promise<void> {
 		await apiClient.delete(
-			`/api/projects/${this.projectId}/logics/logics/${moduleName}`,
+			`${apiPrefix}/projects/${this.projectId}/logics/logics/${moduleName}`,
 		)
 	}
 }

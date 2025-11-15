@@ -1,7 +1,7 @@
 // @ts-nocheck
 /** @format */
 
-import apiClient, { isNetworkError } from "../api-client"
+import apiClient, { isNetworkError, apiPrefix } from "../api-client"
 import type { AgentSet, AgentSetSummary } from "@/types/agents"
 import type { PatchOperation } from "../json-patch-utils"
 import {
@@ -22,7 +22,7 @@ export class AgentSetsAPI {
 	async listSummaries(page = 0, pageSize = 50): Promise<AgentSetSummary[]> {
 		try {
 			const response = await apiClient.get(
-				`/api/projects/${this.projectId}/agents/sets`,
+				`${apiPrefix}/projects/${this.projectId}/agents/sets`,
 				{
 					params: { page, page_size: pageSize },
 				},
@@ -47,7 +47,7 @@ export class AgentSetsAPI {
 		nextPage: number | null
 	}> {
 		const response = await apiClient.get(
-			`/api/projects/${this.projectId}/agents/sets`,
+			`${apiPrefix}/projects/${this.projectId}/agents/sets`,
 			{ params: { page, page_size: pageSize } },
 		)
 		const itemsRaw = Array.isArray(response.data?.sets)
@@ -67,7 +67,7 @@ export class AgentSetsAPI {
 	async getSet(setId: string): Promise<AgentSet> {
 		try {
 			const response = await apiClient.get(
-				`/api/projects/${this.projectId}/agents/sets/${setId}`,
+				`${apiPrefix}/projects/${this.projectId}/agents/sets/${setId}`,
 				{
 					params: {
 						types_page_size: DEFAULT_TYPES_PAGE_SIZE,
@@ -108,7 +108,7 @@ export class AgentSetsAPI {
 			agentsPageSize = DEFAULT_AGENTS_PAGE_SIZE,
 		} = options
 		const response = await apiClient.get(
-			`/api/projects/${this.projectId}/agents/sets/${setId}`,
+			`${apiPrefix}/projects/${this.projectId}/agents/sets/${setId}`,
 			{
 				params: {
 					types_page: typesPage,
@@ -138,7 +138,7 @@ export class AgentSetsAPI {
 	): Promise<AgentSetSummary> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/agents/sets`,
+				`${apiPrefix}/projects/${this.projectId}/agents/sets`,
 				options,
 			)
 			const summary = normalizeAgentSetSummary(response.data?.summary)
@@ -164,7 +164,7 @@ export class AgentSetsAPI {
 		try {
 			const { typesPageSize = DEFAULT_TYPES_PAGE_SIZE, agentsPageSize = DEFAULT_AGENTS_PAGE_SIZE } = options
 			const response = await apiClient.patch(
-				`/api/projects/${this.projectId}/agents/sets/${setId}`,
+				`${apiPrefix}/projects/${this.projectId}/agents/sets/${setId}`,
 				patches,
 				{
 					params: {
@@ -193,7 +193,7 @@ export class AgentSetsAPI {
 	async deleteSet(setId: string): Promise<void> {
 		try {
 			await apiClient.delete(
-				`/api/projects/${this.projectId}/agents/sets/${setId}`,
+				`${apiPrefix}/projects/${this.projectId}/agents/sets/${setId}`,
 			)
 		} catch (error) {
 			if (isNetworkError(error)) {

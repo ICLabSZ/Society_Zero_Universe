@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils"
 import type { AgentSet, AgentType } from "@/app/dashboard/pro/types/agents"
 import { createExperimentsAPI } from "@/app/dashboard/pro/lib/api/experiments"
 import { createAgentSetsAPI } from "@/app/dashboard/pro/lib/api/agents-api"
+import { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 
 interface ExecutionFlowViewProps {
 	projectId: string
@@ -173,7 +174,7 @@ export function ExecutionFlowView({
 			// 构造文件路径：data/projects/{projectId}/sandbox/experiments/{experimentId}/results/checkpoints/checkpoint_{step}.json
 			const stepStr = String(currentStep)
 			const response = await fetch(
-				`/api/projects/${projectId}/experiments/${experimentId}/checkpoints/${stepStr}`
+				`${apiPrefix}/projects/${projectId}/experiments/${experimentId}/checkpoints/${stepStr}`
 			)
 
 			if (!response.ok) {
@@ -485,7 +486,7 @@ export function ExecutionFlowView({
 		async (step: number): Promise<CheckpointData> => {
 			const stepStr = String(step)
 			const response = await fetch(
-				`/api/projects/${projectId}/experiments/${experimentId}/checkpoints/${stepStr}`
+				`${apiPrefix}/projects/${projectId}/experiments/${experimentId}/checkpoints/${stepStr}`
 			)
 
 			if (!response.ok) {

@@ -4,7 +4,7 @@ import type { SandpackFiles } from "@codesandbox/sandpack-react"
 import type {
 	FileSystemNode,
 } from "@/app/dashboard/pro/components/ui/sandbox/types"
-import apiClient from "@/app/dashboard/pro/lib/api-client"
+import apiClient, { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 import { PathUtils } from "../path-utils"
 
 export interface ApiFileTreeNode {
@@ -40,7 +40,7 @@ export class SandboxFileSystemAdapter {
 			const encodedPath = PathUtils.encodeForUrl(normalizedPath)
 
 			const response = await apiClient.get(
-				`/api/projects/${this.projectId}/sandbox/files/tree?path=${encodedPath}`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/files/tree?path=${encodedPath}`,
 				{
 					headers: {
 						"X-Project-ID": this.projectId,
@@ -71,7 +71,7 @@ export class SandboxFileSystemAdapter {
 			const encodedPath = PathUtils.encodeForUrl(normalizedPath)
 
 			const response = await apiClient.get(
-				`/api/projects/${this.projectId}/sandbox/files/${encodedPath}`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/files/${encodedPath}`,
 				{
 					headers: {
 						"X-Project-ID": this.projectId,
@@ -98,7 +98,7 @@ export class SandboxFileSystemAdapter {
 	async writeFile(path: string, content: string): Promise<void> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/files`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/files`,
 				{
 					path,
 					content,
@@ -131,7 +131,7 @@ export class SandboxFileSystemAdapter {
 			const encodedPath = PathUtils.encodeForUrl(normalizedPath)
 
 			const response = await apiClient.delete(
-				`/api/projects/${this.projectId}/sandbox/files/${encodedPath}`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/files/${encodedPath}`,
 				{
 					headers: {
 						"X-Project-ID": this.projectId,
@@ -156,7 +156,7 @@ export class SandboxFileSystemAdapter {
 	async renameFile(oldPath: string, newPath: string): Promise<void> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/files/rename`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/files/rename`,
 				{
 					old_path: oldPath,
 					new_path: newPath,
@@ -188,7 +188,7 @@ export class SandboxFileSystemAdapter {
 	async createDirectory(path: string): Promise<void> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/files/mkdir`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/files/mkdir`,
 				{
 					path,
 				},

@@ -21,9 +21,52 @@ export function isNetworkError(error: any): boolean {
 	)
 }
 
+// 环境配置
+function getApiConfig() {
+	// 检测当前运行环境
+	const isDevelopment = process.env.NODE_ENV === 'development'
+	const isBrowser = typeof window !== 'undefined'
+
+	// 默认配置（Pro版本）
+	let baseURL = process.env.NEXT_PUBLIC_API_URL || "http://172.31.198.123:8000"
+	let apiPrefix = "/api/pro"
+
+	// 如果在浏览器环境中，通过路由检测版本
+	if (isBrowser) {
+		const pathname = window.location.pathname
+
+		// Basic版本检测
+		if (pathname.includes('/dashboard/basic')) {
+			baseURL = process.env.NEXT_PUBLIC_BASIC_API_URL || "http://172.31.198.123:8001"
+			apiPrefix = "/api/basic"
+		}
+		// Pro版本检测（保持默认）
+		else if (pathname.includes('/dashboard/pro')) {
+			baseURL = process.env.NEXT_PUBLIC_PRO_API_URL || "http://172.31.198.123:8000"
+			apiPrefix = "/api/pro"
+		}
+	}
+
+	// 环境变量优先级最高
+	if (process.env.NEXT_PUBLIC_API_VERSION === 'basic') {
+		baseURL = process.env.NEXT_PUBLIC_BASIC_API_URL || "http://172.31.198.123:8001"
+		apiPrefix = "/api/basic"
+	} else if (process.env.NEXT_PUBLIC_API_VERSION === 'pro') {
+		baseURL = process.env.NEXT_PUBLIC_PRO_API_URL || "http://172.31.198.123:8000"
+		apiPrefix = "/api/pro"
+	}
+
+	return { baseURL, apiPrefix }
+}
+
+const { baseURL, apiPrefix } = getApiConfig()
+
+// 导出API前缀供其他模块使用
+export { apiPrefix }
+
 // 创建axios实例
 const apiClient: AxiosInstance = axios.create({
-	baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
+	baseURL: baseURL,
 	  timeout: 900000, // 增加到900秒（15分钟），适应LLM调用的长时间等待
   headers: {
     "Content-Type": "application/json",
@@ -69,7 +112,7 @@ apiClient.interceptors.response.use(
             if (now - lastNetworkErrorTime > NETWORK_ERROR_THROTTLE) {
                 console.warn(
                     `⚠️ 后端服务不可用，请检查后端是否启动`,
-                    `\n   API地址: ${error?.config?.baseURL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}`,
+                    `\n   API地址: ${error?.config?.baseURL || process.env.NEXT_PUBLIC_API_URL || "http://172.31.198.123:8000"}`,
                     `\n   请求路径: ${error?.config?.url || ""}`
                 )
                 lastNetworkErrorTime = now
@@ -142,7 +185,7 @@ export async function triggerWorkflowNext(
 	data: WorkflowNextRequest
 ): Promise<WorkflowStatePayload> {
 	const response = await apiClient.post<WorkflowStatePayload>(
-		`/api/projects/${projectId}/workflows/next`,
+		`${apiPrefix}/projects/${projectId}/workflows/next`,
 		data
 	)
 	return response.data

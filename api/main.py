@@ -217,9 +217,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Society0 API",
+    title="Society0 Pro API",
     lifespan=lifespan,
-    # ... (other app config)
+    description="社会仿真平台专业版API服务",
 )
 
 # 注册异常处理器
@@ -254,28 +254,28 @@ app.add_middleware(
 # 添加认证中间件
 app.add_middleware(AuthMiddleware)
 
-# 注册路由
-app.include_router(health_router)
-app.include_router(projects_router)
+# 注册路由 - 使用 /api/pro 前缀
+app.include_router(health_router, prefix="/api/pro")
+app.include_router(projects_router, prefix="/api/pro")
 app.include_router(
-    conversations_router, prefix="/api/projects/{project_id}/conversations"
+    conversations_router, prefix="/api/pro/projects/{project_id}/conversations"
 )
-app.include_router(chat_router, prefix="/api/projects/{project_id}/chat")
-app.include_router(sandbox_router, prefix="/api/projects/{project_id}/sandbox")
-app.include_router(space_router, prefix="/api/projects/{project_id}/space")
-app.include_router(agents_router, prefix="/api/projects/{project_id}/agents")
-app.include_router(logics_router, prefix="/api/projects/{project_id}/logics")
+app.include_router(chat_router, prefix="/api/pro/projects/{project_id}/chat")
+app.include_router(sandbox_router, prefix="/api/pro/projects/{project_id}/sandbox")
+app.include_router(space_router, prefix="/api/pro/projects/{project_id}/space")
+app.include_router(agents_router, prefix="/api/pro/projects/{project_id}/agents")
+app.include_router(logics_router, prefix="/api/pro/projects/{project_id}/logics")
 app.include_router(
-    interactive_router, prefix="/api/projects/{project_id}/interactive"
+    interactive_router, prefix="/api/pro/projects/{project_id}/interactive"
 )
-app.include_router(environments_router)
-app.include_router(environment_assets_router, prefix="/api/projects/{project_id}")
-app.include_router(data_assets_router, prefix="/api/projects/{project_id}")
-app.include_router(schedules_router, prefix="/api/projects/{project_id}")
-app.include_router(experiments_router, prefix="/api/projects/{project_id}")
-app.include_router(workflows_router, prefix="/api")
-app.include_router(model_configs_router)
-app.include_router(containers_router, prefix="/api/containers")
+app.include_router(environments_router, prefix="/api/pro")
+app.include_router(environment_assets_router, prefix="/api/pro/projects/{project_id}")
+app.include_router(data_assets_router, prefix="/api/pro/projects/{project_id}")
+app.include_router(schedules_router, prefix="/api/pro/projects/{project_id}")
+app.include_router(experiments_router, prefix="/api/pro/projects/{project_id}")
+app.include_router(workflows_router, prefix="/api/pro")
+app.include_router(model_configs_router, prefix="/api/pro")
+app.include_router(containers_router, prefix="/api/pro/containers")
 
 if __name__ == "__main__":
     import uvicorn

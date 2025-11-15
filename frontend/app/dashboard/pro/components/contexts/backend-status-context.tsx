@@ -6,7 +6,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react"
-import apiClient from "@/app/dashboard/pro/lib/api-client"
+import apiClient, { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 
 interface BackendStatusContextType {
 	isBackendAvailable: boolean
@@ -32,7 +32,7 @@ export function BackendStatusProvider({ children }: { children: React.ReactNode 
 		setIsChecking(true)
 		try {
 			// 使用简单的健康检查端点（或项目列表端点作为健康检查）
-			await apiClient.get("/api/projects", { timeout: 3000 })
+			await apiClient.get(`${apiPrefix}/projects`, { timeout: 3000 })
 			setIsBackendAvailable(true)
 			setLastCheckTime(Date.now())
 			setHasChecked(true)

@@ -4,7 +4,7 @@
  * @format
  */
 
-import apiClient, { sseStreamRequest } from "./api-client"
+import apiClient, { sseStreamRequest, apiPrefix } from "./api-client"
 import {
 	AppChunk,
 	StreamConversationCreated,
@@ -144,7 +144,7 @@ export class ChatService {
 			const controller = new AbortController()
 			this.abortController = controller
 
-			const endpoint = `/api/projects/${this.config.projectId}/chat`
+			const endpoint = `${apiPrefix}/projects/${this.config.projectId}/chat`
 			const payload: Record<string, any> = {
 				message,
 				conversation_id: this.config.conversationId,
@@ -227,7 +227,7 @@ export class ChatService {
 	 */
 	async checkHealth(): Promise<boolean> {
 		try {
-			const response = await apiClient.get("/api/health")
+			const response = await apiClient.get(`${apiPrefix}/health`)
 			return response.status === 200
 		} catch {
 			return false
@@ -240,7 +240,7 @@ export class ChatService {
 	async clearConversation(conversationId?: string): Promise<boolean> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.config.projectId}/chat/clear`,
+				`${apiPrefix}/projects/${this.config.projectId}/chat/clear`,
 				{
 					conversation_id:
 						conversationId || this.config.conversationId,

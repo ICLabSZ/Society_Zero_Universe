@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from core.services.environments_service import EnvironmentsService
 
 
-router = APIRouter(prefix="/api/environments", tags=["environments"])
+router = APIRouter(prefix="/environments", tags=["environments"])
 
 
 def get_env_service(request: Request) -> EnvironmentsService:

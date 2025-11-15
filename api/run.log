@@ -1,12 +1,12 @@
 nohup: ignoring input
 INFO:     Will watch for changes in these directories: ['/home/zjw/v2nd/api', '/home/zjw/v2nd/core', '/home/zjw/v2nd/libs']
 INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-INFO:     Started reloader process [3659582] using WatchFiles
+INFO:     Started reloader process [1115334] using WatchFiles
 /home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/websockets/legacy/__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
   warnings.warn(  # deprecated in 14.0 - 2024-11-09
 /home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/uvicorn/protocols/websockets/websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
   from websockets.server import WebSocketServerProtocol
-INFO:     Started server process [3661932]
+INFO:     Started server process [1116317]
 INFO:     Waiting for application startup.
 [Bootstrap] 开始初始化核心服务
 [Bootstrap] SecretsService 实例化完成
@@ -21,155 +21,854 @@ INFO:     Waiting for application startup.
 [AgentManager] 初始化完成，接收 SpaceManager=SpaceManager，环境注册表: 3 条环境类型
 [Bootstrap] 核心服务已挂载到 FastAPI 应用状态
 INFO:     Application startup complete.
+INFO:     172.31.225.113:46502 - "OPTIONS /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:17014 - "OPTIONS /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:29520 - "GET /api/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:8508 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:8508 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:8508 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:63821 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:28003 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+Starlette HTTP异常: 404 - Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:11050 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:11050 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:4880 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:4880 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:17274 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:11050 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37734 - "GET /docs HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37734 - "GET /openapi.json HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:17858 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:17858 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:40903 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:9960 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:46410 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17858 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:50364 - "OPTIONS /api/pro/projects HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:27594 - "POST /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:27594 - "POST /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:51503 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:51503 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:61815 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:33059 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:58955 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51503 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:36524 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:36524 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:17506 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:17506 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:60297 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36524 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:31872 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:31872 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:33530 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:33530 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:1227 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31872 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:20046 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:20046 - "GET /api/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:39424 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:39424 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:21296 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20046 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:14914 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:14914 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:14914 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:40757 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:14914 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:40757 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:58168 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:3023 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:6429 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:6429 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:6429 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:49876 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:6429 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10740 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:11128 - "POST /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:11128 - "POST /api/pro/projects HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:36976 - "GET /api/pro/health HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:6473 - "GET /health HTTP/1.1" 404 Not Found
+WARNING:  WatchFiles detected changes in 'api/core/health.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+[Bootstrap] 正在关闭应用，开始清理资源
+关闭 SpaceManager 时出错
+Traceback (most recent call last):
+  File "/home/zjw/v2nd/core/agent_manager.py", line 663, in shutdown
+    await self._space_manager.shutdown()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SpaceManager' object has no attribute 'shutdown'
+[Bootstrap] AgentManager 已关闭
+关闭 SpaceManager 时出错
+Traceback (most recent call last):
+  File "/home/zjw/v2nd/api/main.py", line 207, in lifespan
+    await space_manager.shutdown()
+          ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SpaceManager' object has no attribute 'shutdown'
+[Bootstrap] ExecutionService 已关闭
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1116317]
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/websockets/legacy/__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+  warnings.warn(  # deprecated in 14.0 - 2024-11-09
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/uvicorn/protocols/websockets/websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+  from websockets.server import WebSocketServerProtocol
+INFO:     Started server process [1175863]
+INFO:     Waiting for application startup.
+[Bootstrap] 开始初始化核心服务
+[Bootstrap] SecretsService 实例化完成
+[Bootstrap] ModelConfigurationService 实例化完成
+[ExecutionService] 初始化: image_name=society0/python:latest, host_base_path=/home/zjw/v2nd/data/projects, sandbox_memory_limit=None, sandbox_memory_swap=None
+[ExecutionService] SecretsService 已注入，将在容器创建和命令执行时注入环境变量
+[Bootstrap] ExecutionService 实例化完成
+[SpaceManager] 初始化完成: base_dir=/home/zjw/v2nd/data/projects, project_root_path=/home/zjw/v2nd
+[Bootstrap] SpaceManager 实例化完成
+[EnvironmentsService] 成功发现 3 个内置环境类型
+[Bootstrap] EnvironmentsService 已就绪，可用环境数量: 3
+[AgentManager] 初始化完成，接收 SpaceManager=SpaceManager，环境注册表: 3 条环境类型
+[Bootstrap] 核心服务已挂载到 FastAPI 应用状态
+INFO:     Application startup complete.
+INFO:     172.31.225.113:57313 - "GET /api/pro/health HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:47834 - "GET /api/pro/projects HTTP/1.1" 404 Not Found
+WARNING:  WatchFiles detected changes in 'api/routers/projects.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+[Bootstrap] 正在关闭应用，开始清理资源
+关闭 SpaceManager 时出错
+Traceback (most recent call last):
+  File "/home/zjw/v2nd/core/agent_manager.py", line 663, in shutdown
+    await self._space_manager.shutdown()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SpaceManager' object has no attribute 'shutdown'
+[Bootstrap] AgentManager 已关闭
+关闭 SpaceManager 时出错
+Traceback (most recent call last):
+  File "/home/zjw/v2nd/api/main.py", line 207, in lifespan
+    await space_manager.shutdown()
+          ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SpaceManager' object has no attribute 'shutdown'
+[Bootstrap] ExecutionService 已关闭
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1175863]
+WARNING:  WatchFiles detected changes in 'api/routers/environments.py'. Reloading...
+WARNING:  WatchFiles detected changes in 'api/routers/model_configs.py'. Reloading...
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/websockets/legacy/__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+  warnings.warn(  # deprecated in 14.0 - 2024-11-09
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/uvicorn/protocols/websockets/websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+  from websockets.server import WebSocketServerProtocol
+INFO:     Started server process [1179019]
+INFO:     Waiting for application startup.
+[Bootstrap] 开始初始化核心服务
+[Bootstrap] SecretsService 实例化完成
+[Bootstrap] ModelConfigurationService 实例化完成
+[ExecutionService] 初始化: image_name=society0/python:latest, host_base_path=/home/zjw/v2nd/data/projects, sandbox_memory_limit=None, sandbox_memory_swap=None
+[ExecutionService] SecretsService 已注入，将在容器创建和命令执行时注入环境变量
+[Bootstrap] ExecutionService 实例化完成
+[SpaceManager] 初始化完成: base_dir=/home/zjw/v2nd/data/projects, project_root_path=/home/zjw/v2nd
+[Bootstrap] SpaceManager 实例化完成
+[EnvironmentsService] 成功发现 3 个内置环境类型
+[Bootstrap] EnvironmentsService 已就绪，可用环境数量: 3
+[AgentManager] 初始化完成，接收 SpaceManager=SpaceManager，环境注册表: 3 条环境类型
+[Bootstrap] 核心服务已挂载到 FastAPI 应用状态
+INFO:     Application startup complete.
+INFO:     172.31.225.113:49004 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:23715 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.198.123:33736 - "GET /api/pro/health HTTP/1.1" 200 OK
+INFO:     172.31.198.123:33736 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.198.123:33736 - "POST /api/pro/projects HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.198.123:33736 - "GET /api/health HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:14039 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:52529 - "OPTIONS /api/pro/projects/project_597aecd5/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14039 - "GET /api/pro/projects/project_597aecd5/conversations HTTP/1.1" 200 OK
+Conversation file not found: data/projects/project_597aecd5/conversations/8e53ce0c-858c-4999-b971-50a45c8d4215.jsonl
+INFO:     172.31.225.113:30910 - "POST /api/pro/projects/project_597aecd5/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14039 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:52529 - "OPTIONS /api/pro/projects/project_597aecd5 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14039 - "DELETE /api/pro/projects/project_597aecd5 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30910 - "GET /api/pro/projects/project_597aecd5/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14039 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51592 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:64531 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:64531 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:64531 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36511 - "GET /api/pro/projects/project_597aecd5/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:64531 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42239 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37671 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42239 - "GET /api/pro/models HTTP/1.1" 200 OK
 [Space] 初始化 project_id=project_e08631ca workspace_root=/home/zjw/v2nd/data/projects/project_e08631ca/sandbox
 [Space] 默认挂载: [('/home/zjw/v2nd/libs', '/workspace/libs')]
 [Space] 目录结构就绪: /home/zjw/v2nd/data/projects/project_e08631ca/sandbox
+INFO:     172.31.225.113:42239 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42239 - "GET /api/pro/models HTTP/1.1" 200 OK
 [ExecutionService] Docker 客户端已准备就绪
+INFO:     172.31.225.113:37671 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
 [SpaceManager] Space 已创建并沙箱就绪: project_e08631ca
-INFO:     172.31.225.113:3950 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3950 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3950 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:53356 - "GET /api/projects HTTP/1.1" 200 OK
-INFO:     172.31.225.113:22860 - "GET /api/projects HTTP/1.1" 200 OK
-INFO:     172.31.225.113:19458 - "GET /api/models HTTP/1.1" 200 OK
-INFO:     172.31.225.113:19458 - "GET /api/models HTTP/1.1" 200 OK
-INFO:     172.31.225.113:19458 - "GET /api/models HTTP/1.1" 200 OK
-INFO:     172.31.225.113:22860 - "GET /api/models HTTP/1.1" 200 OK
-INFO:     172.31.225.113:21607 - "POST /api/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
-INFO:     172.31.225.113:45501 - "GET /api/projects HTTP/1.1" 200 OK
-INFO:     172.31.225.113:53356 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
-INFO:     172.31.225.113:19458 - "POST /api/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/prerequisites HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=50 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/environments/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E8%AE%A8%E8%AE%BA%E5%B9%B3%E5%8F%B0 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42239 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42239 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:42239 - "GET /api/environments/schemas HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:37671 - "GET /api/environments/types HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:1669 - "GET /api/environments/schemas HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:42239 - "GET /api/environments/types HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20252 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10170 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10170 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:24206 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:24206 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10170 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10170 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:24206 - "GET /api/environments/schemas HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:56086 - "GET /api/environments/types HTTP/1.1" 404 Not Found
+Starlette HTTP异常: 404 - Not Found
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:56086 - "GET /api/environments/types HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:24206 - "GET /api/environments/schemas HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:10170 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10170 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1324 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1324 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1324 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:52078 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16861 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16861 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16861 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16861 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16861 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15673 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51972 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16861 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:53490 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:53490 - "GET /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15673 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16861 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51972 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/events?offset=0&limit=200 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/notebook HTTP/1.1" 200 OK
+INFO:     172.31.198.123:33426 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/checkpoints/1 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/notebook HTTP/1.1" 200 OK
+INFO:     172.31.198.123:33436 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/checkpoints/1 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10283 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62849 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:27469 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18239 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18239 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18239 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18239 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9144 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9144 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9144 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31918 - "OPTIONS /api/pro/projects/project_1b1cf036/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9144 - "GET /api/pro/projects/project_1b1cf036/conversations HTTP/1.1" 200 OK
+Conversation file not found: data/projects/project_1b1cf036/conversations/8e53ce0c-858c-4999-b971-50a45c8d4215.jsonl
+INFO:     172.31.225.113:10276 - "POST /api/pro/projects/project_1b1cf036/chat/messages HTTP/1.1" 200 OK
+Starlette HTTP异常: 404 - Not Found
+INFO:     172.31.225.113:10277 - "GET /api/environments/schemas HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:10276 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61864 - "OPTIONS /api/pro/projects/project_1b1cf036 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:29247 - "DELETE /api/pro/projects/project_1b1cf036 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57123 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:63803 - "GET /api/pro/projects/project_1b1cf036/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:29247 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31602 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18728 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18728 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18728 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18728 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17875 - "GET /api/pro/projects/project_1b1cf036/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:54063 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:24294 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:24294 - "GET /api/pro/projects/project_1177537a/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:24294 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.198.123:51136 - "GET /api/pro/health HTTP/1.1" 200 OK
+INFO:     172.31.198.123:51136 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.198.123:51136 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.198.123:51136 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.198.123:51136 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.198.123:51136 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56020 - "OPTIONS /api/pro/projects/project_1177537a HTTP/1.1" 200 OK
+INFO:     172.31.225.113:29932 - "DELETE /api/pro/projects/project_1177537a HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9444 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:29932 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48830 - "GET /api/pro/projects/project_1177537a/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51573 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51573 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51573 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:53913 - "GET /api/pro/projects/project_1177537a/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51573 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:55660 - "OPTIONS /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51573 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51573 - "GET /api/pro/projects/project_cd421f46/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51573 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:43126 - "OPTIONS /api/pro/projects/project_cd421f46 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:55199 - "DELETE /api/pro/projects/project_cd421f46 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:55199 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40896 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61535 - "GET /api/pro/projects/project_cd421f46/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40688 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40688 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40688 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:55843 - "GET /api/pro/projects/project_cd421f46/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40688 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40688 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40688 - "GET /api/pro/projects/project_3ce6f087/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:40688 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42089 - "OPTIONS /api/pro/projects/project_3ce6f087 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "DELETE /api/pro/projects/project_3ce6f087 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:3820 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_3ce6f087/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_3ce6f087/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42089 - "OPTIONS /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56049 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56049 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56049 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56049 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56049 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37650 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:13835 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56049 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18968 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56049 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37650 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10990 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:13835 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/prerequisites HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=50 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/environments/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E8%AE%A8%E8%AE%BA%E5%B9%B3%E5%8F%B0 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
 HTTP异常: 404 - Logic module 'interview' not found
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/logics/logics/interview HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/logics/logics/interview HTTP/1.1" 404 Not Found
 HTTP异常: 404 - Logic module 'instruct' not found
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/logics/logics/instruct HTTP/1.1" 404 Not Found
-INFO:     172.31.225.113:14169 - "POST /api/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14261 - "OPTIONS /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/run HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "POST /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/run HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/events?offset=0&limit=200 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:14169 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:27627 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:17803 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:17803 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:17803 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:17803 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:31738 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:31738 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:31738 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:31738 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:31738 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:31738 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:65186 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:65186 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:65186 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3968 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3968 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3968 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3968 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3968 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3968 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/notebook HTTP/1.1" 200 OK
-INFO:     172.31.198.123:35988 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/checkpoints/1 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:3968 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/notebook HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.198.123:36000 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/checkpoints/1 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/prerequisites HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=50 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/environments/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E8%AE%A8%E8%AE%BA%E5%B9%B3%E5%8F%B0 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
-HTTP异常: 404 - Logic module 'interview' not found
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/logics/logics/interview HTTP/1.1" 404 Not Found
-HTTP异常: 404 - Logic module 'instruct' not found
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/logics/logics/instruct HTTP/1.1" 404 Not Found
-INFO:     172.31.225.113:32203 - "OPTIONS /api/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "POST /api/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
-INFO:     172.31.225.113:32203 - "OPTIONS /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/run HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "POST /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/run HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/events?offset=0&limit=200 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:28263 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:11809 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:51233 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.198.123:59086 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/checkpoints/1 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/notebook HTTP/1.1" 200 OK
-INFO:     172.31.198.123:59096 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/checkpoints/1 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/notebook HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:58986 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/models HTTP/1.1" 200 OK
-INFO:     172.31.225.113:22017 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/models HTTP/1.1" 200 OK
-INFO:     172.31.225.113:24787 - "GET /api/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:22017 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:22017 - "GET /api/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
-INFO:     172.31.225.113:8883 - "GET /api/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/logics/logics/instruct HTTP/1.1" 404 Not Found
+INFO:     172.31.225.113:54956 - "OPTIONS /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "POST /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:54956 - "OPTIONS /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/run HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "POST /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/run HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9111 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20362 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:34204 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47154 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20660 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/events?offset=0&limit=200 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21036 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21036 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:38320 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:38320 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:38320 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:38320 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:38320 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61893 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:59041 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1885 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1885 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20850 - "OPTIONS /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "DELETE /api/pro/projects/project_e08631ca/experiments/exp_20251113_145822_201150_9e4b9583 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1885 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1885 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:20850 - "OPTIONS /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1885 - "DELETE /api/pro/projects/project_e08631ca/experiments/trail_20251113_145836_192455_d4495840 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1885 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1885 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:14482 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:10520 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15123 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/events?offset=0&limit=200 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/events?offset=0&limit=200 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:25837 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56156 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56078 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:43750 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21588 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:25837 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:17632 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:56156 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:43750 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57282 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57282 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9930 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18044 - "OPTIONS /api/pro/projects/project_63dd64ab/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9930 - "GET /api/pro/projects/project_63dd64ab/conversations HTTP/1.1" 200 OK
+Conversation file not found: data/projects/project_63dd64ab/conversations/8e53ce0c-858c-4999-b971-50a45c8d4215.jsonl
+INFO:     172.31.225.113:7641 - "POST /api/pro/projects/project_63dd64ab/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7641 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18044 - "OPTIONS /api/pro/projects/project_63dd64ab HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7641 - "DELETE /api/pro/projects/project_63dd64ab HTTP/1.1" 200 OK
+INFO:     172.31.225.113:41007 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7641 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9930 - "GET /api/pro/projects/project_63dd64ab/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7641 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9930 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9930 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:41007 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7641 - "GET /api/pro/projects/project_63dd64ab/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16514 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16514 - "GET /api/pro/projects/project_99fc143b/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:16514 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1643 - "OPTIONS /api/pro/projects/project_99fc143b HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61624 - "DELETE /api/pro/projects/project_99fc143b HTTP/1.1" 200 OK
+INFO:     172.31.225.113:19620 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61624 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "GET /api/pro/projects/project_99fc143b/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:61624 - "GET /api/pro/projects/project_99fc143b/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "GET /api/pro/projects/project_6415fd35/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30133 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26612 - "OPTIONS /api/pro/projects/project_6415fd35 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:63032 - "DELETE /api/pro/projects/project_6415fd35 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:49209 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:63032 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26273 - "GET /api/pro/projects/project_6415fd35/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:49209 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:49209 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:49209 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:63032 - "GET /api/pro/projects/project_6415fd35/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:49209 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7171 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7171 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7171 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:45348 - "GET /api/pro/projects/project_6415fd35/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:7171 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:3658 - "OPTIONS /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:27264 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:27264 - "GET /api/pro/projects/project_57a14a7b/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:27264 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:3658 - "OPTIONS /api/pro/projects/project_57a14a7b HTTP/1.1" 200 OK
+INFO:     172.31.225.113:27264 - "DELETE /api/pro/projects/project_57a14a7b HTTP/1.1" 200 OK
+INFO:     172.31.225.113:28018 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:27264 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:33206 - "GET /api/pro/projects/project_57a14a7b/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37203 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37203 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37203 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:49588 - "GET /api/pro/projects/project_57a14a7b/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37203 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:23754 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:23754 - "GET /api/pro/projects/project_781d6e99/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1937 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1937 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1937 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:53388 - "GET /api/pro/projects/project_781d6e99/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1937 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1937 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1937 - "GET /api/pro/projects/project_4d602b69/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39980 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:43674 - "OPTIONS /api/pro/projects/project_4d602b69 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39980 - "DELETE /api/pro/projects/project_4d602b69 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39980 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:46272 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36147 - "GET /api/pro/projects/project_4d602b69/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36147 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36147 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36147 - "POST /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36147 - "GET /api/pro/projects/project_71715532/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36147 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30947 - "OPTIONS /api/pro/projects/project_71715532 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9838 - "DELETE /api/pro/projects/project_71715532 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:24071 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:41456 - "GET /api/pro/projects/project_71715532/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9838 - "GET /api/pro/projects/default/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9838 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9838 - "GET /api/pro/projects HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30947 - "OPTIONS /api/pro/projects/project_781d6e99 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9838 - "DELETE /api/pro/projects/project_781d6e99 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30947 - "OPTIONS /api/pro/projects/project_edbb741a HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9838 - "DELETE /api/pro/projects/project_edbb741a HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30947 - "OPTIONS /api/pro/projects/project_9ba7ad77 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:9838 - "DELETE /api/pro/projects/project_9ba7ad77 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:63307 - "OPTIONS /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62577 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18267 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:4115 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18267 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:18267 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:4115 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:62577 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:63307 - "OPTIONS /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "POST /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "POST /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21799 - "OPTIONS /api/pro/projects/project_e08631ca/chat/delete HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "POST /api/pro/projects/project_e08631ca/chat/delete HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/projects/project_e08631ca/conversations HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "POST /api/pro/projects/project_e08631ca/chat/messages HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:64476 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:26858 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47826 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:15220 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/events?offset=0&limit=200 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:4153 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:28343 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:5744 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:42659 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:32334 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:28343 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:4153 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:5744 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:5744 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:5744 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/events?offset=0&limit=200 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:5744 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/notebook HTTP/1.1" 200 OK
+INFO:     172.31.198.123:56648 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/checkpoints/1 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:5744 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/notebook HTTP/1.1" 200 OK
+INFO:     172.31.198.123:56660 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/checkpoints/1 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:5744 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=100 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/models HTTP/1.1" 200 OK
+INFO:     172.31.225.113:34897 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:34897 - "GET /api/pro/projects/project_e08631ca/agents/sets?page=0&page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36101 - "GET /api/pro/projects/project_e08631ca/agents/sets/set_b8f0b26d500d?types_page_size=20&agents_page_size=20 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1279 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31270 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1279 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31270 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31270 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31270 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31270 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:1279 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:31270 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/environments/schemas HTTP/1.1" 200 OK
+INFO:     172.31.225.113:53124 - "GET /api/pro/environments/types HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E8%AE%A8%E8%AE%BA%E5%B9%B3%E5%8F%B0 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E8%AE%A8%E8%AE%BA%E5%B9%B3%E5%8F%B0 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:39250 - "GET /api/pro/projects/project_e08631ca/environments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/logics/logics HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/logics/logics/reaction_analysis HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/schedules/context HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/schedules/%E7%A7%91%E6%8A%80%E7%AA%81%E7%A0%B4%E5%8F%8D%E5%BA%94%E5%AE%9E%E9%AA%8C%E6%B5%81%E7%A8%8B HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/schedules HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51772 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47776 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:28344 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48154 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51772 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47776 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48154 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48154 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48154 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/events?offset=0&limit=200 HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48154 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48154 - "GET /api/pro/projects/project_e08631ca/experiments HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51772 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:37571 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47776 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:28344 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:48154 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080753_946060_0f4736e2/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:47776 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_075801_705717_fc3dea23/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57609 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_081108_331691_943b2cb8/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:51772 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_080054_182233_6fcb3ccd/status HTTP/1.1" 200 OK
+INFO:     172.31.225.113:28344 - "GET /api/pro/projects/project_e08631ca/experiments/trail_20251115_102125_365366_f133b947/status HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+[Bootstrap] 正在关闭应用，开始清理资源
+关闭 SpaceManager 时出错
+Traceback (most recent call last):
+  File "/home/zjw/v2nd/core/agent_manager.py", line 663, in shutdown
+    await self._space_manager.shutdown()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SpaceManager' object has no attribute 'shutdown'
+[Bootstrap] AgentManager 已关闭
+关闭 SpaceManager 时出错
+Traceback (most recent call last):
+  File "/home/zjw/v2nd/api/main.py", line 207, in lifespan
+    await space_manager.shutdown()
+          ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SpaceManager' object has no attribute 'shutdown'
+[Bootstrap] ExecutionService 已关闭
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1179019]
+INFO:     Stopping reloader process [1115334]
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/litellm/llms/custom_httpx/async_client_cleanup.py:66: DeprecationWarning: There is no current event loop
+  loop = asyncio.get_event_loop()

@@ -1,7 +1,7 @@
 /** @format */
 
 import type { SandboxExecutionResult } from "@/app/dashboard/pro/components/ui/sandbox/types"
-import apiClient from "@/app/dashboard/pro/lib/api-client"
+import apiClient, { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 
 export interface ExecuteCommandRequest {
 	command: string
@@ -34,7 +34,7 @@ export class SandboxCodeExecutor {
 	): Promise<SandboxExecutionResult> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/execute`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/execute`,
 				{
 					command,
 					timeout,
@@ -71,7 +71,7 @@ export class SandboxCodeExecutor {
 	async runPythonCode(code: string): Promise<SandboxExecutionResult> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/run-python`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/run-python`,
 				{
 					code,
 				},
@@ -178,7 +178,7 @@ export class SandboxCodeExecutor {
 	}> {
 		try {
 			const response = await apiClient.get(
-				`/api/projects/${this.projectId}/sandbox/status`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/status`,
 				{
 					headers: {
 						"X-Project-ID": this.projectId,
@@ -204,7 +204,7 @@ export class SandboxCodeExecutor {
 	async createSandbox(): Promise<boolean> {
 		try {
 			const response = await apiClient.post(
-				`/api/projects/${this.projectId}/sandbox/create`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/create`,
 				{},
 				{
 					headers: {
@@ -227,7 +227,7 @@ export class SandboxCodeExecutor {
 	async destroySandbox(): Promise<boolean> {
 		try {
 			const response = await apiClient.delete(
-				`/api/projects/${this.projectId}/sandbox/destroy`,
+				`${apiPrefix}/projects/${this.projectId}/sandbox/destroy`,
 				{
 					headers: {
 						"X-Project-ID": this.projectId,

@@ -69,9 +69,20 @@ const nextConfig = {
 
   async rewrites() {
     return [
+      // Pro版本API代理
+      {
+        source: '/api/pro/:path*',
+        destination: 'http://172.31.198.123:8000/api/pro/:path*', // Pro版本后端API
+      },
+      // Basic版本API代理
+      {
+        source: '/api/basic/:path*',
+        destination: 'http://172.31.198.123:8001/api/basic/:path*', // Basic版本后端API (端口8001)
+      },
+      // 保持向后兼容（默认代理到Pro版本）
       {
         source: '/api/:path*',
-        destination: 'http://172.31.198.123:8000/api/:path*', // 代理到后端API
+        destination: 'http://172.31.198.123:8000/api/pro/:path*', // 默认代理到Pro版本
       },
     ]
   },

@@ -21,6 +21,7 @@ import { getVisualizer } from "@/app/dashboard/pro/components/experiments/visual
 import { ObservationView } from "@/app/dashboard/pro/components/experiments/observation-view"
 import { graphReducer, initialGraphState, type GraphAction } from "@/app/dashboard/pro/lib/graph-state"
 import { useCurrentProject } from "@/app/dashboard/pro/components/contexts/app-state-context"
+import { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 
 interface ExperimentViewProps {
 	projectId?: string
@@ -607,7 +608,7 @@ export function ExperimentView({
 		setIsDownloadingProject(true)
 		try {
 			const response = await fetch(
-				`/api/projects/${resolvedProjectId}/experiments/${experimentId}/download/project`,
+				`${apiPrefix}/projects/${resolvedProjectId}/experiments/${experimentId}/download/project`,
 				{ method: 'GET' }
 			)
 
@@ -640,7 +641,7 @@ export function ExperimentView({
 		setIsDownloadingCheckpoints(true)
 		try {
 			const response = await fetch(
-				`/api/projects/${resolvedProjectId}/experiments/${experimentId}/download/checkpoints`,
+				`${apiPrefix}/projects/${resolvedProjectId}/experiments/${experimentId}/download/checkpoints`,
 				{ method: 'GET' }
 			)
 
