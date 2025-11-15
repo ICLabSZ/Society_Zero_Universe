@@ -9,7 +9,7 @@ import { WorkflowStepper } from "../workflow/workflow-stepper"
 
 export function ChatPanel({ onToggleCockpit }: { onToggleCockpit?: () => void }) {
 	return (
-		<div className='h-screen flex justify-center bg-gradient-to-b from-background to-muted/10 overflow-hidden'>
+		<div className='h-screen flex justify-center bg-gradient-to-b from-slate-100 to-slate-200 overflow-hidden'>
 			<div className='relative h-full w-full max-w-[50vw] flex flex-col overflow-hidden'>
 				<div className='flex-shrink-0 w-full bg-background/95 px-4 pt-4 pb-3 backdrop-blur supports-[backdrop-filter]:bg-background/75'>
 					<ProjectHeader onToggleCockpit={onToggleCockpit} />

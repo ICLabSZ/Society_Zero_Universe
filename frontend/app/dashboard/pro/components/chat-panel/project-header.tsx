@@ -12,12 +12,6 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { useRouter } from "next/navigation"
 import { useEventBus } from "../core/event-bus"
 import { useAppStateContext, useCurrentConversation, useCurrentProject } from "@/app/dashboard/pro/components/contexts/app-state-context"
@@ -224,27 +218,20 @@ export function ProjectHeader({ onToggleCockpit }: { onToggleCockpit?: () => voi
 				</div>
 
 				<div className='flex items-center justify-end gap-2'>
-					<TooltipProvider delayDuration={120}>
 						<DropdownMenu
 							open={showHistory}
 							onOpenChange={setShowHistory}
 						>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<DropdownMenuTrigger asChild>
-										<Button
-											variant='ghost'
-											size='icon'
-											className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
-										>
-											<History className='h-4 w-4' />
-										</Button>
-									</DropdownMenuTrigger>
-								</TooltipTrigger>
-								<TooltipContent side='bottom'>
-									<p>对话历史</p>
-								</TooltipContent>
-							</Tooltip>
+							<DropdownMenuTrigger asChild>
+								<Button
+									variant='ghost'
+									size='icon'
+									className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
+									title='对话历史'
+								>
+									<History className='h-4 w-4' />
+								</Button>
+							</DropdownMenuTrigger>
 							<DropdownMenuContent
 								className='w-80 max-h-[420px] overflow-y-auto rounded-2xl border border-border/60 bg-background/95 p-2 shadow-xl backdrop-blur'
 								side='bottom'
@@ -304,47 +291,31 @@ export function ProjectHeader({ onToggleCockpit }: { onToggleCockpit?: () => voi
 							</DropdownMenuContent>
 						</DropdownMenu>
 
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									variant='ghost'
-									size='icon'
-									onClick={handleCreateConversation}
-									className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
-								>
-									<Plus className='h-4 w-4' />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side='bottom'>
-								<p>新对话</p>
-							</TooltipContent>
-						</Tooltip>
+						<Button
+								variant='ghost'
+								size='icon'
+								onClick={handleCreateConversation}
+								className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
+								title='新对话'
+							>
+								<Plus className='h-4 w-4' />
+							</Button>
 
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									variant='ghost'
-									size='icon'
-									onClick={() => {
-										onToggleCockpit && onToggleCockpit()
-									}}
-									className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
-									title={state.isCockpitVisible ? "隐藏驾驶舱" : "显示驾驶舱"}
-								>
-									{state.isCockpitVisible ? (
-										<ChevronsRight className='h-4 w-4' />
-									) : (
-										<ChevronsLeft className='h-4 w-4' />
-									)}
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side='bottom'>
-								<p>
-									{state.isCockpitVisible ? "隐藏驾驶舱" : "显示驾驶舱"}
-								</p>
-							</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+							<Button
+								variant='ghost'
+								size='icon'
+								onClick={() => {
+									onToggleCockpit && onToggleCockpit()
+								}}
+								className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
+								title={state.isCockpitVisible ? "隐藏驾驶舱" : "显示驾驶舱"}
+							>
+								{state.isCockpitVisible ? (
+									<ChevronsRight className='h-4 w-4' />
+								) : (
+									<ChevronsLeft className='h-4 w-4' />
+								)}
+							</Button>
 				</div>
 			</div>
 		</div>

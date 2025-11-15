@@ -836,7 +836,7 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 						</ResizablePanel>
 
 						{/* 中间分割线 */}
-						<ResizableHandle className='w-1 bg-border hover:bg-accent transition-colors' />
+						<ResizableHandle className='w-2 bg-slate-200 hover:bg-slate-400 transition-colors border-l-2 border-r-2 border-transparent hover:border-slate-500' withHandle />
 
 						{/* 右侧驾驶舱面板 */}
 						<ResizablePanel

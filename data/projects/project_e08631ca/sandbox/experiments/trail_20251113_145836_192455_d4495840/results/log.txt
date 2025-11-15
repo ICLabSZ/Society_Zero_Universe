@@ -1,6 +1,6 @@
 [DEBUG] 环境变量检查:
   LLM_BASE_URL = http://172.31.226.176:4000/
-  LLM_MODEL = openai/qwen3-17b
+  LLM_MODEL = openai/qwen3-30b
   EMBEDDING_BASE_URL = http://172.31.198.110:11434/v1
   EMBEDDING_MODEL = nomic-embed-text
 [INFO] EmbeddingManager 初始化: model=nomic-embed-text, base_url=http://172.31.198.110:11434/v1

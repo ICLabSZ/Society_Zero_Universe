@@ -13,7 +13,7 @@ from openai import AsyncOpenAI
 
 
 # LLM 配置（与 secrets_service.py 保持一致）
-BASE_URL = "http://172.31.226.176:4000/"
+BASE_URL = "http://172.31.198.123:4000/"
 API_KEY = "sk-1234"
 MODEL = "qwen3-30b"
 

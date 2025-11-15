@@ -25,9 +25,9 @@ class SecretsService:
         """
         # LLM 配置 - 暂时写死一套配置
         self._llm_config = {
-            "LLM_BASE_URL": "http://172.31.226.176:4000/",
+            "LLM_BASE_URL": "http://172.31.198.123:4000/",
             # "LLM_MODEL": "qwen3-30b",
-            "LLM_MODEL": "openai/qwen3-17b",
+            "LLM_MODEL": "openai/qwen3-30b",
             "LLM_API_KEY": "sk-1234",
             "LLM_CONCURRENCY": "1000",
             "LLM_TIMEOUT": "6000",

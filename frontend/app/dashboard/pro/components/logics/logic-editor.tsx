@@ -436,7 +436,7 @@ export function LogicEditor({
 			</ResizablePanelGroup>
 
 			<Dialog open={isDetailViewOpen} onOpenChange={setIsDetailViewOpen}>
-				<DialogContent className="max-w-3xl max-h-[80vh] flex flex-col">
+				<DialogContent className="max-w-3xl max-h-[80vh] flex flex-col bg-slate-100 dark:bg-gray-800">
 					<DialogHeader>
 						<DialogTitle>{selectedFunctionForDetail?.displayName || "函数详情"}</DialogTitle>
 					</DialogHeader>

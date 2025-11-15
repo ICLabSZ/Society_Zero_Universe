@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/use-toast"
 import { useAppStateContext } from "@/app/dashboard/pro/components/contexts/app-state-context"
 import { cn } from "@/lib/utils"
 import { LoadingDialog } from "@/components/ui/loading-dialog"
+import { ExperimentHeader } from "@/app/dashboard/components/experiment-header"
 
 export default function ProjectsPage() {
   const { state, actions } = useAppStateContext()
@@ -97,6 +98,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="container mx-auto p-8">
+      <ExperimentHeader version="pro" />
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold">项目管理</h1>
         <div className="flex items-center gap-4">

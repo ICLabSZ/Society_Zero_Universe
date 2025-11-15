@@ -30,12 +30,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { useEventBus } from "../core/event-bus"
 import { useTabHistory } from "./tab-history-manager"
 import { ModelManagementDialog } from "../modals/model-management-dialog"
@@ -347,31 +341,23 @@ export function EnhancedTabBar() {
 
 	return (
 		<>
-			<div className='h-11 flex items-end bg-muted text-sm'>
+			<div className='h-11 flex items-end bg-background border-b border-border text-sm'>
 				{/* Left: Fixed Zone */}
 				<div className='flex items-end gap-1 px-1'>
-					<TooltipProvider>
-						{fixedTabs.map((tab) => (
-							<Tooltip key={tab.id}>
-								<TooltipTrigger asChild>
-									<button
-										onClick={() => handleTabClick(tab.id, tab.type)}
-										className={`flex items-center gap-1.5 px-3 transition-colors rounded-t-md ${
-											activeTab === tab.id
-												? "h-10 bg-background text-primary"
-												: "h-9 bg-muted-foreground/10 hover:bg-muted-foreground/20 text-muted-foreground hover:text-foreground"
-										}`}
-									>
-										{tab.icon}
-										<span className="text-xs font-medium">{tab.title}</span>
-									</button>
-								</TooltipTrigger>
-								<TooltipContent side='bottom'>
-									<p>{tab.title}</p>
-								</TooltipContent>
-							</Tooltip>
-						))}
-					</TooltipProvider>
+					{fixedTabs.map((tab) => (
+						<button
+							key={tab.id}
+							onClick={() => handleTabClick(tab.id, tab.type)}
+							className={`flex items-center gap-1.5 px-3 transition-colors rounded-t-md border border-b-0 ${
+								activeTab === tab.id
+									? "h-10 bg-white dark:bg-slate-800 text-primary border-gray-300 dark:border-slate-600 shadow-sm"
+									: "h-9 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 border-gray-200 dark:border-slate-600"
+							}`}
+						>
+							{tab.icon}
+							<span className="text-xs font-medium">{tab.title}</span>
+						</button>
+					))}
 				</div>
 
 				{/* Center: Dynamic Zone */}

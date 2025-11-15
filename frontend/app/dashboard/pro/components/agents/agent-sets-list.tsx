@@ -357,7 +357,7 @@ export function AgentSetsList({
 				}}
 			>
 				{editingType && (
-					<DialogContent className="w-full max-w-3xl sm:max-w-[50vw] h-[85vh] max-h-[90vh] flex flex-col gap-6">
+					<DialogContent className="w-full max-w-3xl sm:max-w-[50vw] h-[85vh] max-h-[90vh] flex flex-col gap-6 bg-slate-100 dark:bg-gray-800">
 						<DialogHeader className="gap-4 pb-0">
 							<div className="space-y-1">
 								<DialogTitle>{editingType.name}</DialogTitle>

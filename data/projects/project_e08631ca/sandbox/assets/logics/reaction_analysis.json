@@ -107,9 +107,9 @@
     }
   ],
   "generated_at": "2025-11-13T14:57:07.386047Z",
-  "meta_mtime": "2025-11-13T14:57:07.386047Z",
+  "meta_mtime": "2025-11-15T08:11:06.702270Z",
   "source_mtime": "2025-11-13T14:57:07.382648Z",
-  "meta_source": "code",
+  "meta_source": "json",
   "source_hash": "1d2e074f6ef83df3aaa3bb25a3c82b706151f5f8156d749b0b697083267b8140",
   "has_divergence": false,
   "dependencies": {

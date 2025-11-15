@@ -235,7 +235,7 @@ export function ModelManagementDialog({ open, onOpenChange }: Props) {
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent
 				style={{ width: '90vw', maxWidth: '1000px' }}
-				className='max-h-[90vh] flex flex-col'
+				className='max-h-[90vh] flex flex-col bg-slate-100 dark:bg-gray-800'
 			>
 				<DialogHeader>
 					<DialogTitle>模型管理</DialogTitle>

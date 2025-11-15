@@ -1,0 +1,126 @@
+name: 科技突破反应实验流程
+desc: 模拟十位不同职业人士对常温超导技术突破消息的反应实验
+nodes:
+- id: publish_announcement
+  desc: 发布技术突破官方公告
+  selector:
+    type: environment
+    desc: 选择环境发布公告
+  operators:
+  - id: announce
+    type: rule
+    name: reaction_analysis.publish_breakthrough_announcement
+    desc: 发布常温超导技术突破公告
+  converter:
+    type: passthrough
+    desc: 直接传递公告发布结果
+- id: record_initial_reactions
+  desc: 记录每个人的初始震惊反应
+  dependencies:
+  - publish_announcement
+  selector:
+    type: all_agents
+    desc: 选择所有智能体记录反应
+  operators:
+  - id: assess_shock
+    type: interview
+    name: interview
+    question: 请用0-10分评估您刚听到'科学家宣布发现常温超导材料'这一消息时的震惊程度，0表示毫不意外，10表示极度震惊。请简要说明理由。
+    output_schema:
+      type: object
+      properties:
+        shock_score:
+          type: number
+          description: 震惊程度评分（0-10）
+        reason:
+          type: string
+          description: 评分理由
+      required:
+      - shock_score
+      - reason
+    desc: 访谈获取初始震惊评分
+  converter:
+    type: jmespath
+    expression: j:operators.assess_shock.output
+    output_fields:
+    - name: shock_score
+      desc: 震惊程度评分
+      type: number
+    - name: reason
+      desc: 评分理由
+      type: string
+    desc: 提取震惊评分和理由
+- id: free_discussion
+  desc: 开启自由讨论阶段
+  dependencies:
+  - record_initial_reactions
+  selector:
+    type: all_agents
+    desc: 所有智能体参与讨论
+  operators:
+  - id: start_discussion
+    type: instruct
+    name: instruct
+    instruction: 现在社交网络上已经发布了常温超导技术突破的消息。请发表您对这个消息的看法，可以讨论技术意义、商业应用、社会影响、个人感受等任何方面。您可以回复其他人的帖子，也可以发布新内容。
+    action_tags:
+    - env.publish_post
+    - env.like_post
+    - env.follow
+    fovs:
+    - env.get_recommended_feed
+    - env.get_trending_posts
+    desc: 指导智能体开始自由讨论
+  converter:
+    type: summary
+    desc: 汇总讨论参与情况
+- id: collect_results
+  desc: 收集最终实验结果
+  dependencies:
+  - free_discussion
+  selector:
+    type: all_agents
+    desc: 收集所有智能体的状态数据
+  operators:
+  - id: final_assessment
+    type: interview
+    name: interview
+    question: 经过刚才的讨论，您现在对常温超导技术突破有什么新的看法或补充想法？您的观点有没有因为讨论而发生改变？
+    output_schema:
+      type: object
+      properties:
+        final_thoughts:
+          type: string
+          description: 最终想法和观点变化
+        discussion_impact:
+          type: string
+          description: 讨论对观点的影响
+      required:
+      - final_thoughts
+      - discussion_impact
+    desc: 收集讨论后的最终观点
+  converter:
+    type: jmespath
+    expression: 'j:{initial_shock: operators.assess_shock.output, final_thoughts:
+      operators.final_assessment.output, participation: agent.state.discussion_participation}'
+    output_fields:
+    - name: initial_shock
+      desc: 初始震惊评分
+      type: object
+    - name: final_thoughts
+      desc: 最终观点
+      type: object
+    - name: participation
+      desc: 讨论参与度
+      type: number
+    desc: 整合所有实验数据
+version: '1.0'
+dependencies:
+  agent_set: 十人反应实验组
+  environment: 科技突破讨论平台
+  logics:
+  - reaction_analysis
+running_steps:
+- 发布常温超导技术突破的官方公告
+- 记录十位不同背景人士的初始震惊反应
+- 开启社交网络自由讨论阶段
+- 收集讨论参与度和观点极化数据

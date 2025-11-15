@@ -419,7 +419,7 @@ export function ExperimentsView() {
 
 			{/* 删除确认对话框 */}
 			<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-				<AlertDialogContent>
+				<AlertDialogContent className="bg-slate-100 dark:bg-gray-800">
 					<AlertDialogHeader>
 						<AlertDialogTitle>确认删除实验</AlertDialogTitle>
 						<AlertDialogDescription>

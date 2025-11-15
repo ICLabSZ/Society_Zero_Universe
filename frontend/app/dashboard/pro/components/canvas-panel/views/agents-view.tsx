@@ -325,7 +325,7 @@ export function AgentsView() {
 	)
 
 	return (
-		<div className="h-full relative">
+		<div className="h-full relative overflow-y-auto">
 			{renderListView()}
 			<AgentsProcessingOverlay />
 		</div>

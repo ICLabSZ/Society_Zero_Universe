@@ -48,6 +48,7 @@
     "@uiw/codemirror-theme-okaidia": "^4.25.3",
     "@uiw/react-codemirror": "^4.25.3",
     "@vercel/analytics": "latest",
+    "ajv": "^8.17.1",
     "autoprefixer": "^10.4.20",
     "axios": "^1.13.2",
     "bcryptjs": "^3.0.3",
