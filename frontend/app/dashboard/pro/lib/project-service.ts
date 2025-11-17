@@ -10,6 +10,7 @@ export interface Project {
 	id: string
 	name: string
 	description?: string
+	user_id?: string
 	created_at: number
 	last_updated: number
 	updated_at?: number
@@ -63,6 +64,7 @@ export class ProjectService {
 			id,
 			name: raw?.name || (id ? `项目 ${String(id).slice(-8)}` : "未命名项目"),
 			description: raw?.description,
+			user_id: raw?.user_id,  // 添加用户ID字段
 			created_at: createdAt,
 			last_updated: updatedAt,
 			updated_at: updatedAt,

@@ -348,8 +348,7 @@ export default function AuthPage() {
     return (
 
       <main className="w-screen h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-4">
-        {/* Back Button - now in the top left corner */}
-        <div className="absolute top-[5%] left-[5%]">
+        <div className="fixed top-4 left-4 md:top-6 md:left-6 z-20">
           <Link href="/">
             <Button variant="ghost" className="text-muted-foreground hover:text-foreground bg-slate-300 dark:bg-slate-800">
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -358,10 +357,10 @@ export default function AuthPage() {
           </Link>
         </div>
 
-        <div className="w-full h-full md:w-[70vw] md:h-[75vh] md:max-w-4xl lg:max-w-6xl flex flex-col md:flex-row rounded-2xl shadow-2xl overflow-hidden bg-card">
+        <div className="w-full max-w-5xl mx-auto h-auto max-h-[85vh] flex flex-col md:flex-row rounded-2xl shadow-2xl overflow-hidden bg-card">
           {/* Left Panel */}
           <div className="w-full md:w-2/5 bg-slate-900 flex flex-col items-center justify-center p-12 text-center">
-            <Image src="/logo/logov2.png" alt="Society Zero Universe Logo" width={150} height={150} className="mb-6" />
+            <Image src="/logo/logow.png" alt="Society Zero Universe Logo" width={150} height={150} className="mb-6" />
             <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
               探索、模拟、洞察
             </h2>
@@ -371,12 +370,10 @@ export default function AuthPage() {
           </div>
 
           {/* Right Panel */}
-
-          <div className="w-full md:w-3/5 flex flex-col items-center justify-center p-6 sm:p-12 overflow-y-auto">
+          <div className="w-full md:w-3/5 flex flex-col items-center justify-center p-6 sm:p-8 lg:p-12 overflow-y-auto min-h-[500px]">
             <div className="w-full max-w-md">
                           <CardHeader className="text-center px-0 pb-4">
-                            <CardTitle className="text-2xl font-bold tracking-tight text-foreground">欢迎使用 Society Zero Universe</CardTitle>
-                            <CardDescription className="pt-2">请登录您的账户或创建新账户</CardDescription>
+                            <CardTitle className="text-3xl font-bold tracking-tight text-foreground lg:text-4xl">欢迎使用 Society Zero Universe</CardTitle>
                           </CardHeader>
               <CardContent className="px-0">
                 {error && (
@@ -393,39 +390,39 @@ export default function AuthPage() {
 
                 <Tabs defaultValue="login" className="w-full">
                   <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="login" className="data-[state=active]:text-blue-600">登录</TabsTrigger>
-                    <TabsTrigger value="register" className="data-[state=active]:text-blue-600">注册</TabsTrigger>
+                    <TabsTrigger value="login" className="text-base data-[state=active]:text-blue-600">登录</TabsTrigger>
+                    <TabsTrigger value="register" className="text-base data-[state=active]:text-blue-600">注册</TabsTrigger>
                   </TabsList>
                   <TabsContent value="login">
                     <div className="space-y-6 pt-6">
-                      <CardDescription className="text-center">使用您的邮箱和密码登录。</CardDescription>
                       <form onSubmit={handleLogin} className="space-y-4">
                         <div className="space-y-2">
                           <Label htmlFor="login-email">邮箱</Label>
                           <div className="relative">
-                            <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                             <Input
                               id="login-email"
                               type="email"
-                              placeholder="m@example.com"
+                              placeholder="您的邮箱地址"
                               value={loginForm.email}
                               onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
                               required
-                              className="pl-9"
+                              withLeftIcon
                             />
                           </div>
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="login-password">密码</Label>
                           <div className="relative">
-                            <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                             <Input
                               id="login-password"
                               type="password"
+                              placeholder="请输入密码"
                               value={loginForm.password}
                               onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
                               required
-                              className="pl-9"
+                              withLeftIcon
                             />
                           </div>
                         </div>
@@ -465,17 +462,16 @@ export default function AuthPage() {
                   </TabsContent>
                   <TabsContent value="register">
                     <div className="space-y-6 pt-6">
-                      <CardDescription className="text-center">使用您的邮箱和密码注册。</CardDescription>
                       <form onSubmit={handleRegister} className="space-y-4">
                         <div className="space-y-2">
                           <Label htmlFor="register-name">姓名</Label>
                           <div className="relative">
-                            <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                            <User className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                             <Input
                               id="register-name"
                               type="text"
-                              placeholder="请输入您的姓名"
-                              className="pl-10"
+                              placeholder="您的用户名"
+                              withLeftIcon
                               value={registerForm.name}
                               onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
                               required
@@ -486,12 +482,12 @@ export default function AuthPage() {
                           <Label htmlFor="register-email">邮箱</Label>
                           <div className="relative flex gap-2">
                             <div className="relative flex-1">
-                              <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                              <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                               <Input
                                 id="register-email"
                                 type="email"
-                                placeholder="请输入您的邮箱"
-                                className="pl-10"
+                                placeholder="您的邮箱地址"
+                                withLeftIcon
                                 value={registerForm.email}
                                 onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
                                 required
@@ -515,12 +511,12 @@ export default function AuthPage() {
                         <div className="space-y-2">
                           <Label htmlFor="register-verification-code">验证码</Label>
                           <div className="relative">
-                            <Send className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                            <Send className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                             <Input
                               id="register-verification-code"
                               type="text"
-                              placeholder="请输入验证码"
-                              className="pl-10"
+                              placeholder="邮箱验证码"
+                              withLeftIcon
                               value={registerForm.verificationCode}
                               onChange={(e) => setRegisterForm({ ...registerForm, verificationCode: e.target.value })}
                               required
@@ -530,12 +526,12 @@ export default function AuthPage() {
                         <div className="space-y-2">
                           <Label htmlFor="register-password">密码</Label>
                           <div className="relative">
-                            <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                            <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                             <Input
                               id="register-password"
                               type="password"
-                              placeholder="（以字母开头，至少8位，包含大小写字母、数字和特殊符号）"
-                              className="pl-10"
+                              placeholder="字母开头，8位含大小写数字符号"
+                              withLeftIcon
                               value={registerForm.password}
                               onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
                               required
@@ -545,12 +541,12 @@ export default function AuthPage() {
                         <div className="space-y-2">
                           <Label htmlFor="register-confirm-password">确认密码</Label>
                           <div className="relative">
-                            <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                            <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                             <Input
                               id="register-confirm-password"
                               type="password"
-                              placeholder="请再次输入密码"
-                              className="pl-10"
+                              placeholder="再次输入密码"
+                              withLeftIcon
                               value={registerForm.confirmPassword}
                               onChange={(e) => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })}
                               required
@@ -578,7 +574,7 @@ export default function AuthPage() {
             <Card className="w-full max-w-md shadow-xl border-0 bg-slate-100 dark:bg-slate-950 ">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl">重置密码</CardTitle>
+                  <CardTitle className="text-2xl">重置密码</CardTitle>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -599,7 +595,7 @@ export default function AuthPage() {
                     ×
                   </Button>
                 </div>
-                <CardDescription>请输入您的邮箱地址，我们将发送验证码到您的邮箱</CardDescription>
+                <CardDescription className="text-base">请输入您的邮箱地址，我们将发送验证码到您的邮箱</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleResetPassword} className="space-y-4">
@@ -607,12 +603,13 @@ export default function AuthPage() {
                     <Label htmlFor="reset-email">邮箱</Label>
                     <div className="relative flex gap-2">
                       <div className="relative flex-1">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                        <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                         <Input
                           id="reset-email"
                           type="email"
-                          placeholder="请输入您的注册邮箱"
-                          className="pl-10"
+                          placeholder="您的注册邮箱"
+                          withLeftIcon
+                          iconPadding="2.5rem"
                           value={resetForm.email}
                           onChange={(e) => setResetForm({ ...resetForm, email: e.target.value })}
                           required
@@ -637,12 +634,13 @@ export default function AuthPage() {
                   <div className="space-y-2">
                     <Label htmlFor="reset-verification-code">验证码</Label>
                     <div className="relative">
-                      <Send className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Send className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                       <Input
                         id="reset-verification-code"
                         type="text"
-                        placeholder="请输入验证码"
-                        className="pl-10"
+                        placeholder="邮箱验证码"
+                        withLeftIcon
+                        iconPadding="2.5rem"
                         value={resetForm.verificationCode}
                         onChange={(e) => setResetForm({ ...resetForm, verificationCode: e.target.value })}
                         required
@@ -653,12 +651,13 @@ export default function AuthPage() {
                   <div className="space-y-2">
                     <Label htmlFor="reset-new-password">新密码</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                       <Input
                         id="reset-new-password"
                         type="password"
-                        placeholder="请输入新密码（以字母开头，至少8位，包含大小写字母、数字和特殊符号）"
-                        className="pl-10"
+                        placeholder="字母开头，8位含大小写数字符号"
+                        withLeftIcon
+                        iconPadding="2.5rem"
                         value={resetForm.newPassword}
                         onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })}
                         required
@@ -668,12 +667,13 @@ export default function AuthPage() {
                   <div className="space-y-2">
                     <Label htmlFor="reset-confirm-password">确认新密码</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400 pointer-events-none" />
                       <Input
                         id="reset-confirm-password"
                         type="password"
-                        placeholder="请再次输入新密码"
-                        className="pl-10"
+                        placeholder="再次输入新密码"
+                        withLeftIcon
+                        iconPadding="2.5rem"
                         value={resetForm.confirmPassword}
                         onChange={(e) => setResetForm({ ...resetForm, confirmPassword: e.target.value })}
                         required

@@ -1,0 +1,389 @@
+/** @format */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@layer base {
+	:root {
+		/* 现代浅色模式 - 优雅、清新、专业 */
+		--background: oklch(0.99 0 0); /* 纯净白色背景 */
+		--foreground: oklch(0.15 0 0); /* 深灰色文字 */
+		--card: oklch(0.98 0 0); /* 卡片背景 - 微灰 */
+		--card-foreground: oklch(0.15 0 0); /* 卡片文字 */
+		--popover: oklch(0.99 0 0); /* 弹出层背景 */
+		--popover-foreground: oklch(0.15 0 0); /* 弹出层文字 */
+		--primary: oklch(0.55 0.15 250); /* 现代蓝色主色 */
+		--primary-foreground: oklch(0.99 0 0); /* 主色文字 */
+		--secondary: oklch(0.95 0 0); /* 次要背景 */
+		--secondary-foreground: oklch(0.25 0 0); /* 次要文字 */
+		--muted: oklch(0.96 0 0); /* 静音背景 */
+		--muted-foreground: oklch(0.45 0 0); /* 静音文字 */
+		--accent: oklch(0.94 0 0); /* 强调背景 */
+		--accent-foreground: oklch(0.2 0 0); /* 强调文字 */
+		--destructive: oklch(0.6 0.2 25); /* 错误红色 */
+		--destructive-foreground: oklch(0.99 0 0); /* 错误文字 */
+		--success: oklch(0.6 0.15 120); /* 成功绿色 */
+		--success-foreground: oklch(0.99 0 0); /* 成功文字 */
+		--border: oklch(0.9 0 0); /* 边框颜色 */
+		--input: oklch(0.92 0 0); /* 输入框背景 */
+		--ring: oklch(0.55 0.15 250); /* 焦点环 */
+		--chart-1: oklch(0.6 0.2 250); /* 图表色1 */
+		--chart-2: oklch(0.65 0.18 180); /* 图表色2 */
+		--chart-3: oklch(0.7 0.15 120); /* 图表色3 */
+		--chart-4: oklch(0.75 0.12 60); /* 图表色4 */
+		--chart-5: oklch(0.8 0.1 300); /* 图表色5 */
+		--radius: 0.625rem;
+		--sidebar: oklch(0.97 0 0); /* 侧边栏背景 */
+		--sidebar-foreground: oklch(0.2 0 0); /* 侧边栏文字 */
+		--sidebar-primary: oklch(0.55 0.15 250); /* 侧边栏主色 */
+		--sidebar-primary-foreground: oklch(0.99 0 0); /* 侧边栏主色文字 */
+		--sidebar-accent: oklch(0.94 0 0); /* 侧边栏强调 */
+		--sidebar-accent-foreground: oklch(0.2 0 0); /* 侧边栏强调文字 */
+		--sidebar-border: oklch(0.9 0 0); /* 侧边栏边框 */
+		--sidebar-ring: oklch(0.55 0.15 250); /* 侧边栏焦点环 */
+
+		/* File type colors - Light mode */
+		--file-js: oklch(0.6 0.15 200); /* JavaScript/TypeScript - 蓝色 */
+		--file-css: oklch(0.55 0.2 240); /* CSS - 深蓝色 */
+		--file-md: oklch(0.4 0.15 220); /* Markdown - 深蓝色 */
+		--file-json: oklch(0.65 0.2 60); /* JSON - 橙色 */
+		--file-image: oklch(0.6 0.2 20); /* Images - 红色 */
+		--file-archive: oklch(0.6 0.15 280); /* Archives - 紫色 */
+		--file-default: oklch(0.5 0 0); /* Default - 灰色 */
+	}
+
+	.dark {
+		/* 现代深色模式 - 优雅、专业、护眼 */
+		--background: oklch(0.11 0 0); /* 深色背景 */
+		--foreground: oklch(0.9 0 0); /* 浅色文字 */
+		--card: oklch(0.15 0 0); /* 卡片背景 */
+		--card-foreground: oklch(0.9 0 0); /* 卡片文字 */
+		--popover: oklch(0.13 0 0); /* 弹出层背景 */
+		--popover-foreground: oklch(0.9 0 0); /* 弹出层文字 */
+		--primary: oklch(0.65 0.15 250); /* 亮蓝色主色 */
+		--primary-foreground: oklch(0.1 0 0); /* 主色文字 */
+		--secondary: oklch(0.2 0 0); /* 次要背景 */
+		--secondary-foreground: oklch(0.8 0 0); /* 次要文字 */
+		--muted: oklch(0.18 0 0); /* 静音背景 */
+		--muted-foreground: oklch(0.6 0 0); /* 静音文字 */
+		--accent: oklch(0.22 0 0); /* 强调背景 */
+		--accent-foreground: oklch(0.85 0 0); /* 强调文字 */
+		--destructive: oklch(0.55 0.2 25); /* 错误红色 */
+		--destructive-foreground: oklch(0.9 0 0); /* 错误文字 */
+		--success: oklch(0.7 0.15 120); /* 成功绿色 */
+		--success-foreground: oklch(0.1 0 0); /* 成功文字 */
+		--border: oklch(0.25 0 0); /* 边框颜色 */
+		--input: oklch(0.18 0 0); /* 输入框背景 */
+		--ring: oklch(0.65 0.15 250); /* 焦点环 */
+		--chart-1: oklch(0.7 0.2 250); /* 图表色1 */
+		--chart-2: oklch(0.75 0.18 180); /* 图表色2 */
+		--chart-3: oklch(0.8 0.15 120); /* 图表色3 */
+		--chart-4: oklch(0.85 0.12 60); /* 图表色4 */
+		--chart-5: oklch(0.9 0.1 300); /* 图表色5 */
+		--sidebar: oklch(0.13 0 0); /* 侧边栏背景 */
+		--sidebar-foreground: oklch(0.85 0 0); /* 侧边栏文字 */
+		--sidebar-primary: oklch(0.65 0.15 250); /* 侧边栏主色 */
+		--sidebar-primary-foreground: oklch(0.1 0 0); /* 侧边栏主色文字 */
+		--sidebar-accent: oklch(0.22 0 0); /* 侧边栏强调 */
+		--sidebar-accent-foreground: oklch(0.85 0 0); /* 侧边栏强调文字 */
+		--sidebar-border: oklch(0.25 0 0); /* 侧边栏边框 */
+		--sidebar-ring: oklch(0.65 0.15 250); /* 侧边栏焦点环 */
+
+		/* File type colors - Dark mode */
+		--file-js: oklch(0.7 0.15 200); /* JavaScript/TypeScript - 亮蓝色 */
+		--file-css: oklch(0.65 0.2 240); /* CSS - 亮蓝色 */
+		--file-md: oklch(0.6 0.15 220); /* Markdown - 亮蓝色 */
+		--file-json: oklch(0.75 0.2 60); /* JSON - 亮橙色 */
+		--file-image: oklch(0.7 0.2 20); /* Images - 亮红色 */
+		--file-archive: oklch(0.7 0.15 280); /* Archives - 亮紫色 */
+		--file-default: oklch(0.6 0 0); /* Default - 亮灰色 */
+	}
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	/* File type colors */
+	--color-file-js: var(--file-js);
+	--color-file-css: var(--file-css);
+	--color-file-md: var(--file-md);
+	--color-file-json: var(--file-json);
+	--color-file-image: var(--file-image);
+	--color-file-archive: var(--file-archive);
+	--color-file-default: var(--file-default);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground;
+		font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+			"Roboto", sans-serif;
+		font-size: 13px; /* Reduced from 14px for compactness */
+		line-height: 1.4;
+	}
+
+	code,
+	pre {
+		font-family: "Fira Code", "JetBrains Mono", "Cascadia Code", monospace;
+	}
+
+	/* Compact typography scale */
+	h1 {
+		font-size: 1.5rem;
+		line-height: 1.3;
+	}
+	h2 {
+		font-size: 1.25rem;
+		line-height: 1.3;
+	}
+	h3 {
+		font-size: 1.125rem;
+		line-height: 1.3;
+	}
+	h4 {
+		font-size: 1rem;
+		line-height: 1.3;
+	}
+
+	.text-xs {
+		font-size: 0.75rem;
+	}
+	.text-sm {
+		font-size: 0.875rem;
+	}
+	.text-base {
+		font-size: 0.875rem;
+	} /* Reduced from 1rem */
+	.text-lg {
+		font-size: 1rem;
+	}
+	.text-xl {
+		font-size: 1.125rem;
+	}
+}
+
+/* Compact spacing utilities */
+.compact-spacing {
+	--spacing-1: 0.125rem;
+	--spacing-2: 0.25rem;
+	--spacing-3: 0.375rem;
+	--spacing-4: 0.5rem;
+}
+
+/* Enhanced scrollbar with theme support */
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+::-webkit-scrollbar-track {
+	background: rgba(0, 0, 0, 0.1);
+	border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: rgba(0, 0, 0, 0.3);
+	border-radius: 4px;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: rgba(0, 0, 0, 0.5);
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-track {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, 0.3);
+	border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+	background: rgba(255, 255, 255, 0.5);
+}
+
+/* Compact button styles */
+.btn-compact {
+	padding: 0.25rem 0.5rem;
+	font-size: 0.75rem;
+	line-height: 1.2;
+}
+
+/* Professional focus states */
+.focus-ring:focus {
+	outline: none;
+	box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+}
+
+/* Micro-interactions for professional feel */
+.hover-lift:hover {
+	transform: translateY(-0.5px);
+	transition: transform 0.1s ease;
+}
+
+.active-press:active {
+	transform: scale(0.98);
+	transition: transform 0.05s ease;
+}
+
+/* Compact card styles */
+.card-compact {
+	padding: 0.75rem;
+	border-radius: 0.375rem;
+}
+
+/* Professional gradient overlays */
+.gradient-overlay {
+	background: linear-gradient(
+		135deg,
+		rgba(99, 102, 241, 0.1),
+		rgba(139, 92, 246, 0.1)
+	);
+}
+
+/* Compact form elements */
+input,
+textarea,
+select {
+	font-size: 0.875rem;
+	padding: 0.375rem 0.75rem;
+}
+
+/* Reduced line heights for compact display */
+.leading-compact {
+	line-height: 1.3;
+}
+.leading-tight {
+	line-height: 1.25;
+}
+
+/* Professional animation timing */
+/* * {
+	transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	transition-duration: 150ms;
+} */
+
+/* Dot pattern background for empty canvas */
+.dot-pattern-background {
+	background-image: url("data:image/svg+xml,%3csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='12' cy='12' r='0.5' fill='currentColor'/%3e%3c/svg%3e");
+	background-repeat: repeat;
+	color: hsl(var(--muted-foreground) / 0.15);
+	transition: color 0.2s ease;
+}
+
+.dark .dot-pattern-background {
+	color: hsl(var(--muted-foreground) / 0.1);
+}
+
+/* Flowing text animations */
+@keyframes fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes typewriter-cursor {
+	0%, 50% {
+		opacity: 1;
+	}
+	51%, 100% {
+		opacity: 0;
+	}
+}
+
+@keyframes text-glow {
+	0%, 100% {
+		text-shadow: 0 0 0 rgba(var(--primary), 0);
+	}
+	50% {
+		text-shadow: 0 0 8px rgba(var(--primary), 0.3);
+	}
+}
+
+.animate-fade-in {
+	animation: fade-in 0.3s ease-out;
+}
+
+.animate-typewriter {
+	animation: typewriter-cursor 1s infinite;
+}
+
+.animate-text-glow {
+	animation: text-glow 2s ease-in-out infinite;
+}
+
+/* Smooth scrolling for long content */
+.smooth-scroll {
+	scroll-behavior: smooth;
+}
+
+/* Text flow optimization */
+.text-flow-container {
+	contain: layout style;
+	will-change: contents;
+}
+
+.text-flow-content {
+	contain: content;
+	overflow-wrap: break-word;
+	word-wrap: break-word;
+	word-break: break-word;
+}
+
+/* Shimmer animation for loading states */
+@keyframes shimmer {
+	0% {
+		transform: translateX(-100%);
+	}
+	100% {
+		transform: translateX(100%);
+	}
+}

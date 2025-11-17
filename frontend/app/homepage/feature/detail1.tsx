@@ -12,15 +12,15 @@ const features = [
 
 const FeatureSection = () => {
   return (
-    <section className="bg-white py-16 sm:py-24">
+    <section className="bg-secondary py-16 sm:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* 顶部标题区域 */}
         <div className="text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-tight">
             强大的实验扩展功能
           </h2>
-          <p className="mt-4 text-lg text-gray-600">
+          <p className="mt-4 text-lg text-secondary-foreground sm:text-xl">
             “荔算万象”提供自由度极高的实验扩展功能，通过与先进的大语言模型对话，来逐渐设计实验实验内容
           </p>
         </div>
@@ -33,8 +33,8 @@ const FeatureSection = () => {
             <ul className="mt-8 space-y-4">
               {features.map((feature, index) => (
                 <li key={index} className="flex items-start">
-                  <CheckCircle2 className="flex-shrink-0 w-6 h-6 text-blue-600 mr-3 mt-1" />
-                  <span className="text-gray-700">{feature}</span>
+                  <CheckCircle2 className="flex-shrink-0 w-6 h-6 text-primary mr-3 mt-1" />
+                  <span className="text-secondary-foreground text-lg sm:text-xl">{feature}</span>
                 </li>
               ))}
             </ul>

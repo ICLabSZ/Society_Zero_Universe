@@ -244,8 +244,12 @@ class JsonFileSessionStore(SessionStore):
         checkpoint_path = self._checkpoint_path(session_id)
         if not checkpoint_path.exists():
             return []
-        payload = await self._read_json(checkpoint_path)
-        return [payload] if payload else []
+        try:
+            payload = await self._read_json(checkpoint_path)
+            return [payload] if payload else []
+        except (json.JSONDecodeError, FileNotFoundError, ValueError):
+            # 当checkpoint文件为空或损坏时，返回空对话历史
+            return []
 
     async def _write_lines_async(self, path: Path, lines: List[str]) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

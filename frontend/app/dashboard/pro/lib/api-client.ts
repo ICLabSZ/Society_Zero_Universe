@@ -77,7 +77,21 @@ const apiClient: AxiosInstance = axios.create({
 // 请求拦截器
 apiClient.interceptors.request.use(
 	(config) => {
-		// 可以在这里添加认证token等
+		// 添加用户ID头用于身份验证
+		if (typeof window !== "undefined") {
+			const currentUser = sessionStorage.getItem("currentUser")
+			if (currentUser) {
+				try {
+					const user = JSON.parse(currentUser)
+					if (user.id) {
+						config.headers["X-User-ID"] = user.id
+					}
+				} catch (error) {
+					console.warn("Failed to parse user from sessionStorage:", error)
+				}
+			}
+		}
+
 		console.log(
 			`API Request: ${config.method?.toUpperCase()} ${config.url}`
 		)

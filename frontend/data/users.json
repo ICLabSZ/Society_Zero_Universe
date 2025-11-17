@@ -336,5 +336,19 @@
       "cn": "蓝雯馨",
       "eduPersonOrgDN": "传播学院"
     }
+  },
+  {
+    "id": "1763273771799",
+    "email": "2350273005@email.szu.edu.cn",
+    "password": "$2b$10$5juyoZ/W3MFjZQA4Vnuobu9cnTlDg1/COarHQc6iv0K6/.uQC3sc6",
+    "name": "lapsel",
+    "role": "user"
+  },
+  {
+    "id": "1763305219026",
+    "email": "phil122795@163.com",
+    "password": "$2b$10$J90izda1pEVvTX.YhDq6XOfIyWfeW.bOC1SzN01hiUmsDXmQywD7.",
+    "name": "SWL",
+    "role": "user"
   }
 ]

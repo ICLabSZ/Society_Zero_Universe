@@ -17,14 +17,14 @@ import {
 	INTERRUPTED_MESSAGE,
 	turnsToMessages,
 } from "@/app/dashboard/pro/lib/chunk-renderer"
-import type { AppChunk, UserAttachment } from "@/app/dashboard/pro/lib/chunk-types"
+import type { AppChunk, ToolChunk, UserAttachment } from "@/app/dashboard/pro/lib/chunk-types"
 import { useEventBus } from "@/app/dashboard/pro/components/core/event-bus"
 import { createProjectService } from "@/app/dashboard/pro/lib/project-service"
 import {
 	useResourceProcessActions,
 	type ResourceProcessPayload,
 } from "@/app/dashboard/pro/components/contexts/resource-process-context"
-import { getResourceTargetConfig } from "@/app/dashboard/pro/lib/resource-target-registry"
+import { getResourceTargetConfig, ResourceProcessTarget } from "@/app/dashboard/pro/lib/resource-target-registry"
 import { useAppStateContext } from "@/app/dashboard/pro/components/contexts/app-state-context"
 
 export interface UseChatOptions {
@@ -53,6 +53,96 @@ interface AssistantStreamState {
 	builder: AssistantComponentBuilder
 }
 
+type TrackedToolOperation = {
+	requestId: string
+	operation: string
+	operationKey: string
+	target?: ResourceProcessTarget
+	resourceId?: string
+	started: boolean
+	lastUpdated: number
+}
+
+const FRONTEND_INFERENCE_SOURCE = "frontend_tool_inference"
+
+const IMMEDIATE_TOOL_TARGETS: Record<string, ResourceProcessTarget> = {
+	create_agent_set: "agent_sets",
+	create_logic_module: "logics",
+	create_environment: "environments",
+	create_schedule: "schedules",
+}
+
+const DIRECT_TOOL_TARGETS: Record<string, ResourceProcessTarget> = {
+	diff_asset: "logics",
+}
+
+const KIND_BASED_TARGETS = new Set<ResourceProcessTarget>([
+	"agent_sets",
+	"logics",
+	"environments",
+	"schedules",
+])
+
+const TOOL_OPERATION_TIMEOUT = 60_000
+const TOOL_OPERATION_SWEEP_INTERVAL = 30_000
+
+function isTargetTool(toolName: string): boolean {
+	return (
+		toolName in IMMEDIATE_TOOL_TARGETS ||
+		toolName in DIRECT_TOOL_TARGETS ||
+		toolName === "patch_asset"
+	)
+}
+
+function inferResourceTarget(
+	toolName: string,
+	args: Record<string, unknown> | undefined | null
+): ResourceProcessTarget | null {
+	if (toolName in IMMEDIATE_TOOL_TARGETS) {
+		return IMMEDIATE_TOOL_TARGETS[toolName]
+	}
+	if (toolName in DIRECT_TOOL_TARGETS) {
+		return DIRECT_TOOL_TARGETS[toolName]
+	}
+	if (toolName === "patch_asset" && args) {
+		const kind = typeof args.kind === "string" ? args.kind : ""
+		if (KIND_BASED_TARGETS.has(kind as ResourceProcessTarget)) {
+			return kind as ResourceProcessTarget
+		}
+	}
+	return null
+}
+
+function extractResourceId(
+	toolName: string,
+	args: Record<string, unknown> | undefined | null
+): string | undefined {
+	if (!args) {
+		return undefined
+	}
+
+	switch (toolName) {
+		case "create_agent_set":
+		case "create_environment":
+		case "create_schedule":
+			return typeof args.name === "string" ? args.name : undefined
+		case "create_logic_module":
+			return typeof args.module_name === "string" ? args.module_name : undefined
+		case "patch_asset":
+			if (typeof args.asset_id === "string") {
+				return args.asset_id
+			}
+			if (typeof args.name === "string") {
+				return args.name
+			}
+			return undefined
+		case "diff_asset":
+			return typeof args.module_name === "string" ? args.module_name : undefined
+		default:
+			return undefined
+	}
+}
+
 export function useChat(options: UseChatOptions = {}): UseChatReturn {
 	console.log("useChat: Initializing with options:", options);
 	const {
@@ -64,7 +154,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 		onConversationCreated,
 	} = options
 	const eventBus = useEventBus()
-	const { update: updateResourceProcess } = useResourceProcessActions()
+	const { update: updateResourceProcess, getSnapshot } = useResourceProcessActions()
 	const { state: appState } = useAppStateContext()
 
 	const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -90,6 +180,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 	const streamCooldownRef = useRef<NodeJS.Timeout | null>(null)
 	// 移除项目轮次计数功能
 	const projectServiceRef = useRef(createProjectService())
+	const toolOperationsRef = useRef<Map<string, TrackedToolOperation>>(new Map())
 
 	useEffect(() => {
 		const unsubscribe = eventBus.on('chat:history-loaded', (data: any) => {
@@ -224,6 +315,125 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 		},
 		[emitResourceProcessUI, updateResourceProcess]
 	)
+
+	const flushActiveToolOperations = useCallback(
+		(reason: string) => {
+			const operations = Array.from(toolOperationsRef.current.values())
+			if (operations.length === 0) {
+				return
+			}
+			operations.forEach((operation) => {
+				if (!operation.started || !operation.target) {
+					return
+				}
+				const payload: ResourceProcessPayload = {
+					kind: "resource_process_status",
+					target: operation.target,
+					operation: operation.operation,
+					status: "failed",
+					resource_id: operation.resourceId,
+					error: reason,
+					operation_key: operation.operationKey,
+					metadata: {
+						source: FRONTEND_INFERENCE_SOURCE,
+						request_id: operation.requestId,
+						reason,
+					},
+				}
+				handleResourceProcessPayload(payload)
+			})
+			toolOperationsRef.current.clear()
+		},
+		[handleResourceProcessPayload]
+	)
+
+	const processToolChunk = useCallback(
+		(chunk: ToolChunk) => {
+			if (typeof chunk.request_id !== "string" || chunk.request_id.length === 0) {
+				return
+			}
+			if (!isTargetTool(chunk.tool)) {
+				return
+			}
+
+			const now = Date.now()
+			const tracked =
+				toolOperationsRef.current.get(chunk.request_id) ??
+				{
+					requestId: chunk.request_id,
+					operation: chunk.tool,
+					operationKey: chunk.request_id,
+					started: false,
+					lastUpdated: now,
+				}
+
+			const inferredTarget = inferResourceTarget(chunk.tool, chunk.arguments)
+			if (inferredTarget) {
+				tracked.target = inferredTarget
+			}
+
+			const inferredResourceId = extractResourceId(chunk.tool, chunk.arguments)
+			if (inferredResourceId) {
+				tracked.resourceId = inferredResourceId
+			}
+
+			tracked.lastUpdated = now
+			toolOperationsRef.current.set(chunk.request_id, tracked)
+
+			if (!tracked.started && tracked.target) {
+				const snapshot = getSnapshot(tracked.target)
+				const duplicated = snapshot.activeOperations.some(
+					(operation) => operation.operationKey === tracked.operationKey
+				)
+				if (!duplicated) {
+					tracked.started = true
+					const startedPayload: ResourceProcessPayload = {
+						kind: "resource_process_status",
+						target: tracked.target,
+						operation: tracked.operation,
+						status: "started",
+						resource_id: tracked.resourceId,
+						operation_key: tracked.operationKey,
+						metadata: {
+							source: FRONTEND_INFERENCE_SOURCE,
+							request_id: tracked.requestId,
+							stage: chunk.stage,
+						},
+					}
+					handleResourceProcessPayload(startedPayload)
+				}
+			}
+
+			if (chunk.stage === "result") {
+				if (tracked.target) {
+					const resultPayload: ResourceProcessPayload = {
+						kind: "resource_process_status",
+						target: tracked.target,
+						operation: tracked.operation,
+						status: chunk.error ? "failed" : "finished",
+						resource_id: tracked.resourceId,
+						error: chunk.error ?? undefined,
+						operation_key: tracked.operationKey,
+						metadata: {
+							source: FRONTEND_INFERENCE_SOURCE,
+							request_id: tracked.requestId,
+							stage: "result",
+						},
+					}
+					handleResourceProcessPayload(resultPayload)
+				}
+				toolOperationsRef.current.delete(chunk.request_id)
+			}
+		},
+		[getSnapshot, handleResourceProcessPayload]
+	)
+
+	useEffect(() => {
+		const unsubscribe = eventBus.on("chat:stop-generation", () => {
+			flushActiveToolOperations("用户已中断生成")
+		})
+		return unsubscribe
+	}, [eventBus, flushActiveToolOperations])
 
 	const isResourceProcessPayload = useCallback((value: unknown): value is ResourceProcessPayload => {
 		if (!value || typeof value !== "object") {
@@ -478,99 +688,102 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 				}, 2000) // 2秒延迟，给action组件渲染留出充足时间
 			}
 
-			// 对于某些特定类型的chunk，也可能表示响应完成
-			if (chunk.type === "system" || (chunk.type === "text" && chunk.metadata?.final === true)) {
-				// 只有在当前有loading状态时才停止，避免重复调用
-				if (isLoading) {
-					console.log("useChat: Detected completion chunk, scheduling delayed loading state stop")
+				// 对于某些特定类型的chunk，也可能表示响应完成
+				if (chunk.type === "system" || (chunk.type === "text" && chunk.metadata?.final === true)) {
+					// 只有在当前有loading状态时才停止，避免重复调用
+					if (isLoading) {
+						console.log("useChat: Detected completion chunk, scheduling delayed loading state stop")
 
-					// 清除之前的延迟定时器
-					if (streamCooldownRef.current) {
-						clearTimeout(streamCooldownRef.current)
-					}
+						// 清除之前的延迟定时器
+						if (streamCooldownRef.current) {
+							clearTimeout(streamCooldownRef.current)
+						}
 
-					// 延迟停止loading
-					streamCooldownRef.current = setTimeout(() => {
-						const hasStreamingActions = messages.some(msg =>
-							msg.author === "agent" &&
-							msg.components?.some(comp =>
-								comp.type === "Action" &&
-								comp.props?.status === "streaming"
+						// 延迟停止loading
+						streamCooldownRef.current = setTimeout(() => {
+							const hasStreamingActions = messages.some(msg =>
+								msg.author === "agent" &&
+								msg.components?.some(comp =>
+									comp.type === "Action" &&
+									comp.props?.status === "streaming"
+								)
 							)
-						)
 
 						if (!hasStreamingActions) {
-							setLoadingState(false)
-							setStreamSessionState(prev => ({
-								...prev,
-								isActive: false,
-								hasActiveActions: false
-							}))
-						}
-					}, 2000)
-				}
-			}
-
-			if (chunk.type === "ui_event") {
-				const enrichedPayload = {
-					...(typeof chunk.payload === "object" && chunk.payload ? chunk.payload : {}),
-					timestamp: chunk.timestamp,
-					finish: chunk.finish,
-					metadata: chunk.metadata,
-				}
-				eventBus.emit(chunk.name, enrichedPayload)
-				return
-			} else if (chunk.type === "plugin") {
-				if (chunk.channel === "resource") {
-					console.log("useChat: handleChunk received plugin resource chunk", chunk)
-					try {
-						const raw = chunk.content
-						const payload =
-							typeof raw === "string" ? JSON.parse(raw) : (raw as unknown)
-						if (isResourceProcessPayload(payload)) {
-							handleResourceProcessPayload(payload)
-						}
-					} catch (error) {
-						console.error("解析 resource_process_status 事件失败", error)
+								setLoadingState(false)
+								setStreamSessionState(prev => ({
+									...prev,
+									isActive: false,
+									hasActiveActions: false
+								}))
+							}
+						}, 2000)
 					}
-				} else if (chunk.channel === "workflow") {
-					const raw = chunk.content
-					let payload: Record<string, unknown> | null = null
-					if (typeof raw === "string") {
+				}
+
+			if (chunk.type === "tool") {
+					processToolChunk(chunk as ToolChunk)
+				}
+				if (chunk.type === "ui_event") {
+					const enrichedPayload = {
+						...(typeof chunk.payload === "object" && chunk.payload ? chunk.payload : {}),
+						timestamp: chunk.timestamp,
+						finish: chunk.finish,
+						metadata: chunk.metadata,				
+					}
+					eventBus.emit(chunk.name, enrichedPayload)
+					return
+				} else if (chunk.type === "plugin") {
+					if (chunk.channel === "resource") {
+						console.log("useChat: handleChunk received plugin resource chunk", chunk)				
 						try {
-							const parsed = JSON.parse(raw)
-							if (parsed && typeof parsed === "object") {
-								payload = parsed as Record<string, unknown>
+							const raw = chunk.content
+							const payload =
+								typeof raw === "string" ? JSON.parse(raw) : (raw as unknown)
+							if (isResourceProcessPayload(payload)) {
+								handleResourceProcessPayload(payload)							
 							}
 						} catch (error) {
-							console.error("解析 workflow 状态块失败", error)
+							console.error("解析 resource_process_status 事件失败", error)
 						}
-					} else if (raw && typeof raw === "object") {
-						payload = raw as Record<string, unknown>
+					} else if (chunk.channel === "workflow") {
+						const raw = chunk.content
+						let payload: Record<string, unknown> | null = null
+						if (typeof raw === "string") {
+							try {
+								const parsed = JSON.parse(raw)
+								if (parsed && typeof parsed === "object") {
+									payload = parsed as Record<string, unknown>
+								}
+							} catch (error) {
+								console.error("解析 workflow 状态块失败", error)
+							}
+						} else if (raw && typeof raw === "object") {
+							payload = raw as Record<string, unknown>
+						}
+						eventBus.emit("workflow:state-changed", payload)
+					} else if (chunk.channel === "ui_event") {
+						const raw = chunk.content
+						let payload: Record<string, unknown> | null = null
+						if (typeof raw === "string") {
+							try {
+								const correctedJSON = raw.replace(/'/g, '"')
+								const parsed = JSON.parse(correctedJSON)
+								if (parsed && typeof parsed === "object") {
+									payload = parsed as Record<string, unknown>
+								}
+							} catch (error) {
+								console.error("解析 ui_event 状态块失败", error)
+							}
+						} else if (raw && typeof raw === "object") {
+							payload = raw as Record<string, unknown>
+						}
+						if (payload && typeof payload.name === "string") {
+							eventBus.emit(payload.name, payload.payload)							
+						}
 					}
-					eventBus.emit("workflow:state-changed", payload)
-				} else if (chunk.channel === "ui_event") {
-          const raw = chunk.content
-          let payload: Record<string, unknown> | null = null
-          if (typeof raw === "string") {
-            try {
-              const correctedJSON = raw.replace(/'/g, '"')
-              const parsed = JSON.parse(correctedJSON)
-              if (parsed && typeof parsed === "object") {
-                payload = parsed as Record<string, unknown>
-              }
-            } catch (error) {
-              console.error("解析 ui_event 状态块失败", error)
-            }
-          } else if (raw && typeof raw === "object") {
-            payload = raw as Record<string, unknown>
-          }
-          if (payload && typeof payload.name === "string") {
-            eventBus.emit(payload.name, payload.payload)
-          }
-        }
-				return
-			}
+					return
+				}						
 
 			const current = assistantStreamRef.current
 			if (!current || current.messageId !== messageId) {
@@ -601,7 +814,14 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 				return next
 			})
 		},
-		[handleResourceProcessPayload, isResourceProcessPayload, eventBus, setMessages, setLoadingState]
+			[
+				handleResourceProcessPayload,
+				isResourceProcessPayload,
+				eventBus,
+				setMessages,
+				setLoadingState,
+				processToolChunk,
+			]
 	)
 
 	// 添加清理函数
@@ -660,86 +880,94 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
 			setMessages((prev) => [...prev, userMessage, assistantMessage])
 
-			const handlers: SendMessageHandlers = {
-				onChunk: (chunk) => handleChunkRef.current(chunk, assistantMessage.id),
-				onConversationCreated: (event) => {
-					chatServiceRef.current?.setConversationId(event.conversation_id)
-					onConversationCreated?.(event.conversation_id)
-				},
-				onError: (err) => {
-					// 清除所有延迟定时器，确保loading状态被正确清除
-					if (streamCooldownRef.current) {
-						clearTimeout(streamCooldownRef.current)
-						streamCooldownRef.current = null
-					}
-					if (loadingTimeoutRef.current) {
-						clearTimeout(loadingTimeoutRef.current)
-						loadingTimeoutRef.current = null
-					}
-
-					const isCanceled =
-						typeof err === "object" &&
-						err !== null &&
-						// @ts-ignore axios err code
-						(err as { code?: string }).code === "ERR_CANCELED"
-					if (!isCanceled) {
-						setError(err instanceof Error ? err.message : "发送消息失败")
-						onError?.(
-							err instanceof Error ? err : new Error("发送消息失败")
-						)
-					}
-					setLoadingState(false)
-					setStreamSessionState(prev => {
-						const newState = {
-							...prev,
-							isActive: false,
-							hasActiveActions: false
+				const handlers: SendMessageHandlers = {
+					onChunk: (chunk) => handleChunkRef.current(chunk, assistantMessage.id),
+					onConversationCreated: (event) => {
+						chatServiceRef.current?.setConversationId(event.conversation_id)
+						onConversationCreated?.(event.conversation_id)
+					},
+					onError: (err) => {
+						// 清除所有延迟定时器，确保loading状态被正确清除
+						if (streamCooldownRef.current) {
+							clearTimeout(streamCooldownRef.current)
+							streamCooldownRef.current = null
 						}
-						// 通知输入控制器流式会话状态变化
-						queueMicrotask(() => {
-							eventBus.emit("chat:stream-session-changed", newState)
-						})
-						return newState
-					})
-					assistantStreamRef.current = null
-				},
-				onComplete: () => {
-					// 清除所有延迟定时器，确保loading状态被正确清除
-					if (streamCooldownRef.current) {
-						clearTimeout(streamCooldownRef.current)
-						streamCooldownRef.current = null
-					}
-					if (loadingTimeoutRef.current) {
-						clearTimeout(loadingTimeoutRef.current)
-						loadingTimeoutRef.current = null
-					}
-
-					setLoadingState(false)
-					setStreamSessionState(prev => {
-						const newState = {
-							...prev,
-							isActive: false,
-							hasActiveActions: false
+						if (loadingTimeoutRef.current) {
+							clearTimeout(loadingTimeoutRef.current)
+							loadingTimeoutRef.current = null
 						}
-						// 通知输入控制器流式会话状态变化
-						queueMicrotask(() => {
-							eventBus.emit("chat:stream-session-changed", newState)
-						})
-						return newState
-					})
+						
+						if (toolOperationsRef.current.size > 0) {
+							flushActiveToolOperations("网络异常导致工具调用中断")
+						}
 
-					turnCountRef.current += 1
-					const activeConversationId =
-						conversationId ??
-						chatServiceRef.current?.getConversationId()
-					if (
-						turnCountRef.current === 1 &&
-						typeof activeConversationId === "string"
-					) {
-						triggerAutoNaming(activeConversationId)
-					}
-				},
-			}
+						const isCanceled =
+							typeof err === "object" &&
+							err !== null &&
+							// @ts-ignore axios err code
+							(err as { code?: string }).code === "ERR_CANCELED"
+						if (!isCanceled) {
+							setError(err instanceof Error ? err.message : "发送消息失败")
+							onError?.(
+								err instanceof Error ? err : new Error("发送消息失败")
+							)
+					
+						}
+						setLoadingState(false)
+						setStreamSessionState((prev) => {
+							const newState = {
+								...prev,
+								isActive: false,
+								hasActiveActions: false,
+							}
+							// 通知输入控制器流式会话状态变化
+							queueMicrotask(() => {
+								eventBus.emit("chat:stream-session-changed", newState)
+							})
+							return newState
+						})
+						assistantStreamRef.current = null
+					},
+					onComplete: () => {
+						// 清除所有延迟定时器，确保loading状态被正确清除
+						if (streamCooldownRef.current) {
+							clearTimeout(streamCooldownRef.current)
+							streamCooldownRef.current = null
+						}
+						if (loadingTimeoutRef.current) {
+							clearTimeout(loadingTimeoutRef.current)
+							loadingTimeoutRef.current = null
+						}	
+						
+						if (toolOperationsRef.current.size > 0) {
+							flushActiveToolOperations("会话已结束")	
+						}
+						setLoadingState(false)
+						setStreamSessionState((prev) => {
+							const newState = {
+								...prev,
+								isActive: false,
+								hasActiveActions: false,
+							}
+							// 通知输入控制器流式会话状态变化
+							queueMicrotask(() => {
+								eventBus.emit("chat:stream-session-changed", newState)
+							})
+							return newState
+						})
+
+						turnCountRef.current += 1
+						const activeConversationId =
+							conversationId ??
+							chatServiceRef.current?.getConversationId()
+						if (
+							turnCountRef.current === 1 &&
+							typeof activeConversationId === "string"
+						) {
+							triggerAutoNaming(activeConversationId)
+						}
+					},
+				}
 
 			try {
 				await chatServiceRef.current.sendMessage(
@@ -761,12 +989,14 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 			isLoading,
 			onConversationCreated,
 			onError,
-			setError,
-			setLoadingState,
-			triggerAutoNaming,
-			conversationId,
-		]
-	)
+				setError,
+					setLoadingState,
+					triggerAutoNaming,
+					conversationId,
+					flushActiveToolOperations,
+				]
+			)
+
 
 	const clearMessages = useCallback(() => {
 		setMessages([])
@@ -774,6 +1004,9 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 		assistantStreamRef.current = null
 	}, [])
 	const cancelRequest = useCallback(() => {
+		if (toolOperationsRef.current.size > 0) {
+			flushActiveToolOperations("用户已中断生成")
+		}		
 		// 清除所有延迟定时器，确保loading状态被正确清除
 		if (streamCooldownRef.current) {
 			clearTimeout(streamCooldownRef.current)
@@ -833,7 +1066,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 			})
 			return newState
 		})
-	}, [setLoadingState])
+	}, [flushActiveToolOperations, setLoadingState])
 
 	const loadConversationHistory = useCallback(
 		async (conversationId: string) => {
@@ -873,7 +1106,42 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 			}
 		},
 		[onError, projectId, eventBus]
-	)
+		)
+
+	useEffect(() => {
+		const timer = setInterval(() => {
+			if (toolOperationsRef.current.size === 0) {
+				return
+			}
+			const now = Date.now()
+			Array.from(toolOperationsRef.current.values()).forEach((operation) => {
+				if (!operation.started || !operation.target) {
+					return
+				}
+				if (now - operation.lastUpdated < TOOL_OPERATION_TIMEOUT) {
+					return
+				}
+				const payload: ResourceProcessPayload = {
+					kind: "resource_process_status",
+					target: operation.target,
+					operation: operation.operation,
+					status: "failed",
+					resource_id: operation.resourceId,
+					error: "工具执行超时",
+					operation_key: operation.operationKey,
+					metadata: {
+						source: FRONTEND_INFERENCE_SOURCE,
+						request_id: operation.requestId,
+						reason: "timeout",
+					},
+				}
+				handleResourceProcessPayload(payload)
+				toolOperationsRef.current.delete(operation.requestId)
+			})
+		}, TOOL_OPERATION_SWEEP_INTERVAL)
+		return () => clearInterval(timer)
+	}, [handleResourceProcessPayload])
+
 
 	// 清理超时的useEffect
 	useEffect(() => {
@@ -882,8 +1150,11 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 				clearTimeout(loadingTimeoutRef.current)
 				loadingTimeoutRef.current = null
 			}
+			if (toolOperationsRef.current.size > 0) {
+				flushActiveToolOperations("组件卸载，清理未完成的工具操作")
+			}
 		}
-	}, [])
+	}, [flushActiveToolOperations])
 
 	return {
 		messages,

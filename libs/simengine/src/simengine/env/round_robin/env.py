@@ -197,20 +197,14 @@ class RoundRobinConversationEnv(Environment):
             for agent_id in group
         }
 
-        # 构建 round-robin 配对计划
-        aggregated_schedule: List[List[Tuple[str, str]]] = []
+        # 构建各组的 round-robin 配对计划（按组独立存储）
         self._group_schedules = {}
-
         for group_idx, group in enumerate(self._groups):
             schedule = self._build_round_robin_schedule(group)
             self._group_schedules[group_idx] = schedule
 
-            for round_idx, round_pairs in enumerate(schedule):
-                if round_idx >= len(aggregated_schedule):
-                    aggregated_schedule.append([])
-                aggregated_schedule[round_idx].extend(round_pairs)
-
-        total_rounds = len(aggregated_schedule)
+        # 计算总轮数（各组应一致，取最大值容错）
+        total_rounds = max((len(s) for s in self._group_schedules.values()), default=0)
         current_round = 1 if total_rounds > 0 else 0
 
         self._ensure_state_initialized()
@@ -224,7 +218,8 @@ class RoundRobinConversationEnv(Environment):
             total_rounds=total_rounds,
             agent_partner={agent_id: None for agent_id in agent_ids},
             completed_pairs=[],
-            pairing_schedule=aggregated_schedule,
+            # 为避免误用，初始化为空列表；运行时依赖 _group_schedules
+            pairing_schedule=[],
             round_active_pairs={},
         )
         state["pairing_status"] = pairing_status.model_dump()
@@ -384,104 +379,138 @@ class RoundRobinConversationEnv(Environment):
 
     # --- 能力定义（将在后续步骤实现） ---
 
-    @action(description="启动两个 Agent 的配对会话。\n\n使用说明：\n- 在每轮对话中，需要为每个配对调用此函数\n- 必须在 advance_round_robin 之后调用\n- 返回配对状态确认信息")
-    async def start_pairing_session(
+    @rule(description="推进到下一轮并自动为所有组进行配对。\n\n使用说明：\n- 自动推进到指定轮次\n- 自动为所有组按计划进行配对\n- 不需要指定具体的agent参数\n- 返回配对结果摘要")
+    async def advance_round_robin_with_pairing(
         self,
-        context: ExecutionContext,
-        agent1_id: str,
-        agent2_id: str,
-        round_number: Optional[int] = None,
+        env,  # 框架会自动注入环境实例作为第一个参数
+        round_number: int,
     ) -> Dict[str, Any]:
+        """推进到下一轮并自动为所有组进行配对
+
+        使用说明：
+        - 自动推进到指定轮次
+        - 自动为所有组按计划进行配对
+        - 不需要指定具体的agent参数
+        - 返回配对结果摘要
+        """
         self._ensure_state_initialized()
 
-        if agent1_id == agent2_id:
-            return {"status": "error", "message": "不能与自己建立配对。"}
-
-        self._validate_agents_in_same_group(agent1_id, agent2_id)
-
+        # 获取配对状态
         pairing_status = self._get_pairing_status()
         if pairing_status.total_rounds == 0:
             return {"status": "error", "message": "尚未生成配对计划。"}
 
-        if round_number is None or round_number <= 0:
-            round_number = pairing_status.current_round or 1
+        if round_number <= 0:
+            return {"status": "error", "message": "轮次编号必须大于 0。"}
 
         if round_number > pairing_status.total_rounds:
             return {"status": "error", "message": "指定轮次超出配对计划范围。"}
 
-        schedule_index = round_number - 1
-        scheduled_pairs = pairing_status.pairing_schedule[schedule_index]
-        canonical_target = self._canonical_pair(agent1_id, agent2_id)
-
-        scheduled_canonicals = {
-            self._canonical_pair(pair[0], pair[1]) for pair in scheduled_pairs
-        }
-        if canonical_target not in scheduled_canonicals:
-            return {
-                "status": "error",
-                "message": f"配对 ({agent1_id}, {agent2_id}) 不属于第 {round_number} 轮计划。",
-            }
-
-        completed_canonicals = {
-            self._canonical_pair(pair[0], pair[1]) for pair in pairing_status.completed_pairs
-        }
-        if canonical_target in completed_canonicals:
-            return {
-                "status": "error",
-                "message": "该配对已完成，无法重复启动。",
-            }
-
-        active_pairs = pairing_status.round_active_pairs.get(round_number, [])
-        active_canonicals = {
-            self._canonical_pair(pair[0], pair[1]) for pair in active_pairs
-        }
-        if canonical_target in active_canonicals:
-            return {
-                "status": "error",
-                "message": "该配对已处于激活状态。",
-            }
-
-        # 准备消息缓存
-        round_messages = self.state["round_messages"]
-        if round_number not in round_messages:
-            round_messages[round_number] = {}
-        for agent_id in (agent1_id, agent2_id):
-            round_messages[round_number].setdefault(agent_id, [])
-            self.state["active_messages"].setdefault(agent_id, [])
-
-        # 更新配对状态
-        pairing_status.agent_partner[agent1_id] = agent2_id
-        pairing_status.agent_partner[agent2_id] = agent1_id
-        pairing_status.round_active_pairs.setdefault(round_number, []).append(
-            (agent1_id, agent2_id)
-        )
-        pairing_status.completed_pairs.append(canonical_target)
+        # 推进到指定轮次
+        old_round = pairing_status.current_round
         pairing_status.current_round = round_number
+
+        # 清理旧的激活配对
+        if old_round in pairing_status.round_active_pairs:
+            pairing_status.round_active_pairs.pop(old_round, None)
+
+        # 清理旧的 agent_partner 映射
+        pairing_status.agent_partner.clear()
+
+        # 自动为所有组进行配对
+        pairing_results = []
+
+        # 获取当前轮次的计划配对（按组收集）
+        schedule_index = round_number - 1
+        scheduled_pairs: List[Tuple[str, str]] = []
+        for _group_idx, group_schedule in self._group_schedules.items():
+            if schedule_index < len(group_schedule):
+                scheduled_pairs.extend(group_schedule[schedule_index])
+
+        for agent1_id, agent2_id in scheduled_pairs:
+            try:
+                canonical_target = self._canonical_pair(agent1_id, agent2_id)
+
+                # 检查是否已完成
+                completed_canonicals = {
+                    self._canonical_pair(pair[0], pair[1]) for pair in pairing_status.completed_pairs
+                }
+                if canonical_target in completed_canonicals:
+                    continue  # 跳过已完成的配对
+
+                # 检查是否已激活
+                active_pairs = pairing_status.round_active_pairs.get(round_number, [])
+                active_canonicals = {
+                    self._canonical_pair(pair[0], pair[1]) for pair in active_pairs
+                }
+                if canonical_target in active_canonicals:
+                    continue  # 跳过已激活的配对
+
+                # 准备消息缓存
+                round_messages = self.state["round_messages"]
+                if round_number not in round_messages:
+                    round_messages[round_number] = {}
+                for agent_id in (agent1_id, agent2_id):
+                    round_messages[round_number].setdefault(agent_id, [])
+                    self.state["active_messages"].setdefault(agent_id, [])
+
+                # 更新配对状态
+                pairing_status.agent_partner[agent1_id] = agent2_id
+                pairing_status.agent_partner[agent2_id] = agent1_id
+                pairing_status.round_active_pairs.setdefault(round_number, []).append(
+                    (agent1_id, agent2_id)
+                )
+                pairing_status.completed_pairs.append(canonical_target)
+
+                # 同步对话状态
+                for agent_id, partner_id in ((agent1_id, agent2_id), (agent2_id, agent1_id)):
+                    agent_state = self._get_agent_state(agent_id)
+                    if partner_id not in agent_state.partner_history:
+                        agent_state.partner_history.append(partner_id)
+                    agent_state.current_partner = partner_id
+                    agent_state.current_round = round_number
+                    agent_state.can_converse = True
+                    agent_state.is_conversation_active = True
+                    self._set_agent_state(agent_id, agent_state)
+
+                pairing_results.append({
+                    "pair_id": f"{agent1_id}_{agent2_id}",
+                    "agent1": agent1_id,
+                    "agent2": agent2_id,
+                    "status": "success"
+                })
+
+                logger.info(
+                    "RoundRobin: 自动配对 (%s, %s) @ round %s",
+                    agent1_id,
+                    agent2_id,
+                    round_number,
+                )
+
+            except Exception as e:
+                pairing_results.append({
+                    "pair_id": f"{agent1_id}_{agent2_id}",
+                    "agent1": agent1_id,
+                    "agent2": agent2_id,
+                    "status": "error",
+                    "error": str(e)
+                })
+
+        # 保存配对状态
         self._set_pairing_status(pairing_status)
 
-        # 同步对话状态
-        for agent_id, partner_id in ((agent1_id, agent2_id), (agent2_id, agent1_id)):
-            agent_state = self._get_agent_state(agent_id)
-            if partner_id not in agent_state.partner_history:
-                agent_state.partner_history.append(partner_id)
-            agent_state.current_partner = partner_id
-            agent_state.current_round = round_number
-            agent_state.can_converse = True
-            agent_state.is_conversation_active = True
-            self._set_agent_state(agent_id, agent_state)
-
-        logger.info(
-            "RoundRobin: 启动配对 (%s, %s) @ round %s",
-            agent1_id,
-            agent2_id,
-            round_number,
-        )
+        # 返回配对结果摘要
+        successful_pairings = [r for r in pairing_results if r["status"] == "success"]
+        failed_pairings = [r for r in pairing_results if r["status"] == "error"]
 
         return {
-            "status": "success",
-            "pairing": {"agent1": agent1_id, "agent2": agent2_id},
+            "success": True,
+            "message": f"第{round_number}轮配对完成",
             "round": round_number,
-            "message": "配对会话已启动。",
+            "total_pairs": len(pairing_results),
+            "successful_pairs": len(successful_pairings),
+            "failed_pairs": len(failed_pairings),
+            "pairing_details": pairing_results
         }
 
     @action(description="向当前配对伙伴发送消息。\n\n使用说明：\n- 只有当前有激活配对才能使用此能力\n- 消息会自动记录到轮次消息缓存中\n- 一次只能发送给当前配对的伙伴")
@@ -492,6 +521,10 @@ class RoundRobinConversationEnv(Environment):
         content: str,
     ) -> Dict[str, Any]:
         self._ensure_state_initialized()
+
+        # 输入验证
+        if not content or not content.strip():
+            return {"status": "error", "message": "消息内容不能为空。"}
 
         # 标准方式：直接通过框架注入的agent参数获取agent_id
         agent_id = agent.id
@@ -517,8 +550,7 @@ class RoundRobinConversationEnv(Environment):
         ).model_dump()
 
         round_messages = self.state["round_messages"]
-        round_messages.setdefault(current_round, {})
-        round_messages[current_round].setdefault(partner_id, []).append(message)
+        round_messages.setdefault(current_round, {}).setdefault(partner_id, []).append(message)
 
         active_messages = self.state.setdefault("active_messages", {})
         active_messages.setdefault(partner_id, []).append(message)
@@ -547,6 +579,10 @@ class RoundRobinConversationEnv(Environment):
     ) -> Dict[str, Any]:
         self._ensure_state_initialized()
 
+        # 输入验证
+        if not content or not content.strip():
+            return {"status": "error", "message": "广播消息内容不能为空。"}
+
         # 标准方式：直接通过框架注入的agent参数获取agent_id
         agent_id = agent.id
 
@@ -568,8 +604,11 @@ class RoundRobinConversationEnv(Environment):
         round_messages.setdefault(current_round, {})
 
         delivered = []
+        # 在循环外获取起始计数器
+        message_counter = self.state.get("message_counter", 0)
+
         for receiver in receivers:
-            message_counter = self.state.get("message_counter", 0) + 1
+            message_counter += 1
             self.state["message_counter"] = message_counter
             message = ConversationMessage(
                 sender=agent_id,
@@ -595,10 +634,8 @@ class RoundRobinConversationEnv(Environment):
             "delivered": delivered,
         }
 
-    @action(description="获取指定 Agent 的配对状态。\n\n使用说明：\n- 返回包含当前伙伴、历史伙伴、轮次进度等状态信息\n- 可用于schedule中的状态检查和决策\n- 不会修改任何环境状态")
-    async def get_agent_pairing_status(
+    def get_agent_pairing_status(
         self,
-        context: ExecutionContext,
         agent_id: str,
     ) -> Dict[str, Any]:
         self._ensure_state_initialized()
@@ -632,7 +669,7 @@ class RoundRobinConversationEnv(Environment):
     @rule(description="推进到下一轮 round-robin 对话。\n\n使用说明：\n- 每轮对话开始前必须调用此函数\n- 会清空上一轮的所有消息缓存\n- 重置所有Agent的配对状态")
     async def advance_round_robin(
         self,
-        context: ExecutionContext,
+        env,  # 框架会自动注入环境实例作为第一个参数
     ) -> Dict[str, Any]:
         self._ensure_state_initialized()
 
@@ -640,7 +677,7 @@ class RoundRobinConversationEnv(Environment):
         if pairing_status.total_rounds == 0:
             return {"status": "idle", "message": "没有可推进的轮次。"}
 
-        current_round = pairing_status.current_round or 1
+        current_round = pairing_status.current_round
         if current_round >= pairing_status.total_rounds:
             return {"status": "completed", "message": "所有轮次已完成。"}
 
@@ -668,20 +705,23 @@ class RoundRobinConversationEnv(Environment):
 
         logger.info("RoundRobin: 推进到第 %s 轮。", new_round)
 
-        scheduled_pairs = []
-        if new_round - 1 < len(pairing_status.pairing_schedule):
-            scheduled_pairs = pairing_status.pairing_schedule[new_round - 1]
+        # 返回分组形式的当轮配对
+        grouped_pairs: Dict[int, List[Tuple[str, str]]] = {}
+        idx = new_round - 1
+        for group_idx, group_schedule in self._group_schedules.items():
+            if idx < len(group_schedule):
+                grouped_pairs[group_idx] = group_schedule[idx]
 
         return {
             "status": "advanced",
             "new_round": new_round,
-            "pairings_available": scheduled_pairs,
+            "pairings_available": grouped_pairs,
         }
 
     @rule(description="为指定轮次初始化消息存储。\n\n使用说明：\n- 通常在 advance_round_robin 后自动调用\n- 为新轮次创建消息存储空间\n- 如果轮次已存在则跳过初始化")
     async def initialize_round_messages(
         self,
-        context: ExecutionContext,
+        env,  # 框架会自动注入环境实例作为第一个参数
         round_number: int,
     ) -> Dict[str, Any]:
         if round_number <= 0:
@@ -775,12 +815,16 @@ class RoundRobinConversationEnv(Environment):
             lines.append("尚未与任何成员完成配对。")
 
         upcoming_partners: List[str] = []
-        for idx, pairs in enumerate(pairing_status.pairing_schedule, start=1):
-            if idx < (agent_state.current_round or pairing_status.current_round or 1):
+        # 仅基于本组的配对计划推导未来配对
+        group_idx = self._group_index_by_agent.get(agent_id)
+        group_schedule = self._group_schedules.get(group_idx, []) if group_idx is not None else []
+        start_round = agent_state.current_round or pairing_status.current_round or 1
+        for idx, pairs in enumerate(group_schedule, start=1):
+            if idx < start_round:
                 continue
-            for pair in pairs:
-                if agent_id in pair:
-                    partner = pair[0] if pair[1] == agent_id else pair[1]
+            for a1, a2 in pairs:
+                if agent_id == a1 or agent_id == a2:
+                    partner = a2 if agent_id == a1 else a1
                     upcoming_partners.append(f"第 {idx} 轮：{partner}")
 
         if upcoming_partners:

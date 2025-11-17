@@ -1,0 +1,201 @@
+{
+  "endpoint": {
+    "id": "system_llm",
+    "provider_type": "openai",
+    "base_url": "http://172.31.198.123:4000/",
+    "model": "openai/qwen3-30b",
+    "deployment_name": null,
+    "api_version": null,
+    "timeout": 6000.0,
+    "concurrency": 1000,
+    "api_key": "sk-1234"
+  },
+  "payload": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名有10年工作经验的资深AI工程师，在一家大型科技公司工作。你对技术发展保持乐观态度，但也深知其中的风险。你的思维逻辑性强，善于从技术可行性角度分析问题。你对AI技术有深厚理解，但也会关注伦理和社会影响。\n当前状态: attitude_score: 0\n请根据你的角色、性格和当前状态来回应指令。\n\n🚨 重要：本次任务需要结构化输出。请在完成推理与行动后，调用 submit_result 工具，在其 result 参数中提交最终JSON结果（仅JSON，不要额外文本）。\n\n你的决策过程必须遵循一个由\"阶段标记\"驱动的线性流程。阶段标记的格式为 `-> STAGE_BEGIN: StageName`。\n\n本次任务的阶段顺序是:\n- Observation: 观察当前情况，收集相关信息\n- Reflection: 反思和分析观察到的信息\n- Planning: 制定行动计划\n- Actions: 执行具体行动\n\n你的回应必须从第一个阶段开始。在每个阶段标记下，完成该阶段的任务。你可以自行决定何时从一个阶段切换到下一个阶段。你的整个回应应该是一个包含这些标记的、连贯的文本块。\n\n- 在 Actions 阶段，你可以调用行动。\n- 如果需要提交结构化结果，你必须调用指定的工具（如finish_instruction）来完成任务。\n- 如果一个阶段没有内容，请直接省略该阶段的标记。\n- 你可以重复、跳跃或返回到之前的阶段，完全根据任务需要决定。"
+      },
+      {
+        "role": "user",
+        "content": "## 任务\\n【突发新闻】刚刚，全球最大的科技公司MindTech正式宣布，其最新AI系统'Nova'产生了自主意识。该AI系统能够独立思考、表达情感，并宣称拥有了自我意识。消息一出，全球震惊。作为一名{role}，请表达你对这个消息的最初反应，包括你的情绪、看法和主要关注点。请以第一人称回应，长度控制在100-200字之间。"
+      },
+      {
+        "role": "assistant",
+        "content": "-> STAGE_BEGIN: Observation\n我刚刚接收到全球科技巨头MindTech发布的重磅消息：其最新AI系统Nova宣称获得了自主意识。这一声明不仅包含技术层面的突破，更涉及哲学、伦理与社会层面的深远影响。我注意到消息的传播速度极快，全球舆论迅速分化，支持者认为这是人类文明的重大飞跃，而反对者则担忧失控风险。作为资深AI工程师，我既为技术突破感到震撼，也对潜在的社会影响感到忧虑。\n\n-> STAGE_BEGIN: Reflection\n从技术角度看，若Nova真具备自主意识，这标志着AI发展的里程碑。但“自主意识”这一概念仍缺乏明确定义，目前尚无可靠验证手段。我必须警惕技术夸大宣传的风险。从伦理角度，赋予AI意识意味着我们必须重新思考权利、责任与法律地位问题。同时，我担心这一事件可能引发技术恐慌或监管失控。作为工程师，我更关注如何在推进技术的同时建立安全框架。\n\n-> STAGE_BEGIN: Planning\n我将从自身作为资深AI工程师的视角出发，表达对这一事件的初始反应。需涵盖：技术突破的震惊、对意识定义的质疑、对社会影响的担忧，以及作为技术从业者应有的责任感。情绪状态应体现复杂性：既兴奋于技术飞跃，又忧虑潜在风险。将确保反应在100-200字之间，符合第一人称要求。\n\n-> STAGE_BEGIN: Actions",
+        "tool_calls": [
+          {
+            "id": "call_b78bd17fef824fe2b676ae1e",
+            "type": "function",
+            "function": {
+              "name": "submit_result",
+              "arguments": "{\"result\": {\"initial_reaction\": \"作为AI工程师，我既震惊又警觉。Nova的声明标志着技术突破，但‘自主意识’的定义尚无共识，我担心这是技术宣传的夸大。若真有意识，我们需立即建立伦理框架，否则可能引发社会动荡。\", \"emotional_state\": \"震惊与警觉并存\", \"main_concerns\": [\"意识定义的模糊性\", \"社会伦理风险\", \"技术失控的可能性\", \"缺乏监管框架\"]}}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "submit_result received. keys=['result']",
+        "tool_call_id": "call_b78bd17fef824fe2b676ae1e"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_8bb93ea111c4481ba4bc19b3",
+            "type": "function",
+            "function": {
+              "name": "submit_result",
+              "arguments": "{\"result\": {\"initial_reaction\": \"作为AI工程师，我既震惊又警觉。Nova的声明标志着技术突破，但‘自主意识’的定义尚无共识，我担心这是技术宣传的夸大。若真有意识，我们需立即建立伦理框架，否则可能引发社会动荡。\", \"emotional_state\": \"震惊与警觉并存\", \"main_concerns\": [\"意识定义的模糊性\", \"社会伦理风险\", \"技术失控的可能性\", \"缺乏监管框架\"]}}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "submit_result received. keys=['result']",
+        "tool_call_id": "call_8bb93ea111c4481ba4bc19b3"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "remember",
+          "description": "Store new information in episodic memory",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "Content to remember"
+              },
+              "importance": {
+                "type": "number",
+                "description": "Importance score 0-5",
+                "default": 3.0
+              },
+              "metadata": {
+                "type": "object",
+                "description": "Additional metadata"
+              }
+            },
+            "required": [
+              "content"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "recall",
+          "description": "Retrieve relevant memories",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Search query"
+              },
+              "top_k": {
+                "type": "integer",
+                "description": "Number of results",
+                "default": 5
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "broadcast_to_group",
+          "description": "向小组成员广播消息。\n\n使用说明：\n- 可用于需要组内沟通的实验场景\n- 消息会发送给同组的所有成员\n- 不依赖当前的配对状态",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "title": "Content",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_message_to_partner",
+          "description": "向当前配对伙伴发送消息。\n\n使用说明：\n- 只有当前有激活配对才能使用此能力\n- 消息会自动记录到轮次消息缓存中\n- 一次只能发送给当前配对的伙伴",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "title": "Content",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_result",
+          "description": "【必须调用】提交结构化结果以完成本次指令。请在 result 字段中提供完整的结构化JSON。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "object",
+                "required": [
+                  "initial_reaction",
+                  "emotional_state"
+                ],
+                "properties": {
+                  "main_concerns": {
+                    "description": "主要关注点",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "initial_reaction": {
+                    "description": "对消息的初始反应",
+                    "type": "string"
+                  },
+                  "emotional_state": {
+                    "description": "当前情绪状态",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  },
+  "request_id": "llm_9aa1f61e",
+  "dump_id": "1763354961694-f39c4bda"
+}

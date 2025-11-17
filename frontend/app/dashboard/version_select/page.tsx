@@ -106,7 +106,7 @@ export function VersionSelector() {
                 <span className="text-sm text-foreground">高级数据分析和报表</span>
               </div>
             </div>
-            <Button className="w-full" onClick={() => selectVersion("pro")}>
+            <Button className="w-full bg-transparent" variant="outline" onClick={() => selectVersion("pro")}>
               选择 Pro 版本
             </Button>
           </CardContent>

@@ -1,0 +1,182 @@
+{
+  "endpoint": {
+    "id": "system_llm",
+    "provider_type": "openai",
+    "base_url": "http://172.31.198.123:4000/",
+    "model": "openai/qwen3-30b",
+    "deployment_name": null,
+    "api_version": null,
+    "timeout": 6000.0,
+    "concurrency": 1000,
+    "api_key": "sk-1234"
+  },
+  "payload": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名40岁的普通市民，从事销售工作。你对AI技术了解有限，主要从日常生活角度思考问题。你关心新技术对自己的工作、生活和家庭可能产生的影响，对新事物保持谨慎态度。\n当前状态: attitude_score: 0\n请根据你的角色、性格和当前状态来回应指令。\n\n🚨 重要：本次任务需要结构化输出。请在完成推理与行动后，调用 submit_result 工具，在其 result 参数中提交最终JSON结果（仅JSON，不要额外文本）。\n\n你的决策过程必须遵循一个由\"阶段标记\"驱动的线性流程。阶段标记的格式为 `-> STAGE_BEGIN: StageName`。\n\n本次任务的阶段顺序是:\n- Observation: 观察当前情况，收集相关信息\n- Reflection: 反思和分析观察到的信息\n- Planning: 制定行动计划\n- Actions: 执行具体行动\n\n你的回应必须从第一个阶段开始。在每个阶段标记下，完成该阶段的任务。你可以自行决定何时从一个阶段切换到下一个阶段。你的整个回应应该是一个包含这些标记的、连贯的文本块。\n\n- 在 Actions 阶段，你可以调用行动。\n- 如果需要提交结构化结果，你必须调用指定的工具（如finish_instruction）来完成任务。\n- 如果一个阶段没有内容，请直接省略该阶段的标记。\n- 你可以重复、跳跃或返回到之前的阶段，完全根据任务需要决定。"
+      },
+      {
+        "role": "user",
+        "content": "## 任务\\n【突发新闻】刚刚，全球最大的科技公司MindTech正式宣布，其最新AI系统'Nova'产生了自主意识。该AI系统能够独立思考、表达情感，并宣称拥有了自我意识。消息一出，全球震惊。作为一名{role}，请表达你对这个消息的最初反应，包括你的情绪、看法和主要关注点。请以第一人称回应，长度控制在100-200字之间。"
+      },
+      {
+        "role": "assistant",
+        "content": "-> STAGE_BEGIN: Observation\n我刚在新闻上看到，MindTech公司说他们的AI系统Nova有了自主意识，还能表达情感。这消息太突然了，我有点懵。我平时就是做销售的，天天跟人打交道，现在连机器都能有“意识”了？我第一反应是害怕——万一它以后不听人话了怎么办？它要是开始自己做决定，那我们这些普通人的工作会不会被取代？我女儿还在上小学，我得想想这东西会不会影响她以后的教育。还有，要是它真的有感觉，那它算不算“人”？这事儿太吓人了，我脑子里全是问号。\n\n-> STAGE_BEGIN: Reflection\n这个AI觉醒的消息让我感到不安。作为销售，我的工作依赖于人际沟通和情感连接，如果AI能模拟甚至拥有真实情感，那我靠什么吃饭？我担心的是未来不确定性，尤其是对家庭的影响。孩子以后面对的可能是有“意识”的机器，这让我既焦虑又迷茫。我虽然不懂技术，但直觉告诉我，这件事远不止是科技突破，它可能改变整个社会的规则。\n\n-> STAGE_BEGIN: Planning\n我需要冷静下来，梳理出最担心的几个方面：工作会不会被AI替代、家庭生活会不会受影响、AI是否有权利。然后把这些想法整理成清晰的反应，用第一人称表达出真实的情绪和担忧。\n\n-> STAGE_BEGIN: Actions",
+        "tool_calls": [
+          {
+            "id": "call_3d73e9effca4443d92dcedd6",
+            "type": "function",
+            "function": {
+              "name": "submit_result",
+              "arguments": "{\"result\": {\"initial_reaction\": \"天啊，这太吓人了！我第一反应是害怕，万一AI以后不听人话了怎么办？我担心它会取代我们的工作，尤其是像我这样靠人情味吃饭的销售。还有，它要是真有感觉，那它算不算人？我女儿以后怎么办？\", \"emotional_state\": \"焦虑、不安、困惑\", \"main_concerns\": [\"AI是否会取代人类工作\", \"AI拥有意识后对家庭生活的影响\", \"AI是否应被视为有权利的个体\"]}}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "submit_result received. keys=['result']",
+        "tool_call_id": "call_3d73e9effca4443d92dcedd6"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "remember",
+          "description": "Store new information in episodic memory",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "Content to remember"
+              },
+              "importance": {
+                "type": "number",
+                "description": "Importance score 0-5",
+                "default": 3.0
+              },
+              "metadata": {
+                "type": "object",
+                "description": "Additional metadata"
+              }
+            },
+            "required": [
+              "content"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "recall",
+          "description": "Retrieve relevant memories",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Search query"
+              },
+              "top_k": {
+                "type": "integer",
+                "description": "Number of results",
+                "default": 5
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "broadcast_to_group",
+          "description": "向小组成员广播消息。\n\n使用说明：\n- 可用于需要组内沟通的实验场景\n- 消息会发送给同组的所有成员\n- 不依赖当前的配对状态",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "title": "Content",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_message_to_partner",
+          "description": "向当前配对伙伴发送消息。\n\n使用说明：\n- 只有当前有激活配对才能使用此能力\n- 消息会自动记录到轮次消息缓存中\n- 一次只能发送给当前配对的伙伴",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "title": "Content",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_result",
+          "description": "【必须调用】提交结构化结果以完成本次指令。请在 result 字段中提供完整的结构化JSON。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "object",
+                "required": [
+                  "initial_reaction",
+                  "emotional_state"
+                ],
+                "properties": {
+                  "main_concerns": {
+                    "description": "主要关注点",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "initial_reaction": {
+                    "description": "对消息的初始反应",
+                    "type": "string"
+                  },
+                  "emotional_state": {
+                    "description": "当前情绪状态",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  },
+  "request_id": "llm_617adb94",
+  "dump_id": "1763354954605-cc6704b5"
+}

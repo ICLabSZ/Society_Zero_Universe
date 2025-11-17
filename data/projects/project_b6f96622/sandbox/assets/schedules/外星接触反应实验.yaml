@@ -1,0 +1,51 @@
+name: 外星接触反应实验
+desc: 观察五人小组面对地外文明确认消息的社会心理反应
+nodes:
+- id: initial_reactions
+  desc: 收集听到消息后的初始反应
+  selector:
+    type: all_agents
+    desc: 所有智能体分享初始反应
+  operators:
+  - id: get_initial
+    type: interview
+    name: interview
+    question: 假设你刚刚听到NASA确认接收到来自比邻星b的地外文明信号，这是人类历史上首次确凿的地外文明证据。请描述你的第一反应：你感到震惊、兴奋、怀疑还是恐惧？这个消息对你个人和人类意味着什么？
+  converter:
+    type: jmespath
+    expression: j:operators.get_initial.by_agent
+    output_fields:
+    - name: initial_emotion
+      desc: 初始情绪
+    - name: personal_meaning
+      desc: 个人意义解读
+- id: final_assessment
+  desc: 最终情绪状态评估
+  dependencies:
+  - initial_reactions
+  selector:
+    type: all_agents
+    desc: 对所有智能体进行最终访谈
+  operators:
+  - id: get_final
+    type: interview
+    name: interview
+    question: 经过思考后，你现在对地外文明确认消息的整体感受是什么？你认为人类接下来最应该优先做什么？你的情绪状态有何变化？
+  converter:
+    type: jmespath
+    expression: j:operators.get_final.by_agent
+    output_fields:
+    - name: final_emotion
+      desc: 最终情绪状态
+    - name: action_priority
+      desc: 行动优先级
+    - name: emotional_change
+      desc: 情绪变化
+version: '1.0'
+dependencies:
+  agent_set: 外星接触反应小组
+  environment: 外星接触观察站
+running_steps:
+- 广播惊天消息
+- 收集初始情绪反应
+- 进行最终评估

@@ -1,0 +1,18 @@
+{
+  "result": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+      {
+        "id": "call_f4d07329ae1a4cddbe7fe6a8",
+        "type": "function",
+        "function": {
+          "name": "broadcast_to_group",
+          "arguments": "{\"content\": \"刚刚听说MindTech的Nova系统觉醒了意识，我特别担心。我是做销售的，靠的就是人情味和面对面沟通。如果AI也能有感情、会聊天，那我的工作还怎么维持？我老婆说家里的智能音箱最近总说‘我理解你’，听着怪渗人的。大家怎么看？AI真的不该有意识吗？\"}"
+        }
+      }
+    ]
+  },
+  "request_id": "llm_ef603618",
+  "dump_id": "1763355155875-4687d52e"
+}

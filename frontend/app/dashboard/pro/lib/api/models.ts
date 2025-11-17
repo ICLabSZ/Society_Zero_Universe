@@ -70,7 +70,8 @@ function toApiPayload(payload: ModelUpsertPayload) {
 		name: payload.name,
 		base_url: payload.baseUrl,
 		model: payload.model,
-		api_key: payload.apiKey,
+		// 明确处理API Key：undefined表示不更新，null表示清除，其他值表示设置
+		api_key: payload.apiKey === null ? null : payload.apiKey,
 		concurrency: payload.concurrency,
 		timeout: payload.timeout,
 	}

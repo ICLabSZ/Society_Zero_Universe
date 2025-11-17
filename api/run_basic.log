@@ -1,0 +1,42 @@
+nohup: ignoring input
+/home/zjw/v2nd/api/components/models.py:15: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+  class ActorOut(BaseModel):
+/home/zjw/v2nd/api/components/models.py:26: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+  class MetaData(BaseModel):
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/starlette/routing.py:618: DeprecationWarning: async generator function lifespans are deprecated, use an @contextlib.asynccontextmanager function instead
+  warnings.warn(
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/websockets/legacy/__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+  warnings.warn(  # deprecated in 14.0 - 2024-11-09
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/uvicorn/protocols/websockets/websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+  from websockets.server import WebSocketServerProtocol
+/home/zjw/miniconda3/envs/s0/lib/python3.13/site-packages/starlette/routing.py:618: DeprecationWarning: async generator function lifespans are deprecated, use an @contextlib.asynccontextmanager function instead
+  warnings.warn(
+INFO:     Started server process [1456803]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+正在加载所有实验
+加载实验 b61ff1aa-6793-4be7-80ee-1572b19709e6...
+实验 b61ff1aa-6793-4be7-80ee-1572b19709e6 已加载
+加载实验 5f6ad2c8-5c25-4e7f-8841-fa9263a43d61...
+实验 5f6ad2c8-5c25-4e7f-8841-fa9263a43d61 已加载
+加载实验 09a20fb4-7bd2-4751-99c2-e0ab7dd88e6a...
+实验 09a20fb4-7bd2-4751-99c2-e0ab7dd88e6a 已加载
+加载实验 180b5907-6ff6-40e9-bd38-4ef629e803ba...
+实验 180b5907-6ff6-40e9-bd38-4ef629e803ba 已加载
+加载实验 c705ad8e-893a-474a-8e0f-61438a4b5bff...
+实验 c705ad8e-893a-474a-8e0f-61438a4b5bff 已加载
+加载实验 5c109809-0a13-4dcb-a872-cbfcc9111913...
+实验 5c109809-0a13-4dcb-a872-cbfcc9111913 已加载
+INFO:     172.31.225.113:21756 - "OPTIONS /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:58013 - "OPTIONS /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21756 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21756 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:21756 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:55183 - "OPTIONS /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30704 - "OPTIONS /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:30704 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:55183 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:55183 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:36170 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK
+INFO:     172.31.225.113:57493 - "GET /api/basic/experiments/list HTTP/1.1" 200 OK

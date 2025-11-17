@@ -2,7 +2,7 @@
 
 import { User } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import CustomBotIcon from "@/public/logo/Society Zero Universe-white.png"
+import CustomBotIcon from "@/public/logo/logob.png"
 
 interface CompactAuthorInfoProps {
   author: "user" | "agent"

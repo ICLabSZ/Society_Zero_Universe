@@ -1,0 +1,138 @@
+{
+  "module_name": "naming_game_logic",
+  "metadata": {
+    "display_name": "update_interaction_memory",
+    "description": "更新智能体的交互记忆",
+    "tags": []
+  },
+  "functions": [
+    {
+      "func_name": "update_interaction_memory",
+      "logic_kind": "behavior",
+      "name": "update_interaction_memory",
+      "description": "更新智能体的交互记忆",
+      "docstring": "更新智能体的交互记忆，保持最近memory_size次交互记录",
+      "tags": [],
+      "canonical_id": "naming_game_logic.update_interaction_memory",
+      "parameters": [
+        {
+          "name": "opponent_id",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "opponent_choice",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "my_choice",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "result",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "score_delta",
+          "type": "int",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "memory_size",
+          "type": "int",
+          "kind": "positional_or_keyword",
+          "optional": true,
+          "default": 5
+        }
+      ],
+      "start_line": 4,
+      "end_line": 27,
+      "is_async": true,
+      "source": "async def update_interaction_memory(agent, env, opponent_id: str, opponent_choice: str, my_choice: str, result: str, score_delta: int, memory_size: int = 5):\n    \"\"\"更新智能体的交互记忆，保持最近memory_size次交互记录\"\"\"\n    # 更新累计得分\n    agent.state.cumulative_score += score_delta\n    \n    # 创建新的交互记录\n    new_memory_entry = {\n        \"round\": agent.state.current_round,\n        \"opponent_used\": opponent_choice,\n        \"i_used\": my_choice,\n        \"result\": result,\n        \"my_score\": agent.state.cumulative_score\n    }\n    \n    # 更新记忆，保持最近memory_size次记录\n    current_memory = agent.state.memory\n    current_memory.append(new_memory_entry)\n    if len(current_memory) > memory_size:\n        current_memory = current_memory[-memory_size:]\n    \n    agent.state.memory = current_memory\n    agent.state.current_round += 1\n    \n    return {\"updated_memory_size\": len(current_memory), \"new_score\": agent.state.cumulative_score}"
+    },
+    {
+      "func_name": "evaluate_naming_match",
+      "logic_kind": "rule",
+      "name": "evaluate_naming_match",
+      "description": "评估名字匹配结果并分配得分",
+      "docstring": "评估两个智能体的名字选择是否匹配，并计算得分",
+      "tags": [],
+      "canonical_id": "naming_game_logic.evaluate_naming_match",
+      "parameters": [
+        {
+          "name": "agent1_id",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "agent1_choice",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "agent2_id",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        },
+        {
+          "name": "agent2_choice",
+          "type": "str",
+          "kind": "positional_or_keyword",
+          "optional": false
+        }
+      ],
+      "start_line": 30,
+      "end_line": 46,
+      "is_async": true,
+      "source": "async def evaluate_naming_match(env, agent1_id: str, agent1_choice: str, agent2_id: str, agent2_choice: str):\n    \"\"\"评估两个智能体的名字选择是否匹配，并计算得分\"\"\"\n    if agent1_choice == agent2_choice:\n        # 匹配成功\n        result = \"success\"\n        score_delta = 100\n    else:\n        # 匹配失败\n        result = \"failure\" \n        score_delta = -50\n    \n    return {\n        \"match_result\": result,\n        \"score_delta\": score_delta,\n        \"agent1_choice\": agent1_choice,\n        \"agent2_choice\": agent2_choice\n    }"
+    },
+    {
+      "func_name": "random_pairing_selector",
+      "logic_kind": "selector",
+      "name": "random_pairing_selector",
+      "description": "随机配对选择器",
+      "docstring": "随机将智能体配对",
+      "tags": [],
+      "canonical_id": "naming_game_logic.random_pairing_selector",
+      "parameters": [
+        {
+          "name": "agent_ids",
+          "type": "list",
+          "kind": "positional_or_keyword",
+          "optional": false
+        }
+      ],
+      "start_line": 49,
+      "end_line": 63,
+      "is_async": true,
+      "source": "async def random_pairing_selector(env, agent_ids: list):\n    \"\"\"随机将智能体配对\"\"\"\n    import random\n    \n    # 打乱智能体顺序\n    shuffled_agents = agent_ids.copy()\n    random.shuffle(shuffled_agents)\n    \n    # 创建配对\n    pairs = []\n    for i in range(0, len(shuffled_agents), 2):\n        if i + 1 < len(shuffled_agents):\n            pairs.append((shuffled_agents[i], shuffled_agents[i+1]))\n    \n    return {\"pairs\": pairs, \"total_pairs\": len(pairs)}"
+    }
+  ],
+  "generated_at": "2025-11-16T15:29:03.457247Z",
+  "meta_mtime": "2025-11-16T15:29:03.457247Z",
+  "source_mtime": "2025-11-16T15:29:03.454206Z",
+  "meta_source": "code",
+  "source_hash": "b603bb35328296170861a141dca6b7674c707b23c0fbe6c3627e166989d02a92",
+  "has_divergence": false,
+  "dependencies": {
+    "agent_set": {
+      "id": "set_2fc1fb1034c5",
+      "name": "naming_game_agents"
+    },
+    "environment": {
+      "id": "env_naming_game_environment",
+      "name": "naming_game_environment"
+    }
+  }
+}

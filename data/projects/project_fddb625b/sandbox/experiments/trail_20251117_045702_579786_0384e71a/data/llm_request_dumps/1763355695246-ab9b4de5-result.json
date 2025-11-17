@@ -1,0 +1,18 @@
+{
+  "result": {
+    "role": "assistant",
+    "content": "-> STAGE_BEGIN: Observation",
+    "tool_calls": [
+      {
+        "id": "call_5adc3fb894b8415cb5b8829a",
+        "type": "function",
+        "function": {
+          "name": "recall",
+          "arguments": "{\"query\": \"TechCorp宣布研发出具备完全自主意识的AI系统\", \"top_k\": 3}"
+        }
+      }
+    ]
+  },
+  "request_id": "llm_02d73773",
+  "dump_id": "1763355695246-ab9b4de5"
+}

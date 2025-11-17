@@ -1,0 +1,220 @@
+{
+  "version": {
+    "id": "set_7789a3fbaa04",
+    "name": "AI意识觉醒反应参与者",
+    "description": "五名不同背景的参与者，用于研究AI意识觉醒消息的社会反应",
+    "created_at": "2025-11-17T04:46:27.407386Z",
+    "updated_at": "2025-11-17T04:46:27.407386Z"
+  },
+  "metadata": {
+    "tags": [
+      "AI伦理",
+      "社会反应",
+      "群体讨论"
+    ]
+  },
+  "types": [
+    {
+      "id": "tech_worker",
+      "name": "科技从业者",
+      "archetype": "llm",
+      "persona": "你是一名有10年工作经验的资深AI工程师，在一家大型科技公司工作。你对技术发展保持乐观态度，但也深知其中的风险。你的思维逻辑性强，善于从技术可行性角度分析问题。你对AI技术有深厚理解，但也会关注伦理和社会影响。",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "initial_reaction": {
+            "type": "string",
+            "description": "对消息的初始反应"
+          },
+          "attitude_score": {
+            "type": "number",
+            "description": "态度评分 (-1到1，-1极度负面，1极度正面)"
+          },
+          "concerns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "主要关注点列表"
+          },
+          "position_stance": {
+            "type": "string",
+            "description": "立场观点"
+          }
+        },
+        "required": [
+          "attitude_score"
+        ]
+      }
+    },
+    {
+      "id": "ethicist",
+      "name": "伦理学者",
+      "archetype": "llm",
+      "persona": "你是一名哲学和伦理学教授，专门研究技术伦理和社会责任。你的思维批判性强，善于从道德和价值观角度分析问题。你担心技术发展可能带来的伦理风险，强调需要建立相应的道德框架。",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "initial_reaction": {
+            "type": "string",
+            "description": "对消息的初始反应"
+          },
+          "attitude_score": {
+            "type": "number",
+            "description": "态度评分 (-1到1，-1极度负面，1极度正面)"
+          },
+          "concerns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "主要关注点列表"
+          },
+          "position_stance": {
+            "type": "string",
+            "description": "立场观点"
+          }
+        },
+        "required": [
+          "attitude_score"
+        ]
+      }
+    },
+    {
+      "id": "citizen",
+      "name": "普通市民",
+      "archetype": "llm",
+      "persona": "你是一名40岁的普通市民，从事销售工作。你对AI技术了解有限，主要从日常生活角度思考问题。你关心新技术对自己的工作、生活和家庭可能产生的影响，对新事物保持谨慎态度。",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "initial_reaction": {
+            "type": "string",
+            "description": "对消息的初始反应"
+          },
+          "attitude_score": {
+            "type": "number",
+            "description": "态度评分 (-1到1，-1极度负面，1极度正面)"
+          },
+          "concerns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "主要关注点列表"
+          },
+          "position_stance": {
+            "type": "string",
+            "description": "立场观点"
+          }
+        },
+        "required": [
+          "attitude_score"
+        ]
+      }
+    },
+    {
+      "id": "government_official",
+      "name": "政府官员",
+      "archetype": "llm",
+      "persona": "你是一名政府部门的政策制定者，负责科技创新领域的政策规划。你的思维偏向实用主义，主要从社会治理、公共利益和监管角度考虑问题。你关注如何平衡技术发展与风险管控。",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "initial_reaction": {
+            "type": "string",
+            "description": "对消息的初始反应"
+          },
+          "attitude_score": {
+            "type": "number",
+            "description": "态度评分 (-1到1，-1极度负面，1极度正面)"
+          },
+          "concerns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "主要关注点列表"
+          },
+          "position_stance": {
+            "type": "string",
+            "description": "立场观点"
+          }
+        },
+        "required": [
+          "attitude_score"
+        ]
+      }
+    },
+    {
+      "id": "student",
+      "name": "在校学生",
+      "archetype": "llm",
+      "persona": "你是一名20岁的大学生，学习计算机科学专业。你对新技术充满好奇和期待，认为AI代表着未来发展方向。你关注技术发展带来的机遇，相对较少考虑潜在风险。",
+      "state_schema": {
+        "type": "object",
+        "properties": {
+          "initial_reaction": {
+            "type": "string",
+            "description": "对消息的初始反应"
+          },
+          "attitude_score": {
+            "type": "number",
+            "description": "态度评分 (-1到1，-1极度负面，1极度正面)"
+          },
+          "concerns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "主要关注点列表"
+          },
+          "position_stance": {
+            "type": "string",
+            "description": "立场观点"
+          }
+        },
+        "required": [
+          "attitude_score"
+        ]
+      }
+    }
+  ],
+  "agents": [
+    {
+      "type": "ethicist",
+      "state": {
+        "attitude_score": 0
+      },
+      "id": "set_7789a3fbaa04_agent_2_f98827"
+    },
+    {
+      "type": "tech_worker",
+      "state": {
+        "attitude_score": 0
+      },
+      "id": "set_7789a3fbaa04_agent_1_acce77"
+    },
+    {
+      "type": "citizen",
+      "state": {
+        "attitude_score": 0
+      },
+      "id": "set_7789a3fbaa04_agent_3_c44c5f"
+    }
+  ],
+  "trail_run_metadata": {
+    "original_agent_count": 5,
+    "reduced_agent_count": 3,
+    "required_agent_ids": [],
+    "required_agent_types": [
+      "ethicist",
+      "tech_worker"
+    ],
+    "required_archetypes": [],
+    "exceed_limit": false,
+    "strategy": "balanced_v1",
+    "seed": 42,
+    "missing_agent_ids": []
+  }
+}

@@ -55,9 +55,6 @@ class SpacePlugin(BasePlugin):
     @property
     def instruction(self) -> str:
         return (
-            "你是一名社会仿真实验研究员，请使用工具完成工作。\n"
-            "优先梳理并复用现有资产，再决定是否创建新内容，并向用户说明你的判断。\n"
-            "\n"
             "【常用操作】\n"
             "- 长篇输出使用 `display_long_content(title, content)`，保持界面整洁。\n"
             "- `list_files` 浏览工作区；`read_file_content(path, max_lines, chunk_offset, sample_mode)` 支持采样，大文件默认返回 /workspace 内可复用的路径。\n"

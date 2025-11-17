@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Society Zero Universe",
   description: "文科实验模拟平台",
   generator: 'v0.dev',
-  icons: "/logo/logo.ico"
+  icons: "/logo/logon.ico"
 }
 
 export const viewport: Viewport = {

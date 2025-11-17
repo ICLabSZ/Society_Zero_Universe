@@ -1,0 +1,17 @@
+name: 外星接触观察站
+description: ''
+tags: []
+author: ''
+version: '1.0'
+type: round_robin_conversation
+config:
+  group_size: 12
+  session_duration_minutes: 50
+  pairing_strategy: standard
+  message_persistence: true
+state_schema:
+  type: object
+  properties: {}
+updated_at: '2025-11-16T09:28:57.060481Z'
+id: env_item
+created_at: '2025-11-16T09:28:56.959033Z'

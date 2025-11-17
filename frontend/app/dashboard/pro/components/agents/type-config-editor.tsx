@@ -116,7 +116,8 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 										{modelOptions.map((model) => (
 											<SelectItem key={model.modelId} value={model.modelId}>
 												{model.name}
-												{model.metadata?.source === "builtin" && " (内置)"}
+												{model.metadata?.source === "builtin" && " (系统默认)"}
+												{model.metadata?.source === "provided" && " (平台提供)"}
 											</SelectItem>
 										))}
 									</SelectContent>

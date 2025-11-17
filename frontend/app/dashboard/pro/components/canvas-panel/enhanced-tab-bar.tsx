@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useEventBus } from "../core/event-bus"
 import { useTabHistory } from "./tab-history-manager"
-import { ModelManagementDialog } from "../modals/model-management-dialog"
+// import { ModelManagementDialog } from "../modals/model-management-dialog" // 已移除 - 使用我的模型页面
 
 interface Tab {
 	id: string
@@ -89,7 +89,7 @@ export function EnhancedTabBar() {
 	const [canScrollLeft, setCanScrollLeft] = useState(false)
 	const [canScrollRight, setCanScrollRight] = useState(false)
 	const [isSplitView, setIsSplitView] = useState(false)
-	const [modelDialogOpen, setModelDialogOpen] = useState(false)
+	// const [modelDialogOpen, setModelDialogOpen] = useState(false) // 已移除 - 使用我的模型页面
 
 	const eventBus = useEventBus()
 	const { history, currentIndex, projectId } = useTabHistory()
@@ -189,7 +189,7 @@ export function EnhancedTabBar() {
 			icon: <FlaskConical className='w-4 h-4' />,
 			type: "Experiments",
 		},
-		// {
+			// {
 		// 	id: "data",
 		// 	title: "Data",
 		// 	icon: <Database className='w-4 h-4' />,
@@ -451,8 +451,8 @@ export function EnhancedTabBar() {
 
 				{/* Right: Action Zone */}
 				<div className='flex items-center gap-2 px-2 border-l border-border'>
-					{/* 创建实验按钮 */}
-					<Button
+					{/* 创建实验按钮已移动到对话面板输入框上方 */}
+					{/* <Button
 						variant='default'
 						size='sm'
 						className='gap-1'
@@ -460,10 +460,10 @@ export function EnhancedTabBar() {
 					>
 						<FlaskConical className='w-4 h-4' />
 						<span>创建实验</span>
-					</Button>
+					</Button> */}
 
-					{/* Settings Menu (previously User Avatar Menu) */}
-					<DropdownMenu>
+					{/* Settings Menu */}
+					{/* <DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<Button
 								variant='ghost'
@@ -482,10 +482,10 @@ export function EnhancedTabBar() {
 								SETTINGS
 							</div>
 							<DropdownMenuItem
-								onClick={() => setModelDialogOpen(true)}
+								onClick={() => window.open('/tools/model_setting', '_blank')}
 								className='hover:bg-accent cursor-pointer'
 							>
-								<span className='text-sm'>模型管理</span>
+								<span className='text-sm'>模型设置</span>
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
 							<DropdownMenuItem
@@ -502,13 +502,9 @@ export function EnhancedTabBar() {
 								</span>
 							</DropdownMenuItem>
 						</DropdownMenuContent>
-					</DropdownMenu>
+					</DropdownMenu> */}
 				</div>
 			</div>
-			<ModelManagementDialog
-				open={modelDialogOpen}
-				onOpenChange={setModelDialogOpen}
-			/>
 		</>
 	)
 }

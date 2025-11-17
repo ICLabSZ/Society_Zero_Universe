@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { ArrowLeft } from "lucide-react"
 
 interface ExperimentHeaderProps {
@@ -18,7 +17,7 @@ export function ExperimentHeader({ version }: ExperimentHeaderProps) {
   }
 
   return (
-    <div className="bg-card">
+    <div className="bg-background">
       <div className="flex items-center justify-end px-8 py-4">
         <Button variant="outline" size="sm" onClick={handleChangeVersion}>
           <ArrowLeft className="mr-2 h-4 w-4" />

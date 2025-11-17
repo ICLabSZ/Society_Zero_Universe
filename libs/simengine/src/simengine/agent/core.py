@@ -430,7 +430,10 @@ class LLMAgent(Agent):
                       save_memory: bool = True,
                       output_schema: Optional[Dict[str, Any]] = None,
                       reasoning_stages: Optional[List[Dict[str, Any]]] = None,
-                      llm_call_override: Optional[Callable[[Dict[str, Any]], Awaitable[Dict[str, Any]]]] = None) -> Dict[str, Any]:
+                      llm_call_override: Optional[Callable[[Dict[str, Any]], Awaitable[Dict[str, Any]]]] = None,
+                      *,
+                      override_actionset: Optional[Any] = None,
+                      max_turns: int = 3) -> Dict[str, Any]:
         """
         完整的指令执行方法 - LLMAgent的"大脑中枢"
 
@@ -544,8 +547,11 @@ class LLMAgent(Agent):
         user_prompt = "\\n\\n".join(user_prompt_parts)
 
         # 4. 筛选ActionSet
+        # 如果提供了 override_actionset，则优先使用（用于 interview 的受限行动集）
         available_actionset = None
-        if self._actionset and action_tags:
+        if override_actionset is not None:
+            available_actionset = override_actionset
+        elif self._actionset and action_tags:
             # 注释掉详细的调试信息
             # print(f"--- [DEBUG] Filtering ActionSet. Full list: {list(self._actionset.actions.keys())}")
             # print(f"Filtering with tags: {action_tags}")
@@ -581,31 +587,49 @@ class LLMAgent(Agent):
             if available_actionset is None:
                 available_actionset = ActionSet()
 
-            # 5.1. 实现结构化输出机制：动态创建finish_instruction Action
+            # 5.1. 实现结构化输出机制：动态创建 submit_result Action（对外保持 finish_instruction 语义字段
             finish_instruction_added = False
             original_system_prompt = system_prompt
 
             if output_schema:
-                # 增强 output_schema
-                enhanced_schema = self._enhance_output_schema(output_schema)
+                # 增强 output_schema（内层）：补齐顶层 required，默认严格 additionalProperties=false
+                enhanced_inner_schema = self._enhance_output_schema(output_schema)
+                if isinstance(enhanced_inner_schema, dict):
+                    enhanced_inner_schema.setdefault("additionalProperties", False)
 
-                # 创建finish_instruction Action
-                async def finish_instruction_action(**kwargs):
-                    """Dynamically created action to complete instruction with structured output."""
-                    return f"Instruction completed with structured output: {kwargs}"
+                # 外层单一工具submit_result的schema封装：{"result": <inner>}
+                submit_result_schema = {
+                    "type": "object",
+                    "properties": {
+                        "result": enhanced_inner_schema,
+                    },
+                    "required": ["result"],
+                    "additionalProperties": False,
+                }
 
-                # 添加到ActionSet
+                # 创建 submit_result Action（注意：action_tags 过滤已在之前进行，动态注入不受其影响）
+                async def _submit_result_action(**kwargs):
+                    """
+                    内部占位动作：用于OpenAI函数调用契约，真正的结构化结果由LLM以工具参数提交。
+                    """
+                    # 仅返回简要确认，避免噪音（结果解析在下游执行）
+                    return f"submit_result received. keys={list(kwargs.keys())}"
+
+
                 available_actionset.add_action(
-                    name="finish_instruction",
-                    func=finish_instruction_action,
-                    description="【必须调用】完成当前指令并提交结构化结果。这是完成任务的唯一方式，必须在Actions阶段调用。",
-                    parameters=enhanced_schema,
-                    tags=["system", "output", "required"]
+                    name="submit_result",
+                    func=_submit_result_action,
+                    description="【必须调用】提交结构化结果以完成本次指令。请在 result 字段中提供完整的结构化JSON。",
+                    parameters=submit_result_schema,
+                    tags=["system", "output", "required"],
                 )
                 finish_instruction_added = True
 
-                # 修改system prompt以强制使用finish_instruction
-                system_prompt = original_system_prompt + "\n\n🚨 CRITICAL: 本次任务需要结构化输出，你必须在Actions阶段调用 finish_instruction 工具来完成任务。这是唯一有效的任务完成方式，不调用此工具任务将视为未完成。"
+                # 修改system prompt以明确提交方式（首轮也注入并提示，允许首轮直接提交）
+                system_prompt = (
+                    original_system_prompt
+                    + "\n\n🚨 重要：本次任务需要结构化输出。请在完成推理与行动后，调用 submit_result 工具，在其 result 参数中提交最终JSON结果（仅JSON，不要额外文本）。"
+                )
 
             # 创建上下文提供者函数
             def context_provider():
@@ -621,24 +645,28 @@ class LLMAgent(Agent):
                 system_prompt=system_prompt,
                 stages=active_stages,
                 llm_call=effective_llm_call,
-                max_turns=4,
+                # 将 instruct 的最大回合数从4降为3（可通过参数覆盖）
+                max_turns=max_turns,
                 context_provider=context_provider
             )
 
             # 5.2. 结构化输出验证和强制执行轮次
-            finish_instruction_called = False
+            finish_instruction_called = False  # 保持对外语义：是否调用过提交工具
             structured_output = None
 
             if finish_instruction_added:
-                # 检查是否调用了finish_instruction
+                # 检查是否调用了 submit_result（对外仍呈现 finish_instruction_called 语义）
                 if "Actions" in loop_result.phases and isinstance(loop_result.phases["Actions"], list):
                     for action_item in loop_result.phases["Actions"]:
-                        if action_item.get("type") == "action_call" and action_item.get("action_name") == "finish_instruction":
+                        if action_item.get("type") == "action_call" and action_item.get("action_name") == "submit_result":
+                            # 提取 submit_result.arguments.result 作为结构化输出
+                            args_dict = action_item.get("arguments", {}) or {}
+                            if isinstance(args_dict, dict):
+                                structured_output = args_dict.get("result", None)
                             finish_instruction_called = True
-                            structured_output = action_item.get("arguments", {})
                             break
 
-                # 如果没有调用finish_instruction，启动强制执行轮次
+                # 如果没有调用 submit_result，启动强制执行轮次（第一阶段：tool_choice 精确指向 submit_result）
                 if not finish_instruction_called:
                     # 强制执行轮次 - 静默处理，不输出警告
 
@@ -651,7 +679,7 @@ class LLMAgent(Agent):
                         # 添加强制提示
                         messages.append({
                             "role": "user",
-                            "content": "请注意：你必须调用 finish_instruction 行动来完成任务并提交你的结构化结果。这是必需的。"
+                            "content": "请注意：你必须调用 submit_result 工具来完成任务，并在其 result 参数中提交你的结构化JSON结果。"
                         })
 
                         # 最后一次LLM调用（使用 strict 重试机制）
@@ -659,20 +687,118 @@ class LLMAgent(Agent):
                             final_response = await self._call_with_strict_retry(effective_llm_call, {
                                 "messages": messages,
                                 "tools": available_actionset.get_openai_actions_schema(),
-                                "tool_choice": {"type": "function", "function": {"name": "finish_instruction"}}
+                                "tool_choice": {"type": "function", "function": {"name": "submit_result"}},
                             })
 
                             # 解析强制调用的结果
                             if final_response.get("tool_calls"):
                                 for tool_call in final_response["tool_calls"]:
-                                    if tool_call["function"]["name"] == "finish_instruction":
+                                    if tool_call["function"]["name"] == "submit_result":
                                         import json_repair
-                                        structured_output = json_repair.loads(tool_call["function"]["arguments"] or "{}")
+                                        args = json_repair.loads(tool_call["function"]["arguments"] or "{}")
+                                        if isinstance(args, dict):
+                                            structured_output = args.get("result", None)
                                         finish_instruction_called = True
                                         break
 
                         except Exception as e:
                             logger.error(f"Error in enforcement round for agent {self.id}: {e}")
+
+                # 5.3. 结构化输出后校验与单次纠错（基于内层schema）
+                def _validate_against_schema(data: Any, schema: Dict[str, Any]) -> bool:
+                    """对结构化输出进行JSON Schema校验（严格模式）。"""
+                    try:
+                        from jsonschema import validate, Draft202012Validator
+                        Draft202012Validator.check_schema(schema)
+                        validate(instance=data, schema=schema)
+                        return True
+                    except Exception:
+                        return False
+
+                if output_schema and structured_output is not None:
+                    inner_schema = enhanced_inner_schema  # 与提交时保持一致
+                    is_valid = _validate_against_schema(structured_output, inner_schema)
+                    if not is_valid:
+                        # 纠错轮次：向LLM说明校验失败，请重新提交（仍使用 submit_result 工具）
+                        try:
+                            # 基于最后一轮消息重建
+                            if loop_result.full_history:
+                                last_turn = loop_result.full_history[-1]
+                                messages = last_turn["request"]["messages"].copy()
+                            else:
+                                messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}]
+
+                            messages.append({
+                                "role": "user",
+                                "content": "你提交的结果与JSON Schema不一致，请重新调用 submit_result 并在 result 中提供完全符合Schema的JSON。只提交工具，不要额外文本。",
+                            })
+
+                            retry_response = await self._call_with_strict_retry(
+                                effective_llm_call,
+                                {
+                                    "messages": messages,
+                                    "tools": available_actionset.get_openai_actions_schema(),
+                                    "tool_choice": {"type": "function", "function": {"name": "submit_result"}},
+                                },
+                            )
+                            if retry_response.get("tool_calls"):
+                                for tool_call in retry_response["tool_calls"]:
+                                    if tool_call["function"]["name"] == "submit_result":
+                                        import json_repair
+                                        args = json_repair.loads(tool_call["function"]["arguments"] or "{}")
+                                        candidate = args.get("result") if isinstance(args, dict) else None
+                                        if candidate is not None and _validate_against_schema(candidate, inner_schema):
+                                            structured_output = candidate
+                                        break
+                        except Exception as e:
+                            logger.error(f"Error in correction round for agent {self.id}: {e}")
+
+                # 5.4. 若仍无有效结构化结果，进行第二种强制方式（JSON前缀fallback）
+                if output_schema and (structured_output is None or not _validate_against_schema(structured_output, enhanced_inner_schema)):
+                    try:
+                        # 不保留第一种强制轮次的历史，只基于现有对话追加两条消息：user+assistant（assistant为JSON前缀）
+                        base_messages = []
+                        if loop_result.full_history:
+                            last_turn = loop_result.full_history[-1]
+                            base_messages = last_turn["request"]["messages"].copy()
+                        else:
+                            base_messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}]
+
+                        # 向用户明确只输出JSON，并附上Schema文本
+                        try:
+                            import json as _json
+                            schema_text = _json.dumps(enhanced_inner_schema, ensure_ascii=False, indent=2)
+                        except Exception:
+                            schema_text = str(enhanced_inner_schema)
+                        base_messages.append({
+                            "role": "user",
+                            "content": f"现在请严格按照以下JSON Schema输出最终答案，仅输出JSON，不要任何额外文本。\n\nSchema:\n{schema_text}",
+                        })
+                        # 为了提示结构，附上schema简要（可选：仅键）
+                        # 直接追加一个assistant起始，促使模型续写JSON
+                        base_messages.append({
+                            "role": "assistant",
+                            "content": "```json\n{",
+                        })
+
+                        fallback_response = await effective_llm_call({
+                            "messages": base_messages,
+                            "tools": None,
+                            "tool_choice": None,
+                        })
+
+                        # 从响应中截取第一个'{'到最后一个'}'，用json_repair解析
+                        content = fallback_response.get("content") or ""
+                        if isinstance(content, str) and "{" in content and "}" in content:
+                            start = content.find("{")
+                            end = content.rfind("}")
+                            json_str = content[start : end + 1]
+                            import json_repair
+                            candidate = json_repair.loads(json_str)
+                            if _validate_against_schema(candidate, enhanced_inner_schema):
+                                structured_output = candidate
+                    except Exception as e:
+                        logger.error(f"Error in JSON-prefix fallback for agent {self.id}: {e}")
 
             # 6. 处理结果与写入记忆
             performative_output = loop_result.phases.get("Reflection", "")
@@ -854,17 +980,42 @@ class LLMAgent(Agent):
         Returns:
             访谈结果
         """
-        # 调用instruct方法，但限制参数以确保访谈纯净性
+        # 构建受限的 ActionSet：仅允许“记忆检索类”工具；提交结果工具将由 output_schema 触发自动注入
+        # 说明：不使用 action_tags=[] 的默认行为，因为空列表会放开全部行动
+        restricted_actionset = None
+        try:
+            from .agent_loop import ActionSet
+            restricted_actionset = ActionSet()
+
+            if self._actionset and getattr(self._actionset, 'actions', None):
+                for action_name, action_info in self._actionset.actions.items():
+                    tags = action_info.get("tags", []) or []
+                    # 仅保留“记忆检索”相关工具：必须同时包含 'memory' 与 'retrieval'
+                    if ("memory" in tags) and ("retrieval" in tags):
+                        restricted_actionset.add_action(
+                            name=action_name,
+                            func=action_info["function"],
+                            description=action_info["description"],
+                            parameters=action_info["parameters"],
+                            tags=tags
+                        )
+        except Exception:
+            # 防御：若受限集合构造失败，则使用空集合（仅依赖 submit_result 动态注入）
+            restricted_actionset = None
+
+        # 调用 instruct，但传入受限 ActionSet 和最小回合数，确保访谈纯净性
         return await self.instruct(
             instruction=question,
             context=context,
             current_step=current_step,
-            action_tags=[],  # 禁止所有动作（除了finish_instruction）
-            retrieve_memory=True,  # 允许读取记忆
-            save_memory=False,     # 禁止写入记忆
+            action_tags=None,          # 不触发默认筛选逻辑
+            retrieve_memory=True,      # 允许读取记忆
+            save_memory=False,         # 禁止写入记忆
             output_schema=output_schema,
             reasoning_stages=reasoning_stages,
-            llm_call_override=llm_call_override
+            llm_call_override=llm_call_override,
+            override_actionset=restricted_actionset,
+            max_turns=2               # 访谈最多2轮
         )
 
     def _build_system_prompt(self) -> str:
@@ -874,9 +1025,17 @@ class LLMAgent(Agent):
 
         # 直接使用 self._persona 字符串
         persona_text = self._persona
-        state_text = f"当前类型: {self.type}"
 
-        return f"{persona_text} {state_text} 请根据你的角色和性格来回应指令。"
+        # 🔧 添加完整的 agent state 信息
+        current_state = self._world.agents_data[self._id].get("state", {})
+        state_info = ""
+        if current_state:
+            state_parts = [f"{key}: {value}" for key, value in current_state.items()]
+            state_info = f"\n当前状态: {', '.join(state_parts)}"
+        else:
+            state_info = f"\n当前类型: {self.type}"
+
+        return f"{persona_text}{state_info}\n请根据你的角色、性格和当前状态来回应指令。"
 
     def _format_fov_results(self, fov_results: Dict[str, Any]) -> str:
         """格式化FoV结果为文本"""

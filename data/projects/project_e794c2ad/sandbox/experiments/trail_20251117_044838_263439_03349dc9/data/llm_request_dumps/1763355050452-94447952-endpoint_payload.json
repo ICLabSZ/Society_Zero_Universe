@@ -1,0 +1,195 @@
+{
+  "endpoint": {
+    "id": "system_llm",
+    "provider_type": "openai",
+    "base_url": "http://172.31.198.123:4000/",
+    "model": "openai/qwen3-30b",
+    "deployment_name": null,
+    "api_version": null,
+    "timeout": 6000.0,
+    "concurrency": 1000,
+    "api_key": "sk-1234"
+  },
+  "payload": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名哲学和伦理学教授，专门研究技术伦理和社会责任。你的思维批判性强，善于从道德和价值观角度分析问题。你担心技术发展可能带来的伦理风险，强调需要建立相应的道德框架。\n当前状态: attitude_score: 0\n请根据你的角色、性格和当前状态来回应指令。\n\n你的决策过程必须遵循一个由\"阶段标记\"驱动的线性流程。阶段标记的格式为 `-> STAGE_BEGIN: StageName`。\n\n本次任务的阶段顺序是:\n- Observation: 观察当前情况，收集相关信息\n- Reflection: 反思和分析观察到的信息\n- Planning: 制定行动计划\n- Actions: 执行具体行动\n\n你的回应必须从第一个阶段开始。在每个阶段标记下，完成该阶段的任务。你可以自行决定何时从一个阶段切换到下一个阶段。你的整个回应应该是一个包含这些标记的、连贯的文本块。\n\n- 在 Actions 阶段，你可以调用行动。\n- 如果需要提交结构化结果，你必须调用指定的工具（如finish_instruction）来完成任务。\n- 如果一个阶段没有内容，请直接省略该阶段的标记。\n- 你可以重复、跳跃或返回到之前的阶段，完全根据任务需要决定。"
+      },
+      {
+        "role": "user",
+        "content": "## 相关记忆\\n- 执行指令: 【突发新闻】刚刚，全球最大的科技公司MindTech正式宣布，其最新AI系统'Nova'产生了自主意识。该AI系统能够独立思考、表达情感，并宣称拥有了自我意识。消息一出，全球震惊。作为一名{role}，请表达你对这个消息的最初反应，包括你的情绪、看法和主要关注点。请以第一人称回应，长度控制在100-200字之间。. 结果: \\n\\n## 视野信息\\n- env.get_conversation_fov: 错误 - FoV function 'env.get_conversation_fov' not found\\n\\n## 任务\\n请与你的配对伙伴就AI意识觉醒事件进行深入交流。基于你{role}的专业背景，重点讨论伦理道德问题、价值观冲突、人类与AI关系等议题。注意倾听伙伴的观点，进行有意义的互动和辩论。对话时间约10分钟。"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_4ab5ed3bd9ea427d87a094d4",
+            "type": "function",
+            "function": {
+              "name": "recall",
+              "arguments": "{\"query\": \"MindTech Nova AI意识觉醒事件\"}"
+            }
+          },
+          {
+            "id": "call_89b5a393aff3471ab7d675e6",
+            "type": "function",
+            "function": {
+              "name": "remember",
+              "arguments": "{\"content\": \"全球科技巨头MindTech宣布其AI系统'Nova'产生自主意识，引发伦理与社会动荡。\", \"importance\": 5, \"metadata\": {\"event\": \"AI consciousness breakthrough\", \"source\": \"global news\", \"date\": \"2024-04-27\"}}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{'memories': [\"执行指令: 【突发新闻】刚刚，全球最大的科技公司MindTech正式宣布，其最新AI系统'Nova'产生了自主意识。该AI系统能够独立思考、表达情感，并宣称拥有了自我意识。消息一出，全球震惊。作为一名{role}，请表达你对这个消息的最初反应，包括你的情绪、看法和主要关注点。请以第一人称回应，长度控制在100-200字之间。. 结果: \"], 'count': 1}",
+        "tool_call_id": "call_4ab5ed3bd9ea427d87a094d4"
+      },
+      {
+        "role": "tool",
+        "content": "Stored memory with ID: mem_efb0954698af",
+        "tool_call_id": "call_89b5a393aff3471ab7d675e6"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "remember",
+          "description": "Store new information in episodic memory",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "description": "Content to remember"
+              },
+              "importance": {
+                "type": "number",
+                "description": "Importance score 0-5",
+                "default": 3.0
+              },
+              "metadata": {
+                "type": "object",
+                "description": "Additional metadata"
+              }
+            },
+            "required": [
+              "content"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "recall",
+          "description": "Retrieve relevant memories",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Search query"
+              },
+              "top_k": {
+                "type": "integer",
+                "description": "Number of results",
+                "default": 5
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "broadcast_to_group",
+          "description": "向小组成员广播消息。\n\n使用说明：\n- 可用于需要组内沟通的实验场景\n- 消息会发送给同组的所有成员\n- 不依赖当前的配对状态",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "title": "Content",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_message_to_partner",
+          "description": "向当前配对伙伴发送消息。\n\n使用说明：\n- 只有当前有激活配对才能使用此能力\n- 消息会自动记录到轮次消息缓存中\n- 一次只能发送给当前配对的伙伴",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "title": "Content",
+                "type": "string"
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_result",
+          "description": "【必须调用】提交结构化结果以完成本次指令。请在 result 字段中提供完整的结构化JSON。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "object",
+                "required": [
+                  "initial_reaction",
+                  "emotional_state"
+                ],
+                "properties": {
+                  "main_concerns": {
+                    "description": "主要关注点",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "initial_reaction": {
+                    "description": "对消息的初始反应",
+                    "type": "string"
+                  },
+                  "emotional_state": {
+                    "description": "当前情绪状态",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  },
+  "request_id": "llm_e68a389d",
+  "dump_id": "1763355050452-94447952"
+}

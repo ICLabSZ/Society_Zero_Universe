@@ -37,7 +37,7 @@ class ProjectManager:
         return ProjectManager.get_project_dir(project_id) / "project.json"
 
     @staticmethod
-    async def create_project_metadata(project_id: str, name: Optional[str] = None) -> Dict[str, Any]:
+    async def create_project_metadata(project_id: str, name: Optional[str] = None, user_id: Optional[str] = None) -> Dict[str, Any]:
         """创建项目元数据文件"""
         project_dir = ProjectManager.get_project_dir(project_id)
         project_dir.mkdir(parents=True, exist_ok=True)
@@ -47,6 +47,7 @@ class ProjectManager:
             "project_id": project_id,
             "name": name or default_name,
             "is_default_name": name is None,  # 如果没有提供名称，则为默认名称
+            "user_id": user_id,  # 添加用户ID字段
             "created_at": time.time(),
             "last_updated": time.time(),
         }
@@ -84,13 +85,52 @@ class ProjectManager:
             return None
 
     @staticmethod
-    async def check_project_name_exists(name: str, exclude_project_id: Optional[str] = None) -> bool:
+    async def get_user_projects(user_id: str) -> list:
+        """
+        获取指定用户的所有项目
+
+        Args:
+            user_id: 用户ID
+
+        Returns:
+            用户的项目列表
+        """
+        try:
+            project_root = Path(__file__).resolve().parent.parent
+            projects_dir = project_root / "data" / "projects"
+
+            if not projects_dir.exists():
+                return []
+
+            user_projects = []
+            for project_path in projects_dir.iterdir():
+                if not project_path.is_dir():
+                    continue
+
+                project_id = project_path.name
+
+                # 获取项目元数据
+                metadata = await ProjectManager.get_project_metadata(project_id)
+                if metadata and metadata.get("user_id") == user_id:
+                    user_projects.append(metadata)
+
+            # 按最后更新时间排序
+            user_projects.sort(key=lambda x: x.get("last_updated", 0), reverse=True)
+            return user_projects
+
+        except Exception as e:
+            logger.error(f"Error getting user projects for {user_id}: {e}")
+            return []
+
+    @staticmethod
+    async def check_project_name_exists(name: str, exclude_project_id: Optional[str] = None, user_id: Optional[str] = None) -> bool:
         """
         检查项目名称是否已存在
 
         Args:
             name: 要检查的项目名称
             exclude_project_id: 要排除的项目ID（用于更新时排除自己）
+            user_id: 限制检查范围的用户ID（可选）
 
         Returns:
             如果名称已存在返回 True，否则返回 False
@@ -116,6 +156,10 @@ class ProjectManager:
 
                 metadata = await ProjectManager.get_project_metadata(project_id)
                 if metadata:
+                    # 如果指定了用户ID，只检查该用户的项目
+                    if user_id and metadata.get("user_id") != user_id:
+                        continue
+
                     existing_name = metadata.get("name", "")
                     if existing_name.strip().lower() == normalized_name:
                         return True

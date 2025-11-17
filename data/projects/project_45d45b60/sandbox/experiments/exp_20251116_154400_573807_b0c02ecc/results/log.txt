@@ -1,0 +1,427 @@
+[DEBUG] 环境变量检查:
+  LLM_BASE_URL = http://172.31.198.123:4000/
+  LLM_MODEL = openai/qwen3-30b
+  EMBEDDING_BASE_URL = http://172.31.198.110:11434/v1
+  EMBEDDING_MODEL = nomic-embed-text
+[INFO] EmbeddingManager 初始化: model=nomic-embed-text, base_url=http://172.31.198.110:11434/v1
+Selector naming_game_logic.random_pairing_selector 的第一个参数必须命名为 'agents'，当前签名：(env, agent_ids: list)
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+Agent configuration missing 'id', skipping...
+🏗️ [SCHEDULE DEBUG] Starting schedule compilation...
+🏗️ [SCHEDULE DEBUG] Schedule config keys: ['name', 'desc', 'version', 'nodes', 'dependencies', 'running_steps']
+🔧 [COMPILE DEBUG] Starting step compilation for step 0
+🔧 [COMPILE DEBUG] Found 4 nodes to compile
+🔧 [COMPILE DEBUG] Compiling node 1/4: collect_choices
+🔧 [COMPILE DEBUG] Compiling converter: type=jmespath
+🔧 [COMPILE DEBUG] Converter params keys: ['expression', 'desc', 'output_fields']
+🔧 [COMPILE DEBUG] JMESPath converter with expression: j:operators.make_choice.output.choice
+🔧 [COMPILE DEBUG] Node collect_choices compiled successfully with dependencies: []
+🔧 [COMPILE DEBUG] Compiling node 2/4: evaluate_matches
+🔧 [COMPILE DEBUG] Compiling converter: type=passthrough
+🔧 [COMPILE DEBUG] Converter params keys: ['desc']
+🔧 [COMPILE DEBUG] Passthrough converter
+🔧 [COMPILE DEBUG] Node evaluate_matches compiled successfully with dependencies: ['collect_choices']
+🔧 [COMPILE DEBUG] Compiling node 3/4: update_memories
+🔧 [COMPILE DEBUG] Compiling converter: type=passthrough
+🔧 [COMPILE DEBUG] Converter params keys: ['desc']
+🔧 [COMPILE DEBUG] Passthrough converter
+🔧 [COMPILE DEBUG] Node update_memories compiled successfully with dependencies: ['evaluate_matches']
+🔧 [COMPILE DEBUG] Compiling node 4/4: calculate_metrics
+🔧 [COMPILE DEBUG] Compiling converter: type=jmespath
+🔧 [COMPILE DEBUG] Converter params keys: ['expression', 'desc', 'output_fields']
+🔧 [COMPILE DEBUG] JMESPath converter with expression: j:{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+🔧 [COMPILE DEBUG] Node calculate_metrics compiled successfully with dependencies: ['update_memories']
+🔧 [COMPILE DEBUG] Step compilation completed: 4 nodes, dependencies: {'collect_choices': [], 'evaluate_matches': ['collect_choices'], 'update_memories': ['evaluate_matches'], 'calculate_metrics': ['update_memories']}
+🏗️ [SCHEDULE DEBUG] Created StepFlow with 4 nodes
+🏗️ [SCHEDULE DEBUG] StepFlow node IDs: ['collect_choices', 'evaluate_matches', 'update_memories', 'calculate_metrics']
+Starting simulation run for 2 steps...
+--- Executing Step 1 ---
+🎬 [SCHEDULE DEBUG] Starting step execution for world step 0
+🎬 [SCHEDULE DEBUG] Available step flows: 1
+🎬 [SCHEDULE DEBUG] World has 0 agents
+🎬 [SCHEDULE DEBUG] Function registry injected into world
+🎬 [SCHEDULE DEBUG] Execution context created
+🎬 [SCHEDULE DEBUG] Executing StepFlow with 4 nodes
+🚀 [STEP DEBUG] Starting StepFlow execution for step 0
+🚀 [STEP DEBUG] Number of nodes to execute: 4
+🚀 [STEP DEBUG] Node IDs: ['collect_choices', 'evaluate_matches', 'update_memories', 'calculate_metrics']
+📊 [STEP DEBUG] Attempting DAG execution...
+📊 [DAG DEBUG] Starting DAG node execution...
+📊 [DAG DEBUG] Dependencies: {'collect_choices': [], 'evaluate_matches': ['collect_choices'], 'update_memories': ['evaluate_matches'], 'calculate_metrics': ['update_memories']}
+📊 [DAG DEBUG] Iteration 1: executed=set(), remaining=4
+📊 [DAG DEBUG] Node collect_choices: dependencies=[], satisfied=True
+🎯 [DAG DEBUG] Executing node collect_choices...
+🚀 [DEBUG] Starting node execution: collect_choices
+📋 [DEBUG] Node collect_choices inputs resolved: None
+🎯 [DEBUG] Node collect_choices - Phase 1: Running selector...
+🎯 [DEBUG] Node collect_choices - Selector found 0 targets
+⚠️ [DEBUG] Node collect_choices - No targets selected, skipping operators
+⚡ [DEBUG] Node collect_choices - Phase 2 completed with 0 operator results
+🔄 [DEBUG] Node collect_choices - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node collect_choices - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node collect_choices - Available world data: agents=0, step=0
+🔄 [CONVERTER DEBUG] JMESPath converter called
+🔄 [CONVERTER DEBUG] Expression (raw): j:operators.make_choice.output.choice
+🔄 [CONVERTER DEBUG] Expression (parsed): operators.make_choice.output.choice
+🔄 [CONVERTER DEBUG] Operator results count: 0
+🔄 [CONVERTER DEBUG] World available: True
+🔄 [CONVERTER DEBUG] World step: 0
+🔄 [CONVERTER DEBUG] World agents count: 0
+🔄 [CONVERTER DEBUG] World agents: []
+🔄 [CONVERTER DEBUG] Converted 0 operator results to dict format
+🔄 [CONVERTER DEBUG] Built JMESPath data context:
+🔄 [CONVERTER DEBUG] - results: 0 items
+🔄 [CONVERTER DEBUG] - world.agents_data: 0 agents
+🔄 [CONVERTER DEBUG] - world.step: 0
+🔄 [CONVERTER DEBUG] - inputs: []
+🔄 [CONVERTER DEBUG] - step_context: []
+🔄 [CONVERTER DEBUG] Executing JMESPath expression...
+✅ [CONVERTER DEBUG] JMESPath execution successful!
+✅ [CONVERTER DEBUG] Result type: <class 'NoneType'>
+✅ [CONVERTER DEBUG] Result: None
+✅ [DEBUG] Node collect_choices - Converter completed successfully
+✅ [DEBUG] Node collect_choices - Converter output keys: ['jmespath_result', 'expression', 'data_sources']
+💾 [DEBUG] Node collect_choices - Updated step_context with converter output
+🎉 [DEBUG] Node collect_choices completed successfully
+✅ [DAG DEBUG] Node collect_choices completed successfully
+📊 [DAG DEBUG] Node evaluate_matches: dependencies=['collect_choices'], satisfied=True
+🎯 [DAG DEBUG] Executing node evaluate_matches...
+🚀 [DEBUG] Starting node execution: evaluate_matches
+📋 [DEBUG] Node evaluate_matches inputs resolved: None
+🎯 [DEBUG] Node evaluate_matches - Phase 1: Running selector...
+🎯 [DEBUG] Node evaluate_matches - Selector found 1 targets
+🌍 [DEBUG] Node evaluate_matches - Phase 2: Using GLOBAL mode
+🔄 [INPUT_MAPPING DEBUG] Processing input_mapping: {'agent1_id': 'j:world.agents[0].id', 'agent1_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice', 'agent2_id': 'j:world.agents[1].id', 'agent2_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice'}
+🔄 [INPUT_MAPPING DEBUG] Available jmespath_data keys: ['step', 'nodes', 'operators', 'world', 'world_version', 'step_context', 'debug', 'inputs', 'world_step', 'world_agents_count', 'node_context', 'agent', 'local_context', 'local', 'operators_map', 'step_step_0', 'node_evaluate_matches', 'node', 'operator_rule_operator_0', 'operator', 'current_step', 'current_node', 'current_operator', 'frames']
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_id <- j:world.agents[0].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_choice = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_id <- j:world.agents[1].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_choice = None (via JMESPath)
+⚡ [DEBUG] Node evaluate_matches - Phase 2 completed with 1 operator results
+🔄 [DEBUG] Node evaluate_matches - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node evaluate_matches - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node evaluate_matches - Available world data: agents=0, step=0
+✅ [DEBUG] Node evaluate_matches - Converter completed successfully
+✅ [DEBUG] Node evaluate_matches - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node evaluate_matches - Updated step_context with converter output
+🎉 [DEBUG] Node evaluate_matches completed successfully
+✅ [DAG DEBUG] Node evaluate_matches completed successfully
+📊 [DAG DEBUG] Node update_memories: dependencies=['evaluate_matches'], satisfied=True
+🎯 [DAG DEBUG] Executing node update_memories...
+🚀 [DEBUG] Starting node execution: update_memories
+📋 [DEBUG] Node update_memories inputs resolved: None
+🎯 [DEBUG] Node update_memories - Phase 1: Running selector...
+🎯 [DEBUG] Node update_memories - Selector found 0 targets
+⚠️ [DEBUG] Node update_memories - No targets selected, skipping operators
+⚡ [DEBUG] Node update_memories - Phase 2 completed with 0 operator results
+🔄 [DEBUG] Node update_memories - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node update_memories - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node update_memories - Available world data: agents=0, step=0
+✅ [DEBUG] Node update_memories - Converter completed successfully
+✅ [DEBUG] Node update_memories - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node update_memories - Updated step_context with converter output
+🎉 [DEBUG] Node update_memories completed successfully
+✅ [DAG DEBUG] Node update_memories completed successfully
+📊 [DAG DEBUG] Node calculate_metrics: dependencies=['update_memories'], satisfied=True
+🎯 [DAG DEBUG] Executing node calculate_metrics...
+🚀 [DEBUG] Starting node execution: calculate_metrics
+📋 [DEBUG] Node calculate_metrics inputs resolved: None
+🎯 [DEBUG] Node calculate_metrics - Phase 1: Running selector...
+🎯 [DEBUG] Node calculate_metrics - Selector found 1 targets
+🌍 [DEBUG] Node calculate_metrics - Phase 2: Using GLOBAL mode
+🔄 [INPUT_MAPPING DEBUG] Processing input_mapping: {'agent1_id': 'j:world.agents[0].id', 'agent1_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice', 'agent2_id': 'j:world.agents[1].id', 'agent2_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice'}
+🔄 [INPUT_MAPPING DEBUG] Available jmespath_data keys: ['step', 'nodes', 'operators', 'world', 'world_version', 'step_context', 'debug', 'inputs', 'world_step', 'world_agents_count', 'node_context', 'agent', 'local_context', 'local', 'operators_map', 'step_step_0', 'node_calculate_metrics', 'node', 'operator_rule_operator_0', 'operator', 'current_step', 'current_node', 'current_operator', 'frames']
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_id <- j:world.agents[0].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_choice = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_id <- j:world.agents[1].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_choice = None (via JMESPath)
+⚡ [DEBUG] Node calculate_metrics - Phase 2 completed with 1 operator results
+🔄 [DEBUG] Node calculate_metrics - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node calculate_metrics - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node calculate_metrics - Available world data: agents=0, step=0
+🔄 [CONVERTER DEBUG] JMESPath converter called
+🔄 [CONVERTER DEBUG] Expression (raw): j:{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+🔄 [CONVERTER DEBUG] Expression (parsed): {success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+🔄 [CONVERTER DEBUG] Operator results count: 1
+🔄 [CONVERTER DEBUG] World available: True
+🔄 [CONVERTER DEBUG] World step: 0
+🔄 [CONVERTER DEBUG] World agents count: 0
+🔄 [CONVERTER DEBUG] World agents: []
+🔄 [CONVERTER DEBUG] Converted 1 operator results to dict format
+🔄 [CONVERTER DEBUG] Built JMESPath data context:
+🔄 [CONVERTER DEBUG] - results: 1 items
+🔄 [CONVERTER DEBUG] - world.agents_data: 0 agents
+🔄 [CONVERTER DEBUG] - world.step: 0
+🔄 [CONVERTER DEBUG] - inputs: []
+🔄 [CONVERTER DEBUG] - step_context: ['collect_choices', 'evaluate_matches', 'update_memories']
+🔄 [CONVERTER DEBUG] Executing JMESPath expression...
+❌ [CONVERTER DEBUG] JMESPath converter error: Bad jmespath expression: Unknown token ?:
+{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+                                                                                                     ^
+❌ [CONVERTER DEBUG] Error type: <class 'jmespath.exceptions.LexerError'>
+❌ [CONVERTER DEBUG] Traceback:
+Traceback (most recent call last):
+  File "/workspace/libs/simengine/src/simengine/schedule.py", line 2367, in _jmespath_converter
+    transformed_data = jmespath.search(expression, jmespath_data)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/__init__.py", line 12, in search
+    return parser.Parser().parse(expression).search(data, options=options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/parser.py", line 88, in parse
+    parsed_result = self._do_parse(expression)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/parser.py", line 96, in _do_parse
+    return self._parse(expression)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/parser.py", line 109, in _parse
+    self._tokens = list(self.tokenizer)
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/lexer.py", line 107, in tokenize
+    raise LexerError(lexer_position=self._position,
+jmespath.exceptions.LexerError: Bad jmespath expression: Unknown token ?:
+{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+                                                                                                     ^
+JMESPath converter error with expression '{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}': Bad jmespath expression: Unknown token ?:
+{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+                                                                                                     ^
+✅ [DEBUG] Node calculate_metrics - Converter completed successfully
+✅ [DEBUG] Node calculate_metrics - Converter output keys: ['jmespath_error', 'expression', 'raw_results', 'world_available', 'world_step']
+💾 [DEBUG] Node calculate_metrics - Updated step_context with converter output
+🎉 [DEBUG] Node calculate_metrics completed successfully
+✅ [DAG DEBUG] Node calculate_metrics completed successfully
+🎉 [DAG DEBUG] All nodes executed successfully!
+✅ [STEP DEBUG] DAG execution completed successfully
+⏱️ [STEP DEBUG] Step 0 execution completed in 0.032s
+📊 [STEP DEBUG] Final step_context keys: ['collect_choices', 'evaluate_matches', 'update_memories', 'calculate_metrics']
+🎬 [SCHEDULE DEBUG] StepFlow execution completed successfully!
+🎬 [SCHEDULE DEBUG] Result keys: ['step_number', 'nodes_executed', 'execution_time', 'step_context', 'results', 'jmespath_root']
+--- Executing Step 2 ---
+🎬 [SCHEDULE DEBUG] Starting step execution for world step 1
+🎬 [SCHEDULE DEBUG] Available step flows: 1
+🎬 [SCHEDULE DEBUG] World has 0 agents
+🎬 [SCHEDULE DEBUG] Function registry injected into world
+🎬 [SCHEDULE DEBUG] Execution context created
+🎬 [SCHEDULE DEBUG] Executing StepFlow with 4 nodes
+🚀 [STEP DEBUG] Starting StepFlow execution for step 1
+🚀 [STEP DEBUG] Number of nodes to execute: 4
+🚀 [STEP DEBUG] Node IDs: ['collect_choices', 'evaluate_matches', 'update_memories', 'calculate_metrics']
+📊 [STEP DEBUG] Attempting DAG execution...
+📊 [DAG DEBUG] Starting DAG node execution...
+📊 [DAG DEBUG] Dependencies: {'collect_choices': [], 'evaluate_matches': ['collect_choices'], 'update_memories': ['evaluate_matches'], 'calculate_metrics': ['update_memories']}
+📊 [DAG DEBUG] Iteration 1: executed=set(), remaining=4
+📊 [DAG DEBUG] Node collect_choices: dependencies=[], satisfied=True
+🎯 [DAG DEBUG] Executing node collect_choices...
+🚀 [DEBUG] Starting node execution: collect_choices
+📋 [DEBUG] Node collect_choices inputs resolved: None
+🎯 [DEBUG] Node collect_choices - Phase 1: Running selector...
+🎯 [DEBUG] Node collect_choices - Selector found 0 targets
+⚠️ [DEBUG] Node collect_choices - No targets selected, skipping operators
+⚡ [DEBUG] Node collect_choices - Phase 2 completed with 0 operator results
+🔄 [DEBUG] Node collect_choices - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node collect_choices - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node collect_choices - Available world data: agents=0, step=1
+🔄 [CONVERTER DEBUG] JMESPath converter called
+🔄 [CONVERTER DEBUG] Expression (raw): j:operators.make_choice.output.choice
+🔄 [CONVERTER DEBUG] Expression (parsed): operators.make_choice.output.choice
+🔄 [CONVERTER DEBUG] Operator results count: 0
+🔄 [CONVERTER DEBUG] World available: True
+🔄 [CONVERTER DEBUG] World step: 1
+🔄 [CONVERTER DEBUG] World agents count: 0
+🔄 [CONVERTER DEBUG] World agents: []
+🔄 [CONVERTER DEBUG] Converted 0 operator results to dict format
+🔄 [CONVERTER DEBUG] Built JMESPath data context:
+🔄 [CONVERTER DEBUG] - results: 0 items
+🔄 [CONVERTER DEBUG] - world.agents_data: 0 agents
+🔄 [CONVERTER DEBUG] - world.step: 1
+🔄 [CONVERTER DEBUG] - inputs: []
+🔄 [CONVERTER DEBUG] - step_context: []
+🔄 [CONVERTER DEBUG] Executing JMESPath expression...
+✅ [CONVERTER DEBUG] JMESPath execution successful!
+✅ [CONVERTER DEBUG] Result type: <class 'NoneType'>
+✅ [CONVERTER DEBUG] Result: None
+✅ [DEBUG] Node collect_choices - Converter completed successfully
+✅ [DEBUG] Node collect_choices - Converter output keys: ['jmespath_result', 'expression', 'data_sources']
+💾 [DEBUG] Node collect_choices - Updated step_context with converter output
+🎉 [DEBUG] Node collect_choices completed successfully
+✅ [DAG DEBUG] Node collect_choices completed successfully
+📊 [DAG DEBUG] Node evaluate_matches: dependencies=['collect_choices'], satisfied=True
+🎯 [DAG DEBUG] Executing node evaluate_matches...
+🚀 [DEBUG] Starting node execution: evaluate_matches
+📋 [DEBUG] Node evaluate_matches inputs resolved: None
+🎯 [DEBUG] Node evaluate_matches - Phase 1: Running selector...
+🎯 [DEBUG] Node evaluate_matches - Selector found 1 targets
+🌍 [DEBUG] Node evaluate_matches - Phase 2: Using GLOBAL mode
+🔄 [INPUT_MAPPING DEBUG] Processing input_mapping: {'agent1_id': 'j:world.agents[0].id', 'agent1_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice', 'agent2_id': 'j:world.agents[1].id', 'agent2_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice'}
+🔄 [INPUT_MAPPING DEBUG] Available jmespath_data keys: ['step', 'nodes', 'operators', 'world', 'world_version', 'step_context', 'debug', 'inputs', 'world_step', 'world_agents_count', 'node_context', 'agent', 'local_context', 'local', 'operators_map', 'step_step_1', 'node_evaluate_matches', 'node', 'operator_rule_operator_0', 'operator', 'current_step', 'current_node', 'current_operator', 'frames']
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_id <- j:world.agents[0].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_choice = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_id <- j:world.agents[1].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_choice = None (via JMESPath)
+⚡ [DEBUG] Node evaluate_matches - Phase 2 completed with 1 operator results
+🔄 [DEBUG] Node evaluate_matches - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node evaluate_matches - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node evaluate_matches - Available world data: agents=0, step=1
+✅ [DEBUG] Node evaluate_matches - Converter completed successfully
+✅ [DEBUG] Node evaluate_matches - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node evaluate_matches - Updated step_context with converter output
+🎉 [DEBUG] Node evaluate_matches completed successfully
+✅ [DAG DEBUG] Node evaluate_matches completed successfully
+📊 [DAG DEBUG] Node update_memories: dependencies=['evaluate_matches'], satisfied=True
+🎯 [DAG DEBUG] Executing node update_memories...
+🚀 [DEBUG] Starting node execution: update_memories
+📋 [DEBUG] Node update_memories inputs resolved: None
+🎯 [DEBUG] Node update_memories - Phase 1: Running selector...
+🎯 [DEBUG] Node update_memories - Selector found 0 targets
+⚠️ [DEBUG] Node update_memories - No targets selected, skipping operators
+⚡ [DEBUG] Node update_memories - Phase 2 completed with 0 operator results
+🔄 [DEBUG] Node update_memories - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node update_memories - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node update_memories - Available world data: agents=0, step=1
+✅ [DEBUG] Node update_memories - Converter completed successfully
+✅ [DEBUG] Node update_memories - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node update_memories - Updated step_context with converter output
+🎉 [DEBUG] Node update_memories completed successfully
+✅ [DAG DEBUG] Node update_memories completed successfully
+📊 [DAG DEBUG] Node calculate_metrics: dependencies=['update_memories'], satisfied=True
+🎯 [DAG DEBUG] Executing node calculate_metrics...
+🚀 [DEBUG] Starting node execution: calculate_metrics
+📋 [DEBUG] Node calculate_metrics inputs resolved: None
+🎯 [DEBUG] Node calculate_metrics - Phase 1: Running selector...
+🎯 [DEBUG] Node calculate_metrics - Selector found 1 targets
+🌍 [DEBUG] Node calculate_metrics - Phase 2: Using GLOBAL mode
+🔄 [INPUT_MAPPING DEBUG] Processing input_mapping: {'agent1_id': 'j:world.agents[0].id', 'agent1_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice', 'agent2_id': 'j:world.agents[1].id', 'agent2_choice': 'j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice'}
+🔄 [INPUT_MAPPING DEBUG] Available jmespath_data keys: ['step', 'nodes', 'operators', 'world', 'world_version', 'step_context', 'debug', 'inputs', 'world_step', 'world_agents_count', 'node_context', 'agent', 'local_context', 'local', 'operators_map', 'step_step_1', 'node_calculate_metrics', 'node', 'operator_rule_operator_0', 'operator', 'current_step', 'current_node', 'current_operator', 'frames']
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_id <- j:world.agents[0].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent1_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[0].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent1_choice = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_id <- j:world.agents[1].id
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_id = None (via JMESPath)
+🔄 [INPUT_MAPPING DEBUG] Mapping agent2_choice <- j:nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice
+JMESPath expression 'nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice' failed: Expecting: star, got: unquoted_identifier: Parse error at column 53, token "world" (UNQUOTED_IDENTIFIER), for expression:
+"nodes.collect_choices.operators.make_choice.by_agent[world.agents[1].id].output.choice"
+                                                      ^
+✅ [INPUT_MAPPING DEBUG] Mapped agent2_choice = None (via JMESPath)
+⚡ [DEBUG] Node calculate_metrics - Phase 2 completed with 1 operator results
+🔄 [DEBUG] Node calculate_metrics - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node calculate_metrics - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node calculate_metrics - Available world data: agents=0, step=1
+🔄 [CONVERTER DEBUG] JMESPath converter called
+🔄 [CONVERTER DEBUG] Expression (raw): j:{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+🔄 [CONVERTER DEBUG] Expression (parsed): {success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+🔄 [CONVERTER DEBUG] Operator results count: 1
+🔄 [CONVERTER DEBUG] World available: True
+🔄 [CONVERTER DEBUG] World step: 1
+🔄 [CONVERTER DEBUG] World agents count: 0
+🔄 [CONVERTER DEBUG] World agents: []
+🔄 [CONVERTER DEBUG] Converted 1 operator results to dict format
+🔄 [CONVERTER DEBUG] Built JMESPath data context:
+🔄 [CONVERTER DEBUG] - results: 1 items
+🔄 [CONVERTER DEBUG] - world.agents_data: 0 agents
+🔄 [CONVERTER DEBUG] - world.step: 1
+🔄 [CONVERTER DEBUG] - inputs: []
+🔄 [CONVERTER DEBUG] - step_context: ['collect_choices', 'evaluate_matches', 'update_memories']
+🔄 [CONVERTER DEBUG] Executing JMESPath expression...
+❌ [CONVERTER DEBUG] JMESPath converter error: Bad jmespath expression: Unknown token ?:
+{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+                                                                                                     ^
+❌ [CONVERTER DEBUG] Error type: <class 'jmespath.exceptions.LexerError'>
+❌ [CONVERTER DEBUG] Traceback:
+Traceback (most recent call last):
+  File "/workspace/libs/simengine/src/simengine/schedule.py", line 2367, in _jmespath_converter
+    transformed_data = jmespath.search(expression, jmespath_data)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/__init__.py", line 12, in search
+    return parser.Parser().parse(expression).search(data, options=options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/parser.py", line 88, in parse
+    parsed_result = self._do_parse(expression)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/parser.py", line 96, in _do_parse
+    return self._parse(expression)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/parser.py", line 109, in _parse
+    self._tokens = list(self.tokenizer)
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/lexer.py", line 107, in tokenize
+    raise LexerError(lexer_position=self._position,
+jmespath.exceptions.LexerError: Bad jmespath expression: Unknown token ?:
+{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+                                                                                                     ^
+JMESPath converter error with expression '{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}': Bad jmespath expression: Unknown token ?:
+{success_count: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1 : 0, total_pairs: 1, success_rate: nodes.evaluate_matches.operators.evaluate_all_pairs.output.match_result == 'success' ? 1.0 : 0.0}
+                                                                                                     ^
+✅ [DEBUG] Node calculate_metrics - Converter completed successfully
+✅ [DEBUG] Node calculate_metrics - Converter output keys: ['jmespath_error', 'expression', 'raw_results', 'world_available', 'world_step']
+💾 [DEBUG] Node calculate_metrics - Updated step_context with converter output
+🎉 [DEBUG] Node calculate_metrics completed successfully
+✅ [DAG DEBUG] Node calculate_metrics completed successfully
+🎉 [DAG DEBUG] All nodes executed successfully!
+✅ [STEP DEBUG] DAG execution completed successfully
+⏱️ [STEP DEBUG] Step 1 execution completed in 0.009s
+📊 [STEP DEBUG] Final step_context keys: ['collect_choices', 'evaluate_matches', 'update_memories', 'calculate_metrics']
+🎬 [SCHEDULE DEBUG] StepFlow execution completed successfully!
+🎬 [SCHEDULE DEBUG] Result keys: ['step_number', 'nodes_executed', 'execution_time', 'step_context', 'results', 'jmespath_root']

@@ -28,7 +28,7 @@ const studies: StudyCard[] = [
 export function FeaturedStudies() {
   return (
     // 修改点 1: 整体背景和内边距
-    <section className="relative z-10 bg-white py-16 sm:py-24">
+    <section className="relative z-10 bg-secondary py-16 sm:py-24">
       <div className="container mx-auto px-4 w-full">
         <div className="flex flex-col items-center justify-start h-full max-w-7xl mx-auto">
           <motion.div
@@ -38,9 +38,9 @@ export function FeaturedStudies() {
             className="text-center mb-12" // 增加了 margin-bottom
           >
             {/* 修改点 2: 标题文字颜色 */}
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">平台特点</h2>
+            <h2 className="text-5xl sm:text-6xl font-bold text-foreground mb-4">平台特点</h2>
             {/* 修改点 3: 副标题文字颜色 */}
-            <p className="mx-auto max-w-2xl text-gray-600 text-lg sm:text-xl">我们的技术优势</p>
+            <p className="mx-auto max-w-2xl text-secondary-foreground text-lg sm:text-xl">我们的技术优势</p>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
@@ -51,20 +51,20 @@ export function FeaturedStudies() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.2 }}
                 // 修改点 4: 卡片样式
-                className="bg-white border border-slate-200 rounded-lg p-8 hover:bg-slate-50 hover:shadow-lg transition-all cursor-pointer group"
+                className="bg-card border border-border rounded-lg p-8 hover:bg-accent hover:shadow-lg transition-all cursor-pointer group"
               >
                 <div className="flex items-start mb-6">
                   {/* 图标颜色保持不变，紫色在白色背景上同样醒目 */}
-                  <div className="text-purple-500 mr-3 group-hover:text-purple-400 transition-colors">
+                  <div className="text-primary mr-3 group-hover:text-primary transition-colors">
                     {study.icon}
                   </div>
                 </div>
                 {/* 修改点 5: 卡片标题颜色 */}
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                <h3 className="text-xl font-bold text-foreground mb-4 sm:text-2xl">
                   {study.title}
                 </h3>
                 {/* 修改点 6: 卡片描述颜色 */}
-                <p className="text-gray-600 text-base mb-6">
+                <p className="text-secondary-foreground text-base mb-6 sm:text-lg">
                   {study.description}
                 </p>
               </motion.div>

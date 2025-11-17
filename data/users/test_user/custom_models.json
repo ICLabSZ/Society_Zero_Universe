@@ -1,0 +1,54 @@
+[
+  {
+    "model_id": "gpt-5",
+    "name": "test",
+    "type": "llm",
+    "config": {
+      "base_url": "test",
+      "model": "test",
+      "api_key": null,
+      "concurrency": null,
+      "timeout": null,
+      "metadata": {}
+    }
+  },
+  {
+    "model_id": "gpt-5-mini",
+    "name": "GPT 5",
+    "type": "llm",
+    "config": {
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-5",
+      "api_key": "sss",
+      "concurrency": null,
+      "timeout": null,
+      "metadata": {}
+    }
+  },
+  {
+    "model_id": "gpt-4o",
+    "name": "GPT-4o",
+    "type": "llm",
+    "config": {
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4o",
+      "api_key": "test_key",
+      "concurrency": null,
+      "timeout": null,
+      "metadata": {}
+    }
+  },
+  {
+    "model_id": "gemini-2-5-pro",
+    "name": "Gemini 2.5 Pro",
+    "type": "llm",
+    "config": {
+      "base_url": "https://generativelanguage.googleapis.com/v1",
+      "model": "gemini-2.5-pro",
+      "api_key": "sss",
+      "concurrency": null,
+      "timeout": null,
+      "metadata": {}
+    }
+  }
+]

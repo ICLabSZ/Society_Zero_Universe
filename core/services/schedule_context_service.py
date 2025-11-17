@@ -53,10 +53,123 @@ class ScheduleContextService:
         rules.extend(environment_capabilities["rules"])
         behaviors.extend(environment_capabilities["behaviors"])
         guidelines = {
+             "schedule_creation_guide": """
+基于对 Schedule 机制的深度分析，这里提供完整的创建指导。
+
+【全局数据访问机制详解】
+Schedule 提供强大的全局数据访问能力，无需复杂的数据流管理。所有操作符都可以访问任意前置数据。
+
+**核心字段**：
+step.number: int                                    // 当前步骤数
+world.agents_data.length                          // 系统agents总数
+
+**选择器信息**：
+nodes.{node_id}.selector.match_count                // 选中agents数量
+nodes.{node_id}.selector.matched_ids               // 选中的agents ID列表
+
+**状态访问**：
+world.environment.state                         // 环境状态
+world.agents.{agent_id}.state                   // 特定agent状态
+
+**主要运行数据**：
+"operators": {
+  "<operator_id>": {
+    "type": str,         // instruct/interview/rule/behavior
+    "inputs": {...},        // 操作符输入参数
+    "output": any,        // 操作符的主要输出结果 ⭐ 统一访问方式
+
+    // agents 选择器模式下的额外字段
+    "by_index": [...],    // 按执行顺序的记录数组
+    "by_agent": {        // 按agent_id索引的结果字典
+      "<agent_id>": {
+        "output": any,
+        "structured_output": dict, // 符合 output_schema 的结构（如有定义）
+      }
+    }
+  }
+}
+
+**可用上下文路径**：
+- step_context.*：步骤级别累积的数据
+- operators.<operator_id>.output：任意操作符的输出结果
+- nodes.<node_id>.output：任意节点的输出结果
+- world.agents_data：所有智能体的当前状态
+- world.environment_data：环境的当前状态
+- step.number：当前 step 数量/序号
+
+**JMESPath 表达式规则**：
+- 必须以 j: 前缀声明："j:step_context.previous_step.output"
+- 支持复杂查询："j:operators.survey.output[?satisfaction>5]"
+- 键无需双引号，字符串常量使用单引号："j:agents[?status=='active']"
+- 重要：所有操作符输出统一使用 output 字段（不是 outputs）
+
+【参数映射和动态配置】
+对于自定义参数，有两种配置方式：
+1. 直接写入 operator 顶层参数字段
+2. 使用 input_mapping 进行动态配置
+
+支持 JMESPath 表达式从全局上下文中动态获取参数，以 j: 开头。
+
+【问卷调查使用指南】
+使用 interview + output_schema 对 agent 进行结构化问卷调查：
+- 将问卷问题写入 question 字段
+- output_schema 定义答案的 JSON Schema 结构
+- 适合收集结构化数据和统计分析
+
+【执行模式详解】
+**Agent 选择器（并行执行）**：
+- 每个选中的智能体独立执行操作符
+- 产生按 agent_id 组织的输出结果
+- 适合个性化操作和数据收集
+
+**Environment 选择器（单链路执行）**：
+- 全局执行一次操作符
+- 产生单一的输出结果
+- 适合环境状态更新和全局计算
+
+【常见错误预防】
+结构性错误：
+- selector 必须是嵌套对象，不能是字符串
+- operators 必须是数组，不能是对象
+- 确保所有必需字段都已填写
+
+数据访问错误：
+- JMESPath 缺少 j: 前缀
+- 访问不存在的上下文路径
+- 忽略全局数据访问能力，过度设计数据流
+
+逻辑性错误：
+- dependencies 指向后续节点而非前置节点
+- 选择器与操作符类型不匹配
+- agent 类型与操作符能力不匹配
+
+【质量检查清单】
+□ 所有节点都有唯一的 id
+□ dependencies 指向前置节点（非后续节点）
+□ operator.id 在整个 Schedule 中唯一
+□ instruct/interview 只用于 LLM archetype 的智能体选择器
+□ rule 只用于 environment 选择器
+□ agent 类型与操作符匹配正确（rule based agents 只能用 behavior，llm based agents 可用 instruct/interview/behavior）
+□ 规则/行为使用 <logic_module>.<func_name> 或 env.<func_name> 格式
+□ JMESPath 表达式以 j: 开头且语法正确，使用 output 而不是 outputs
+□ 优先使用全局数据访问（step_context, operators）
+□ 在最后一个节点配置转换器输出数值指标
+□ running_steps 详细描述了每个阶段的核心逻辑
+□ 确保没有循环依赖
+□ 检查所有引用的 logic 模块和环境方法确实存在
+
+【最佳实践建议】
+1. 节点设计：从简单到复杂，逐步构建数据流
+2. 数据访问：充分利用全局数据访问能力，避免复杂的数据传递链
+3. 转换器使用：仅在需要输出指标的最后节点使用
+4. 命名规范：使用描述性的蛇形命名法，便于理解和维护
+5. 测试验证：创建后通过质量检查清单验证完整性
+            """,
             "logic_naming": {
                 "format": "<logic_module>.<func_name>",
                 "example_behavior": "观点传播机制.post_opinion_content",
                 "example_rule": "观点传播机制.monitor_polarization",
+                "naming_convention": "建议使用蛇形命名法：collect_survey, analyze_results",
             },
             "environment_naming": {
                 "format": "env.<function_name>",
@@ -64,8 +177,11 @@ class ScheduleContextService:
             },
             "selector_operator_rules": {
                 "notes": [
-                    "仅当 selector 指向智能体（all_agents、by_type、by_id、by_archetype）时，才能使用 `instruct` 或 `interview` 操作符；selector=environment 时必须使用 rule/behavior。",
-                    "使用 `instruct` 或 `interview` 时，命中的所有 agent 类型的 archetype 必须为 `llm`，请根据 agent set 的类型与选择器配置确保只涉及 LLM 智能体。"
+                    "instruct/interview：仅适用于 LLM archetype 的智能体选择器",
+                    "behavior：适用于所有 archetype 的智能体选择器和环境选择器",
+                    "rule：仅适用于环境选择器（单链路执行）",
+                    "agent 类型约束：rule based agents 只能执行 behavior 操作符，llm based agents 可以执行 behavior/instruct/interview 操作符",
+                    "禁止混用：environment 选择器不能使用 instruct/interview"
                 ]
             },
             "jmespath": {
@@ -263,7 +379,7 @@ class ScheduleContextService:
         return {
             "jmespath": {
                 "display_name": "JMESPath",
-                "description": "使用 JMESPath 表达式从结果/世界状态聚合输出。表达式必须以 'j:' 开头；根上下文包含 operators/step_context/world/nodes/inputs/local/agent 等命名空间。并行 Agent 模式下，使用 operators.<op_id>.by_index/by_agent/outputs 或 local.<op_id> 访问。",
+                "description": "使用 JMESPath 表达式从结果/世界状态聚合输出。表达式必须以 'j:' 开头；根上下文包含 operators/step_context/world/nodes/inputs/local/agent 等命名空间。并行 Agent 模式下，使用 operators.<op_id>.by_index/by_agent/outputs 或 local.<op_id> 访问。推荐用于在最后一个节点输出关键数值指标。",
                 "schema": {
                     "type": "object",
                     "properties": {
@@ -275,16 +391,6 @@ class ScheduleContextService:
                     "required": ["expression"],
                     "additionalProperties": False,
                 },
-            },
-            "summary": {
-                "display_name": "Summary",
-                "description": "对操作结果进行统计摘要",
-                "schema": {"type": "object", "properties": {}, "additionalProperties": True},
-            },
-            "passthrough": {
-                "display_name": "Passthrough",
-                "description": "直接透传操作结果",
-                "schema": {"type": "object", "properties": {}, "additionalProperties": True},
             },
         }
 

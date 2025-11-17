@@ -16,7 +16,7 @@ const socialLinks = [
 
 const Footer = () => {
   return (
-    <footer className="bg-[#101827] text-gray-300">
+    <footer className="bg-card text-secondary-foreground">
       <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* 第一列：品牌信息 */}
@@ -26,7 +26,7 @@ const Footer = () => {
                 <img src="./logo/logo.ico"  className="h-12 w-12 rounded-lg" />
                 </div> 
               <div>
-                <h2 className="text-2xl font-bold text-white">Society Zero Universe</h2>
+                <h2 className="text-xl font-bold text-foreground sm:text-2xl">Society Zero Universe</h2>
               </div>
             </div>
             <p className="text-sm">
@@ -43,11 +43,11 @@ const Footer = () => {
 
           {/* 第二列：快速链接 */}
           <div>
-            <h3 className="text-lg font-semibold text-white mb-4">快速链接</h3>
+            <h3 className="text-base font-semibold text-foreground mb-4 sm:text-lg">快速链接</h3>
             <ul className="space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="hover:text-white transition-colors duration-200">
+                  <Link href={link.href} className="hover:text-primary transition-colors duration-200">
                     {link.label}
                   </Link>
                 </li>
@@ -57,7 +57,7 @@ const Footer = () => {
 
           {/* 第三列：联系我们 */}
           <div>
-            <h3 className="text-lg font-semibold text-white mb-4">联系我们</h3>
+            <h3 className="text-base font-semibold text-foreground mb-4 sm:text-lg">联系我们</h3>
             <ul className="space-y-3">
               <li className="flex items-start">
                 <MapPin className="w-5 h-5 mt-1 mr-3 flex-shrink-0" />
@@ -77,7 +77,7 @@ const Footer = () => {
         </div>
 
         {/* 底部版权和备案信息 */}
-        <div className="mt-12 pt-8 border-t border-gray-700 flex flex-col md:flex-row justify-between items-center text-sm">
+        <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center text-sm">
           <p className="mb-4 md:mb-0">&copy; 2025 荔算万象 (Society Zero Universe)</p>
           <p>粤ICP备xxxxxx号</p>
         </div>

@@ -1,0 +1,26 @@
+{
+  "experiment_id": "trail_20251116_074709_949651_0ca608ef",
+  "experiment_name": "Trial: 科技新闻反应实验",
+  "schedule_name": "科技新闻反应实验",
+  "agent_set_name": "科技新闻反应小组",
+  "environment_name": "科技新闻传播平台",
+  "steps": 1,
+  "created_at": "2025-11-16T07:47:09.968279Z",
+  "is_trail_run": true,
+  "trail_config": {
+    "max_agents": 3,
+    "min_agents_per_type": 1,
+    "seed": 42
+  },
+  "trail_reduction": {
+    "original_agent_count": 5,
+    "reduced_agent_count": 3,
+    "required_agent_ids": [],
+    "required_agent_types": [],
+    "required_archetypes": [],
+    "exceed_limit": false,
+    "strategy": "balanced_v1",
+    "seed": 42,
+    "missing_agent_ids": []
+  }
+}

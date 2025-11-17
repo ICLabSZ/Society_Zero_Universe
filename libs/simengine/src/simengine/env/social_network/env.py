@@ -495,11 +495,11 @@ class SocialNetworkEnv(Environment):
         if target_agent_id not in context.world.agents_data:
             logger.warning(f"Agent {agent.id} 尝试关注不存在的Agent {target_agent_id}")
             # 获取当前可见的其他用户ID作为提示
-            other_agents = self._get_other_agents_in_network(agent, context.world)
-            valid_ids_hint = ", ".join(other_agents[:5]) # 最多显示5个作为示例
+            # other_agents = self._get_other_agents_in_network(agent, context.world)
+            # valid_ids_hint = ", ".join(other_agents[:5]) # 最多显示5个作为示例
             error_message = (
                 f"错误：关注失败。用户 '{target_agent_id}' 不存在。"
-                f"请从你看到的信息中选择一个有效的用户ID，例如：{valid_ids_hint}。"
+                f"请从你看到的信息中选择一个有效的用户ID。"
                 f"不要编造用户ID。"
             )
             if log_ctx:
@@ -837,8 +837,8 @@ class SocialNetworkEnv(Environment):
         other_agents = [aid for aid in all_agent_ids if aid != current_agent.id]
 
         # 🔍 DEBUG: 调试Agent列表
-        print(f"🔍 [FoV DEBUG] All agents: {all_agent_ids}")
-        print(f"🔍 [FoV DEBUG] Other agents for {current_agent.id}: {other_agents}")
+        # print(f"🔍 [FoV DEBUG] All agents: {all_agent_ids}")
+        # print(f"🔍 [FoV DEBUG] Other agents for {current_agent.id}: {lenother_agents}")
 
         return other_agents
 

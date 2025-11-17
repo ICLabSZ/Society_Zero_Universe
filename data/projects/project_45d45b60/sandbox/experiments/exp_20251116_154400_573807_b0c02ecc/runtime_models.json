@@ -1,0 +1,17 @@
+{
+  "default_model_id": "system_llm",
+  "models": {
+    "system_llm": {
+      "name": "Qwen3-30B-A3B",
+      "type": "llm",
+      "model": "openai/qwen3-30b",
+      "base_url": "http://172.31.198.123:4000/",
+      "concurrency": 1000,
+      "timeout": 6000.0,
+      "metadata": {
+        "source": "builtin"
+      },
+      "api_key_env": "LLM_API_KEY"
+    }
+  }
+}

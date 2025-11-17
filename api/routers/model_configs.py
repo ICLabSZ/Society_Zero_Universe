@@ -1,7 +1,7 @@
 """
 模型配置管理 API。
 
-提供简单的 CRUD 能力，当前固定使用 test_user 作为配置归属。
+提供简单的 CRUD 能力，根据当前登录用户进行配置归属。
 """
 
 from __future__ import annotations
@@ -20,7 +20,16 @@ from core.services.model_configuration_service import (
 
 router = APIRouter(prefix="/models", tags=["models"])
 
-TEST_USER_ID = "test_user"
+
+def get_current_user_id(request: Request) -> str:
+    """从请求状态中获取当前用户ID，如果不存在则抛出401异常。"""
+    user_id = getattr(request.state, "user_id", None)
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="用户未认证或会话已过期",
+        )
+    return user_id
 
 
 class ModelUpsertPayload(BaseModel):
@@ -106,6 +115,7 @@ class ModelSummary(BaseModel):
     timeout: Optional[float]
     metadata: Dict[str, Any]
     has_api_key: bool
+    api_key: Optional[str] = None
 
 
 class ModelDetail(ModelSummary):
@@ -146,18 +156,20 @@ def _model_to_summary(model: ModelConfig) -> ModelSummary:
         timeout=model.timeout,
         metadata=metadata,
         has_api_key=bool(model.api_key),
+        api_key=model.api_key,
     )
 
 
 @router.get("", response_model=list[ModelSummary])
 async def list_models(
+    user_id: str = Depends(get_current_user_id),
     service: ModelConfigurationService = Depends(_get_model_service),
 ) -> list[ModelSummary]:
     """返回可用模型列表。"""
-    items = service.get_available_models(TEST_USER_ID)
+    items = service.get_available_models(user_id)
     summaries: list[ModelSummary] = []
     for model_id, payload in items.items():
-        config = service.resolve_model_config(model_id, user_id=TEST_USER_ID)
+        config = service.resolve_model_config(model_id, user_id=user_id)
         if config is None:
             continue
         summaries.append(_model_to_summary(config))
@@ -167,10 +179,11 @@ async def list_models(
 @router.get("/{model_id}", response_model=ModelDetail)
 async def get_model(
     model_id: str,
+    user_id: str = Depends(get_current_user_id),
     service: ModelConfigurationService = Depends(_get_model_service),
 ) -> ModelDetail:
     """获取指定模型的详细信息（不返回真实密钥）。"""
-    config = service.resolve_model_config(model_id, user_id=TEST_USER_ID)
+    config = service.resolve_model_config(model_id, user_id=user_id)
     if config is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="模型不存在")
     return _model_to_summary(config)
@@ -179,6 +192,7 @@ async def get_model(
 @router.post("", response_model=ModelDetail, status_code=status.HTTP_201_CREATED)
 async def create_model(
     payload: ModelUpsertPayload,
+    user_id: str = Depends(get_current_user_id),
     service: ModelConfigurationService = Depends(_get_model_service),
 ) -> ModelDetail:
     """创建新的用户模型配置。"""
@@ -186,11 +200,11 @@ async def create_model(
     if not model_id:
         model_id = _slugify(payload.name or payload.model)
 
-    if model_id in service.get_available_models(TEST_USER_ID):
+    if model_id in service.get_available_models(user_id):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="模型 ID 已存在")
 
     request_payload = _build_service_payload(model_id, payload)
-    result = service.add_user_model(request_payload, user_id=TEST_USER_ID)
+    result = service.add_user_model(request_payload, user_id=user_id)
     _ensure_success(result)
     return _model_to_summary(result.model)  # type: ignore[arg-type]
 
@@ -199,10 +213,11 @@ async def create_model(
 async def update_model(
     model_id: str,
     payload: ModelUpsertPayload,
+    user_id: str = Depends(get_current_user_id),
     service: ModelConfigurationService = Depends(_get_model_service),
 ) -> ModelDetail:
     """更新既有的模型配置。"""
-    existing = service.resolve_model_config(model_id, user_id=TEST_USER_ID)
+    existing = service.resolve_model_config(model_id, user_id=user_id)
     if existing is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="模型不存在")
 
@@ -214,10 +229,10 @@ async def update_model(
     result = service.update_user_model(
         model_id=model_id,
         model_payload=merged_payload,
-        user_id=TEST_USER_ID,
+        user_id=user_id,
     )
     _ensure_success(result)
-    updated = service.resolve_model_config(model_id, user_id=TEST_USER_ID)
+    updated = service.resolve_model_config(model_id, user_id=user_id)
     if updated is None:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="模型更新失败")
     return _model_to_summary(updated)
@@ -230,12 +245,13 @@ async def update_model(
 )
 async def delete_model(
     model_id: str,
+    user_id: str = Depends(get_current_user_id),
     service: ModelConfigurationService = Depends(_get_model_service),
 ) -> Response:
     """删除指定模型配置。"""
     if model_id == "system_llm":
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="系统默认模型不可删除")
-    success = service.delete_user_model(model_id, user_id=TEST_USER_ID)
+    success = service.delete_user_model(model_id, user_id=user_id)
     if not success:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="模型不存在")
     return Response(status_code=status.HTTP_204_NO_CONTENT)

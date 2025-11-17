@@ -109,7 +109,47 @@ export function AgentSetsList({
 		listModels()
 			.then((models) => {
 				if (!active) return
-				setAvailableModels(models)
+
+				// 添加预设的"提供的模型"到列表中
+				const providedModels: ModelSummary[] = [
+					{
+						modelId: "deepseek-v2",
+						name: "DeepSeek-V2",
+						type: "llm",
+						baseUrl: "",
+						model: "deepseek-chat",
+						concurrency: null,
+						timeout: null,
+						metadata: { source: "provided" },
+						hasApiKey: true,
+					},
+					{
+						modelId: "qwen3-30b-moe",
+						name: "Qwen3 30B MoE",
+						type: "llm",
+						baseUrl: "",
+						model: "qwen3-30b",
+						concurrency: null,
+						timeout: null,
+						metadata: { source: "provided" },
+						hasApiKey: true,
+					},
+					{
+						modelId: "llama3-70b-instruct",
+						name: "Llama3-70B-Instruct",
+						type: "llm",
+						baseUrl: "",
+						model: "llama3-70b-instruct",
+						concurrency: null,
+						timeout: null,
+						metadata: { source: "provided" },
+						hasApiKey: true,
+					},
+				]
+
+				// 合并系统模型、用户模型和预设提供的模型
+				const allModels = [...models, ...providedModels]
+				setAvailableModels(allModels)
 			})
 			.catch((error) => {
 				console.error("Failed to fetch model list:", error)
@@ -357,7 +397,7 @@ export function AgentSetsList({
 				}}
 			>
 				{editingType && (
-					<DialogContent className="w-full max-w-3xl sm:max-w-[50vw] h-[85vh] max-h-[90vh] flex flex-col gap-6 bg-slate-100 dark:bg-gray-800">
+					<DialogContent className="w-full max-w-3xl sm:max-w-[50vw] h-[85vh] max-h-[90vh] flex flex-col gap-6 bg-background">
 						<DialogHeader className="gap-4 pb-0">
 							<div className="space-y-1">
 								<DialogTitle>{editingType.name}</DialogTitle>

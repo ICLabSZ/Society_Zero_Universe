@@ -13,12 +13,21 @@ import asyncio
 import logging
 import time
 import uuid
+import traceback
 from typing import Dict, List, Any, Optional, Callable, Union
 from dataclasses import dataclass
 import random
+import os
+import json
 
 from pydantic import BaseModel, Field
-from tenacity import AsyncRetrying, RetryError, retry_if_exception_type, stop_after_attempt
+from tenacity import (
+    AsyncRetrying,
+    RetryError,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_random_exponential,
+)
 
 from .logging import ExperimentLogContext, LogField, ResourceEvent, summarize_text
 
@@ -56,6 +65,7 @@ class LLMLogExtras(BaseModel):
     cost_usd: Optional[float] = None
     error: Optional[str] = None
     error_type: Optional[str] = None
+    error_traceback: Optional[str] = None  # 追加：详细错误调用栈，便于问题定位
 
 
 class EmbeddingLogExtras(BaseModel):
@@ -72,6 +82,7 @@ class EmbeddingLogExtras(BaseModel):
     cost_usd: Optional[float] = None
     error: Optional[str] = None
     error_type: Optional[str] = None
+    error_traceback: Optional[str] = None  # 追加：详细错误调用栈，便于问题定位
 
 
 class LLMManager:
@@ -105,7 +116,36 @@ class LLMManager:
         self.endpoint_stats = {}
         self._log_context: Optional[ExperimentLogContext] = log_context
         self._retry_hooks: List[Callable[[str, Dict[str, Any]], None]] = []
-        self._llm_timeout_schedule = [15.0, 30.0, 60.0]  # 秒：逐次扩大请求超时
+        # 内部不强制设置请求超时（允许长时间生成），仅保留重试次数与退避策略
+        self._llm_timeout_schedule = [15.0, 30.0, 60.0]  # 仅用于兼容旧逻辑的占位，不再驱动timeout
+        self._max_retries = 3
+
+        # 全局并发整形：为所有端点统一限制总并发，避免瞬时连接洪峰
+        self._global_semaphore = asyncio.Semaphore(200)
+
+        # 共享 HTTPX 连接池：限制最大连接数并启用 keep-alive/HTTP2
+        self._http_client = None
+        try:
+            import httpx
+
+            limits = httpx.Limits(
+                max_connections=200,
+                max_keepalive_connections=200,
+                keepalive_expiry=30.0,
+            )
+            # 不设置整体超时，由调用方 payload 决定是否传入 timeout
+            self._http_client = httpx.AsyncClient(
+                limits=limits,
+                timeout=None,
+                http2=True,
+                follow_redirects=True,
+            )
+            logger.info(
+                "LLMManager: initialized shared HTTPX client (max_conn=200, keepalive=200, http2=True)"
+            )
+        except Exception as e:
+            logger.warning("LLMManager: failed to init shared HTTPX client, fallback to SDK defaults: %s", e)
+            self._http_client = None
 
         # 初始化端点
         for endpoint_config in endpoints:
@@ -134,7 +174,7 @@ class LLMManager:
             deployment_name=config.get("deployment_name"),
         )
 
-        # 创建异步客户端
+        # 创建异步客户端（注入共享 HTTP 客户端以复用连接池）
         try:
             import openai
 
@@ -145,7 +185,8 @@ class LLMManager:
                     api_key=endpoint.api_key,
                     azure_endpoint=endpoint.base_url,
                     api_version=endpoint.api_version or "2024-02-15-preview",
-                    timeout=endpoint.timeout
+                    timeout=endpoint.timeout,
+                    http_client=self._http_client,
                 )
                 logger.debug(f"Created Azure OpenAI client for endpoint: {endpoint.id}")
             else:
@@ -153,7 +194,8 @@ class LLMManager:
                 client = openai.AsyncOpenAI(
                     api_key=endpoint.api_key,
                     base_url=endpoint.base_url,
-                    timeout=endpoint.timeout
+                    timeout=endpoint.timeout,
+                    http_client=self._http_client,
                 )
                 logger.debug(f"Created OpenAI client for endpoint: {endpoint.id}")
 
@@ -211,6 +253,27 @@ class LLMManager:
         """在指定端点上执行请求"""
         start_time = time.time()
         request_id = f"llm_{uuid.uuid4().hex[:8]}"
+        # 生成调试落盘ID与目录（始终开启，便于排查参数与结果）
+        dump_dir = os.path.join("data", "llm_request_dumps")
+        try:
+            os.makedirs(dump_dir, exist_ok=True)
+        except Exception:
+            # 目录不可用不影响主流程
+            pass
+        dump_id = f"{int(time.time()*1000)}-{uuid.uuid4().hex[:8]}"
+
+        async def _dump_json(part: str, obj: Any) -> None:
+            """将对象以JSON写入 <dump_id>-<part>.json，尽量避免阻塞事件循环。"""
+            path = os.path.join(dump_dir, f"{dump_id}-{part}.json")
+            try:
+                def _write():
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(obj, f, ensure_ascii=False, indent=2, default=str)
+
+                await asyncio.to_thread(_write)
+            except Exception:
+                # 写入失败不影响主流程
+                logger.warning("LLMManager dump failed: %s", path)
         agent_id: Optional[str] = None
         messages_count: Optional[int] = None
         cache_hit = False
@@ -253,119 +316,188 @@ class LLMManager:
             cache_hit=cache_hit,
         )
 
-        async with self.semaphores[endpoint.id]:
-            stats_entry = self.endpoint_stats[endpoint.id]
-            timeout_schedule = self._llm_timeout_schedule or [60.0]
+        # 全局并发整形 + 端点级并发限制（修正：确保重试与请求全过程在信号量保护内）
+        async with self._global_semaphore:
+            async with self.semaphores[endpoint.id]:
+                # 抖动：降低瞬时突发（5ms~50ms）
+                try:
+                    await asyncio.sleep(random.uniform(0.005, 0.05))
+                except Exception:
+                    pass
 
-            retrying = AsyncRetrying(
-                stop=stop_after_attempt(len(timeout_schedule)),
-                retry=retry_if_exception_type(Exception),
-                reraise=True,
-            )
+                stats_entry = self.endpoint_stats[endpoint.id]
 
-            try:
-                async for attempt in retrying:
-                    attempt_number = attempt.retry_state.attempt_number
-                    request_deadline = timeout_schedule[min(attempt_number - 1, len(timeout_schedule) - 1)]
-                    try:
-                        extras.error = None
-                        extras.error_type = None
-                        extras.retry_count = attempt_number - 1
+                retrying = AsyncRetrying(
+                    stop=stop_after_attempt(self._max_retries),
+                    retry=retry_if_exception_type(Exception),
+                    wait=wait_random_exponential(multiplier=0.1, max=1.5),
+                    reraise=True,
+                )
 
-                        stats_entry["requests"] += 1
+                try:
+                    async for attempt in retrying:
+                        attempt_number = attempt.retry_state.attempt_number
+                        try:
+                            extras.error = None
+                            extras.error_type = None
+                            extras.error_traceback = None
+                            extras.retry_count = attempt_number - 1
 
-                        client = self.clients[endpoint.id]
-                        request_params = payload.copy()
+                            stats_entry["requests"] += 1
 
-                        # Azure使用deployment_name，其他使用model
-                        if endpoint.provider_type == "azure" and endpoint.deployment_name:
-                            request_params["model"] = endpoint.deployment_name
-                        else:
-                            request_params["model"] = endpoint.model
+                            client = self.clients[endpoint.id]
+                            request_params = payload.copy()
 
-                        request_params["timeout"] = request_deadline
+                            # 在首次尝试时落盘 endpoint + 原始 payload，便于手动排查
+                            if attempt_number == 1:
+                                await _dump_json(
+                                    "endpoint_payload",
+                                    {
+                                        "endpoint": {
+                                            "id": endpoint.id,
+                                            "provider_type": endpoint.provider_type,
+                                            "base_url": endpoint.base_url,
+                                            "model": endpoint.model,
+                                            "deployment_name": endpoint.deployment_name,
+                                            "api_version": endpoint.api_version,
+                                            "timeout": endpoint.timeout,
+                                            "concurrency": endpoint.concurrency,
+                                            "api_key": endpoint.api_key,
+                                        },
+                                        "payload": request_params,
+                                        "request_id": request_id,
+                                        "dump_id": dump_id,
+                                    },
+                                )
 
-                        response = await client.chat.completions.create(**request_params)
-                        result = self._convert_response(response)
+                            # Azure使用deployment_name，其他使用model
+                            if endpoint.provider_type == "azure" and endpoint.deployment_name:
+                                request_params["model"] = endpoint.deployment_name
+                            else:
+                                request_params["model"] = endpoint.model
 
-                        execution_time = time.time() - start_time
-                        extras.duration_sec = execution_time
-
-                        usage = getattr(response, "usage", None)
-
-                        def _extract_usage_value(value: Any, key: str) -> Optional[int]:
-                            if value is None:
-                                return None
-                            if isinstance(value, dict):
-                                maybe = value.get(key)
-                                return int(maybe) if isinstance(maybe, (int, float)) else maybe
-                            maybe_attr = getattr(value, key, None)
-                            return int(maybe_attr) if isinstance(maybe_attr, (int, float)) else maybe_attr
-
-                        extras.prompt_tokens = _extract_usage_value(usage, "prompt_tokens")
-                        extras.completion_tokens = _extract_usage_value(usage, "completion_tokens")
-                        extras.total_tokens = _extract_usage_value(usage, "total_tokens")
-
-                        if self._log_context:
-                            self._log_context.log_resource(
-                                "llm",
-                                "INFO",
-                                ResourceEvent.LLM_REQUEST_COMPLETED.value,
-                                **extras.model_dump(exclude_none=True),
+                            # 在发送前落盘真正的请求参数（包含最终使用的model/deployment_name）
+                            await _dump_json(
+                                "request_params",
+                                {
+                                    "request_params": request_params,
+                                    "request_id": request_id,
+                                    "dump_id": dump_id,
+                                },
                             )
 
-                        stats_entry["successes"] += 1
-                        stats_entry["total_time"] += execution_time
-                        stats_entry["avg_time"] = stats_entry["total_time"] / stats_entry["requests"]
+                            response = await client.chat.completions.create(**request_params)
+                            result = self._convert_response(response)
 
-                        logger.debug(
-                            "LLM request completed on %s in %.3fs (timeout %.0fs)",
-                            endpoint.id,
-                            execution_time,
-                            request_deadline,
-                        )
-                        return result
-
-                    except Exception as exc:
-                        extras.error_type = type(exc).__name__
-                        extras.error = str(exc)
-                        extras.duration_sec = time.time() - start_time
-                        stats_entry["errors"] += 1
-
-                        level = (
-                            "WARNING"
-                            if attempt.retry_state.attempt_number < len(timeout_schedule)
-                            else "ERROR"
-                        )
-                        if self._log_context:
-                            self._log_context.log_resource(
-                                "llm",
-                                level,
-                                ResourceEvent.LLM_REQUEST_FAILED.value,
-                                **extras.model_dump(exclude_none=True),
+                            # 成功后落盘结果
+                            await _dump_json(
+                                "result",
+                                {
+                                    "result": result,
+                                    "request_id": request_id,
+                                    "dump_id": dump_id,
+                                },
                             )
 
-                        if level == "WARNING":
-                            logger.warning(
-                                "LLM request retry %s/%s failed on endpoint %s: %s",
-                                attempt.retry_state.attempt_number,
-                                len(timeout_schedule),
+                            execution_time = time.time() - start_time
+                            extras.duration_sec = execution_time
+
+                            usage = getattr(response, "usage", None)
+
+                            def _extract_usage_value(value: Any, key: str) -> Optional[int]:
+                                if value is None:
+                                    return None
+                                if isinstance(value, dict):
+                                    maybe = value.get(key)
+                                    return int(maybe) if isinstance(maybe, (int, float)) else maybe
+                                maybe_attr = getattr(value, key, None)
+                                return int(maybe_attr) if isinstance(maybe_attr, (int, float)) else maybe_attr
+
+                            extras.prompt_tokens = _extract_usage_value(usage, "prompt_tokens")
+                            extras.completion_tokens = _extract_usage_value(usage, "completion_tokens")
+                            extras.total_tokens = _extract_usage_value(usage, "total_tokens")
+
+                            if self._log_context:
+                                self._log_context.log_resource(
+                                    "llm",
+                                    "INFO",
+                                    ResourceEvent.LLM_REQUEST_COMPLETED.value,
+                                    **extras.model_dump(exclude_none=True),
+                                )
+
+                            stats_entry["successes"] += 1
+                            stats_entry["total_time"] += execution_time
+                            stats_entry["avg_time"] = stats_entry["total_time"] / stats_entry["requests"]
+
+                            logger.debug(
+                                "LLM request completed on %s in %.3fs",
                                 endpoint.id,
-                                exc,
+                                execution_time,
                             )
-                        else:
-                            logger.error(
-                                "LLM request failed on endpoint %s after %s attempts: %s",
-                                endpoint.id,
-                                len(timeout_schedule),
-                                exc,
+                            return result
+
+                        except Exception as exc:
+                            # 记录详细错误与调用栈，便于诊断
+                            extras.error_type = type(exc).__name__
+                            extras.error = str(exc)
+                            extras.error_traceback = traceback.format_exc()
+                            extras.duration_sec = time.time() - start_time
+                            # 失败时落盘错误
+                            await _dump_json(
+                                "error",
+                                {
+                                    "error_message": str(exc),
+                                    "error_type": type(exc).__name__,
+                                    "traceback": extras.error_traceback,
+                                    "request_id": request_id,
+                                    "dump_id": dump_id,
+                                },
                             )
-                        raise
-            except RetryError as retry_error:
-                final_exc = retry_error.last_attempt.exception()
-                if final_exc is None:
-                    final_exc = RuntimeError("LLM request failed without exception detail")
-                raise final_exc
+                            stats_entry["errors"] += 1
+
+                            level = (
+                                "WARNING"
+                                if attempt.retry_state.attempt_number < self._max_retries
+                                else "ERROR"
+                            )
+                            if self._log_context:
+                                self._log_context.log_resource(
+                                    "llm",
+                                    level,
+                                    ResourceEvent.LLM_REQUEST_FAILED.value,
+                                    **extras.model_dump(exclude_none=True),
+                                )
+
+                            if level == "WARNING":
+                                logger.warning(
+                                    "LLM request retry %s/%s failed on endpoint %s: %s",
+                                    attempt.retry_state.attempt_number,
+                                    self._max_retries,
+                                    endpoint.id,
+                                    exc,
+                                    exc_info=exc,
+                                )
+                            else:
+                                logger.error(
+                                    "LLM request failed on endpoint %s after %s attempts: %s",
+                                    endpoint.id,
+                                    self._max_retries,
+                                    exc,
+                                    exc_info=exc,
+                                )
+                            raise
+                except RetryError as retry_error:
+                    final_exc = retry_error.last_attempt.exception()
+                    if final_exc is None:
+                        final_exc = RuntimeError("LLM request failed without exception detail")
+                    # 在最终抛出前记录完整堆栈（提升可观测性）
+                    logger.error(
+                        "LLM request exhausted retries on endpoint %s: %s",
+                        endpoint.id,
+                        final_exc,
+                        exc_info=final_exc,
+                    )
+                    raise final_exc
 
     def _convert_response(self, response) -> Dict[str, Any]:
         """将OpenAI响应转换为标准格式"""
@@ -416,6 +548,28 @@ class LLMManager:
     def get_available_endpoints(self) -> List[str]:
         """获取可用端点列表"""
         return [endpoint.id for endpoint in self.endpoints]
+
+    async def close(self) -> None:
+        """关闭管理器内部资源（共享HTTP客户端与SDK客户端）。"""
+        # 关闭 OpenAI/兼容 客户端
+        for client in list(self.clients.values()):
+            if client is None:
+                continue
+            try:
+                closer = getattr(client, "close", None)
+                if callable(closer):
+                    res = closer()
+                    if asyncio.iscoroutine(res):
+                        await res
+            except Exception:
+                pass
+        # 关闭共享 HTTP 客户端
+        http_client = getattr(self, "_http_client", None)
+        if http_client is not None:
+            try:
+                await http_client.aclose()
+            except Exception:
+                pass
 
 
 class EmbeddingManager:

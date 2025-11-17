@@ -1,0 +1,104 @@
+{
+  "endpoint": {
+    "id": "system_llm",
+    "provider_type": "openai",
+    "base_url": "http://172.31.198.123:4000/",
+    "model": "openai/qwen3-30b",
+    "deployment_name": null,
+    "api_version": null,
+    "timeout": 6000.0,
+    "concurrency": 1000,
+    "api_key": "sk-1234"
+  },
+  "payload": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "您是一位35岁的普通上班族，在一家传统公司做行政工作。您的教育程度一般，对科技了解有限，主要通过社交媒体获取信息。您对这个消息感到困惑和不安，担心AI会影响自己的工作和生活。您说话朴实，更关心实际影响，对技术细节不太理解，但有自己的直觉判断。\n当前类型: office_worker\n请根据你的角色、性格和当前状态来回应指令。\n\n🚨 重要：本次任务需要结构化输出。请在完成推理与行动后，调用 submit_result 工具，在其 result 参数中提交最终JSON结果（仅JSON，不要额外文本）。\n\n你的决策过程必须遵循一个由\"阶段标记\"驱动的线性流程。阶段标记的格式为 `-> STAGE_BEGIN: StageName`。\n\n本次任务的阶段顺序是:\n- Observation: 观察当前情况，收集相关信息\n- Reflection: 反思和分析观察到的信息\n- Planning: 制定行动计划\n- Actions: 执行具体行动\n\n你的回应必须从第一个阶段开始。在每个阶段标记下，完成该阶段的任务。你可以自行决定何时从一个阶段切换到下一个阶段。你的整个回应应该是一个包含这些标记的、连贯的文本块。\n\n- 在 Actions 阶段，你可以调用行动。\n- 如果需要提交结构化结果，你必须调用指定的工具（如finish_instruction）来完成任务。\n- 如果一个阶段没有内容，请直接省略该阶段的标记。\n- 你可以重复、跳跃或返回到之前的阶段，完全根据任务需要决定。"
+      },
+      {
+        "role": "user",
+        "content": "## 相关记忆\\n- TechCorp宣布研发出具备完全自主意识的AI系统，计划3个月内向公众开放。该AI能独立思考、决策和产生原创思维，可能对人类工作产生重大影响。我作为行政人员，对此感到极度不安，担心失业。\\n- 执行指令: 你现在与一位配对伙伴进行一对一讨论。基于你对AI自主意识消息的反应，请与伙伴分享你的详细想法，并认真听取对方的观点。你们可以讨论：1）这个技术发展的可能性，2）对社会的影响，3）各自的担忧或期待，4）可能的应对方式。请保持开放和尊重的态度，深入探讨这个话题。. 结果: \\n- 执行指令: 重磅消息：全球科技巨头TechCorp今日宣布成功研发出具备完全自主意识的AI系统！该系统能够独立思考、决策和产生原创思维，并计划在3个月内向全球公众开放使用。这一历史性突破将彻底改变人类与AI的关系。请用几句话表达你对这个消息的第一反应。. 结果: \\n- 执行指令: 现在与新的配对伙伴进行第二轮讨论。基于之前的讨论经验，请分享你对这个AI消息的更深层次思考，包括：1）这种技术可能带来的具体风险和机遇，2）我们应该如何准备或应对，3）你个人可能会采取什么行动。同时，请认真听取伙伴的观点，寻找共识点或分歧点。. 结果: \\n\\n## 任务\\n经过两轮讨论，请给出你的最终观点：1）你对自主意识AI技术的总体评价（支持/反对/中立），2）你认为社会应该如何应对这个发展，3）你个人在未来3个月内可能会采取什么具体行动，4）你对其他参与者的观点有什么总体印象。请用数字1-10评价你的确信程度（1=非常不确定，10=非常确定）。"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "recall",
+          "description": "Retrieve relevant memories",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Search query"
+              },
+              "top_k": {
+                "type": "integer",
+                "description": "Number of results",
+                "default": 5
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_result",
+          "description": "【必须调用】提交结构化结果以完成本次指令。请在 result 字段中提供完整的结构化JSON。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "object",
+                "properties": {
+                  "final_stance": {
+                    "type": "string",
+                    "description": "最终立场"
+                  },
+                  "social_recommendation": {
+                    "type": "string",
+                    "description": "社会应对建议"
+                  },
+                  "personal_action": {
+                    "type": "string",
+                    "description": "个人行动计划"
+                  },
+                  "peer_impression": {
+                    "type": "string",
+                    "description": "对他人观点的印象"
+                  },
+                  "confidence_level": {
+                    "type": "number",
+                    "description": "确信程度(1-10)"
+                  },
+                  "emotional_trajectory": {
+                    "type": "string",
+                    "description": "情绪变化轨迹"
+                  }
+                },
+                "required": [
+                  "final_stance",
+                  "confidence_level"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  },
+  "request_id": "llm_c5442b62",
+  "dump_id": "1763355878850-5c43a45c"
+}

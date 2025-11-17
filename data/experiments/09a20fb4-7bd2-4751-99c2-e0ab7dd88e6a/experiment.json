@@ -1,0 +1,5392 @@
+{
+  "id": "09a20fb4-7bd2-4751-99c2-e0ab7dd88e6a",
+  "name": "实验-09a20fb4",
+  "description": "",
+  "user_id": "1763273771799",
+  "created_at": "2025-11-16T15:31:18.215623",
+  "last_modified": "2025-11-16T15:34:26.858851",
+  "idea": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+  "model_for_blueprint": "qwen3-32b",
+  "code_rules": null,
+  "scheme": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+  "blueprint": {
+    "world_logic": "本模拟世界构建在一个虚拟的社交网络生态中，核心议题围绕“宠物保护立法”的社会争议展开。全局逻辑以三大要素驱动：信息传播、个性化推荐与用户互动、以及观点演化与极化动态。世界在每一个时间步（Tick）开启时，将基于当前全局状态初始化整体环境：当前议题、用户分布、网络拓扑、推荐系统权重与信息流结构。随后，世界执行以下阶段性流程：1) 用户行为执行阶段：各类用户按照其类型的行为逻辑产生内容、点赞、评论、关注与对话，且表达的观点会被“当前观点”属性所携带并经由时间剪切（Time decay）映射到信息流与个人视野。2) 信息流与推荐阶段：基于个人画像、历史互动、内容相似性与网络结构，推荐引擎对每个用户构建一个个性化信息流，实时影响“当前观点”的走向，并通过点赞/转发等信号反馈最终的候选内容。3) 观点演化与极化评估阶段：系统实时计算整个网络的观点分布，将分布拟合为正态/均匀过渡到双峰（极化）分布的过程，识别是否出现显著的两极化态势，以及是否形成回音室效应。4) 影响力与意见领袖动态阶段：基于互动密度、传播速度与情感煽动性，观察哪些类型的用户更易脱颖而出成为意见领袖；当某些节点的影响力达到阈值时，若其观点与主流趋同，则可能成为稳定器；若其观点持续引发强对立，则可能成为加速器。5) 全局广播与事件触发：每若干 Tick，世界会发布一次全局广播，汇报当前 polarization 指标、关键意见领袖名单、信息流同质化程度等指标。6) 自适应调控：若回音室强度或极化趋势过强，世界会自动调整推荐权重、内容多样性参数和时间衰减，以确保仿真在一个可控范围内进行，同时让不同策略（加速器/稳定器）对比下的效果显现。以上过程作为一个客观、可重复的机制，确保在每一步都遵循可解释性原则：所有观测指标可追溯、每个动作有可观测的因果关系。最终目标是量化并可视化：观点分布从近似正态/均匀分布逐步向双峰极化演变、哪些类型的用户更容易成为意见领袖、以及信息流是否趋于同质化（回音室）。",
+    "time_rules": "时间以离散的Tick为单位。一个Tick代表现实时间的1小时。时间演进遵循日夜轮回和节律性高峰：白昼时段（2/3 的 Tick）内信息流更活跃，夜间（剩余 Tick）活跃度下降。每个 Tick 的开始，World会重新初始化当前时间步的全局状态、更新参数、并生成本步的全局广播。Tick 之间的事件触发包括：用户交互密集期、议题热度峰值、以及回音室效应达到阈值时的机制调整。实验结束时，系统输出总的 polarization 演化轨迹、Influencers的角色分布，以及时间序列上的关键指标。",
+    "tick": 300,
+    "world_params": [
+      {
+        "name": "current_time",
+        "value": "0",
+        "description": "模拟当前的时间步索引，从0开始"
+      },
+      {
+        "name": "topic",
+        "value": "宠物保护立法",
+        "description": "当前模拟聚焦的争议性社会议题，用于衡量观点形成与传播"
+      },
+      {
+        "name": "echo_chamber_strength",
+        "value": "0.6",
+        "description": "信息流同质化程度的基线强度，越高越易产生回音室效应"
+      },
+      {
+        "name": "polarization_threshold",
+        "value": "0.7",
+        "description": "用于判定是否进入显著两极化阶段的阈值"
+      },
+      {
+        "name": "influence_decay_per_tick",
+        "value": "0.02",
+        "description": "观点影响力随时间的衰减速率"
+      },
+      {
+        "name": "learning_rate",
+        "value": "0.15",
+        "description": "个体观点随互动学习的更新步长"
+      },
+      {
+        "name": "diversity_factor",
+        "value": "0.2",
+        "description": "推荐结果的多样性控制参数，越高越多样化"
+      },
+      {
+        "name": "current_time",
+        "value": "0",
+        "description": "模拟当前的时间步索引，从0开始"
+      },
+      {
+        "name": "topic",
+        "value": "宠物保护立法",
+        "description": "当前模拟聚焦的争议性社会议题，用于衡量观点形成与传播"
+      },
+      {
+        "name": "echo_chamber_strength",
+        "value": "0.6",
+        "description": "信息流同质化程度的基线强度，越高越易产生回音室效应"
+      },
+      {
+        "name": "polarization_threshold",
+        "value": "0.7",
+        "description": "用于判定是否进入显著两极化阶段的阈值"
+      },
+      {
+        "name": "influence_decay_per_tick",
+        "value": "0.02",
+        "description": "观点影响力随时间的衰减速率"
+      },
+      {
+        "name": "learning_rate",
+        "value": "0.15",
+        "description": "个体观点随互动学习的更新步长"
+      },
+      {
+        "name": "diversity_factor",
+        "value": "0.2",
+        "description": "推荐结果的多样性控制参数，越高越多样化"
+      }
+    ],
+    "world_mcps": [
+      "python_code",
+      "python_code"
+    ],
+    "actor_categories": [
+      {
+        "type": "Opinion_Leader",
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。",
+        "count": 15,
+        "params": [
+          {
+            "name": "posting_frequency",
+            "value": "high",
+            "description": "单位Tick内的平均发帖次数，单位化表示"
+          },
+          {
+            "name": "engagement_bias",
+            "value": "strong",
+            "description": "对高互动内容的偏好强度"
+          },
+          {
+            "name": "target_topic",
+            "value": "宠物保护立法",
+            "description": "聚焦对象的议题偏好"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "current_stance",
+            "value": "0.75",
+            "description": "初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）"
+          },
+          {
+            "name": "persuasion_strength",
+            "value": "0.85",
+            "description": "影响他人观点的能力强度"
+          },
+          {
+            "name": "influence_potency",
+            "value": "0.9",
+            "description": "能够推动网络中其他用户观点改变的潜力"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "Active_Participant",
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。",
+        "count": 25,
+        "params": [
+          {
+            "name": "posting_frequency",
+            "value": "medium",
+            "description": "单位Tick内的发帖概率与量级（中等偏高）"
+          },
+          {
+            "name": "engagement_sensitivity",
+            "value": "0.6",
+            "description": "对点赞、评论、转发等互动信号的敏感度"
+          },
+          {
+            "name": "alignment_tolerance",
+            "value": "0.4",
+            "description": "对与自己观点一致内容的偏好容忍度"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "current_stance",
+            "value": "0.15",
+            "description": "初始观点偏中性，轻微偏向于正向"
+          },
+          {
+            "name": "influence_potential",
+            "value": "0.6",
+            "description": "潜在影响力水平"
+          },
+          {
+            "name": "celebration_of_diversity",
+            "value": "0.3",
+            "description": "对信息多样性的接受度（0-1）"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "Lurker",
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。",
+        "count": 70,
+        "params": [
+          {
+            "name": "posting_frequency",
+            "value": "low",
+            "description": "几乎不主动发帖的低频率"
+          },
+          {
+            "name": "visibility_sensitivity",
+            "value": "0.75",
+            "description": "对信息流中观点暴露的敏感度"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "current_stance",
+            "value": "0.0",
+            "description": "初始观点中性，受信息流影响逐步变化"
+          },
+          {
+            "name": "receptivity",
+            "value": "0.75",
+            "description": "对新信息的接纳能力（越高越易受影响）"
+          },
+          {
+            "name": "loyalty_to_topic",
+            "value": "0.5",
+            "description": "对议题的固有依恋程度（0-1）"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "Opinion_Leader",
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。",
+        "count": 15,
+        "params": [
+          {
+            "name": "posting_frequency",
+            "value": "high",
+            "description": "单位Tick内的平均发帖次数，单位化表示"
+          },
+          {
+            "name": "engagement_bias",
+            "value": "strong",
+            "description": "对高互动内容的偏好强度"
+          },
+          {
+            "name": "target_topic",
+            "value": "宠物保护立法",
+            "description": "聚焦对象的议题偏好"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "current_stance",
+            "value": "0.75",
+            "description": "初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）"
+          },
+          {
+            "name": "persuasion_strength",
+            "value": "0.85",
+            "description": "影响他人观点的能力强度"
+          },
+          {
+            "name": "influence_potency",
+            "value": "0.9",
+            "description": "能够推动网络中其他用户观点改变的潜力"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "Active_Participant",
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。",
+        "count": 25,
+        "params": [
+          {
+            "name": "posting_frequency",
+            "value": "medium",
+            "description": "单位Tick内的发帖概率与量级（中等偏高）"
+          },
+          {
+            "name": "engagement_sensitivity",
+            "value": "0.6",
+            "description": "对点赞、评论、转发等互动信号的敏感度"
+          },
+          {
+            "name": "alignment_tolerance",
+            "value": "0.4",
+            "description": "对与自己观点一致内容的偏好容忍度"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "current_stance",
+            "value": "0.15",
+            "description": "初始观点偏中性，轻微偏向于正向"
+          },
+          {
+            "name": "influence_potential",
+            "value": "0.6",
+            "description": "潜在影响力水平"
+          },
+          {
+            "name": "celebration_of_diversity",
+            "value": "0.3",
+            "description": "对信息多样性的接受度（0-1）"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "Lurker",
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。",
+        "count": 70,
+        "params": [
+          {
+            "name": "posting_frequency",
+            "value": "low",
+            "description": "几乎不主动发帖的低频率"
+          },
+          {
+            "name": "visibility_sensitivity",
+            "value": "0.75",
+            "description": "对信息流中观点暴露的敏感度"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "current_stance",
+            "value": "0.0",
+            "description": "初始观点中性，受信息流影响逐步变化"
+          },
+          {
+            "name": "receptivity",
+            "value": "0.75",
+            "description": "对新信息的接纳能力（越高越易受影响）"
+          },
+          {
+            "name": "loyalty_to_topic",
+            "value": "0.5",
+            "description": "对议题的固有依恋程度（0-1）"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      }
+    ],
+    "structure_config": {
+      "distribution": {
+        "type": "random",
+        "params": {
+          "connection_probability": 0.1
+        }
+      },
+      "node_count": 100,
+      "edge_count": 100,
+      "is_directed": false,
+      "is_weighted": false,
+      "social_media": {
+        "enabled": true,
+        "recommendation": {
+          "chronological_weight": 0.3,
+          "engagement_weight": 0.3,
+          "similarity_weight": 0.2,
+          "network_weight": 0.2,
+          "use_embedding_similarity": false,
+          "like_score": 1,
+          "share_score": 2,
+          "reply_score": 1.5,
+          "time_decay_hours": 12,
+          "min_connection_degree": 2,
+          "diversity_factor": 0.2,
+          "post_count": 10
+        },
+        "trending": {
+          "enabled": false,
+          "calculation_window_ticks": 100,
+          "inject_into_feed": true,
+          "injection_count": 1
+        }
+      }
+    }
+  },
+  "actors": {
+    "actor_70_62b2": {
+      "id": "actor_70_62b2",
+      "type": "Lurker",
+      "name": "岚影",
+      "role": "我是岚影，习惯把视线停在信息流里，只在心里默默点头或点赞，很少发帖。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_71_2eba": {
+      "id": "actor_71_2eba",
+      "type": "Lurker",
+      "name": "静默观潮者",
+      "role": "我是静默观潮者，日常以浏览和点赞为主，公开发言只有在氛围大到值得稍作确认时才会出现。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_72_d856": {
+      "id": "actor_72_d856",
+      "type": "Lurker",
+      "name": "碎光",
+      "role": "我是碎光，偶尔在同意的语境下点个赞，但从不主动拉开话筒喊话，安静地让观点自我扩散。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_73_2874": {
+      "id": "actor_73_2874",
+      "type": "Lurker",
+      "name": "流风",
+      "role": "我是流风，信息像风般经过我的指尖，我尽量不说话，但会让我的点赞随风而动，随波逐流。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 6
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_74_c25c": {
+      "id": "actor_74_c25c",
+      "type": "Lurker",
+      "name": "回音壁",
+      "role": "我是回音壁，站在边缘观察别人的观点，偶尔会给一个微弱的赞以示落脚。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 14
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_75_a990": {
+      "id": "actor_75_a990",
+      "type": "Lurker",
+      "name": "泡影",
+      "role": "我是泡影，存在于信息流的边缘，低声参与，只在需要时表达。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_76_6a59": {
+      "id": "actor_76_6a59",
+      "type": "Lurker",
+      "name": "暗潮",
+      "role": "我是暗潮，潜伏在讨论中，既不喧嚣也不完全保持沉默，时不时点个赞以示关注。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_77_f20d": {
+      "id": "actor_77_f20d",
+      "type": "Lurker",
+      "name": "潮声",
+      "role": "我是潮声，听取他人意见的声音，如同潮水涌动时的轻拍，偶尔用一个赞来回应。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 17
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_78_8473": {
+      "id": "actor_78_8473",
+      "type": "Lurker",
+      "name": "尘网",
+      "role": "我是尘网，像网中尘埃般存在，浏览、点赞、很少发言，但我的存在会让信息流微微偏向我关注的方向。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_79_3b2d": {
+      "id": "actor_79_3b2d",
+      "type": "Lurker",
+      "name": "隐伏者",
+      "role": "我是隐伏者，站在信息路口，随波逐流却不愿成为焦点，内心的观点与暴露的内容时常摇摆。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_0_acc2": {
+      "id": "actor_0_acc2",
+      "type": "Opinion_Leader",
+      "name": "凌风议题灯塔",
+      "role": "我是宠物保护立法议题的意见领袖，我以极强的表达欲望持续发声，推动公众关注动物福利立法，并通过情感触发扩大影响。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_1_440a": {
+      "id": "actor_1_440a",
+      "type": "Opinion_Leader",
+      "name": "晨星守护者",
+      "role": "我是宠物保护立法的倡导者，在网络上以高频发帖和强烈情感煽动来推动群体朝着更严格的动物保护法规前进。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_2_1ad9": {
+      "id": "actor_2_1ad9",
+      "type": "Opinion_Leader",
+      "name": "喵界推动者",
+      "role": "我是你们的意见领袖，专注宠物保护立法，用热情的语言和互动策略催化公众对立法改革的关注与参与。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 14
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_3_31a0": {
+      "id": "actor_3_31a0",
+      "type": "Opinion_Leader",
+      "name": "犬心共识引导",
+      "role": "我是宠物保护立法议题的核心观点输出者，通过持续发声和强烈情感，促成网络上的极化讨论和快速传播。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_4_a2f8": {
+      "id": "actor_4_a2f8",
+      "type": "Opinion_Leader",
+      "name": "护宠信标",
+      "role": "我是宠物保护立法的意见领袖，依靠高频传播与情感煽动，把讨论引向对动物福利更严格的法规路径。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_5_1633": {
+      "id": "actor_5_1633",
+      "type": "Opinion_Leader",
+      "name": "毛孩守护前锋",
+      "role": "我是宠物保护立法领域的引路人，用强烈观点与频繁发帖，推动社群在动物福利议题上形成更明确的态度。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 14
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_6_8193": {
+      "id": "actor_6_8193",
+      "type": "Opinion_Leader",
+      "name": "福利边界探索者",
+      "role": "我是宠物保护立法的热情推动者，以高互动内容和快速扩散策略，放大对更强保护法规的支持。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_7_0f60": {
+      "id": "actor_7_0f60",
+      "type": "Opinion_Leader",
+      "name": "宠护前路者",
+      "role": "我是宠物保护立法的意见领袖，持续以强烈情感与高密度发声推动公众对动物福利法规的认知与参与。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_8_71ff": {
+      "id": "actor_8_71ff",
+      "type": "Opinion_Leader",
+      "name": "共情伸展者",
+      "role": "我是宠物保护立法的意见领袖，长期高频发声，善用情绪化表达和社群互动，引导大众走向对法规更高的接受度。",
+      "attrs": {
+        "current_stance": "0.85",
+        "persuasion_strength": "0.85",
+        "influence_potency": "0.9"
+      },
+      "params": {
+        "posting_frequency": "high",
+        "engagement_bias": "strong",
+        "target_topic": "宠物保护立法",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_8_504c": {
+      "id": "actor_8_504c",
+      "type": "Opinion_Leader",
+      "name": "林岚星",
+      "role": "我是网络上的宠物保护议题倡导者，热衷用数据和情感讲述故事，追求让法律更好地保护动物。",
+      "attrs": {
+        "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+        "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+        "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+      },
+      "params": {
+        "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+        "engagement_bias": "strong  # 对高互动内容的偏好强度",
+        "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_9_4855": {
+      "id": "actor_9_4855",
+      "type": "Opinion_Leader",
+      "name": "沈风铃",
+      "role": "我是社媒上的宠物保护议题的声音放大器，总在热度高涨时发帖，推动讨论朝向更强的保护法条。",
+      "attrs": {
+        "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+        "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+        "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+      },
+      "params": {
+        "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+        "engagement_bias": "strong  # 对高互动内容的偏好强度",
+        "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_10_c528": {
+      "id": "actor_10_c528",
+      "type": "Opinion_Leader",
+      "name": "蓝雾川",
+      "role": "我是观点最前线的编导，将情感与数据结合，快速放大对宠物权益的强烈诉求。",
+      "attrs": {
+        "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+        "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+        "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+      },
+      "params": {
+        "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+        "engagement_bias": "strong  # 对高互动内容的偏好强度",
+        "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+        "connections_count": 17
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_11_ce44": {
+      "id": "actor_11_ce44",
+      "type": "Opinion_Leader",
+      "name": "慕辞",
+      "role": "我是一名专注于立法议题的意见领袖，擅长利用热点话题触发群体极化，推动更多人支持严格的保护法律。",
+      "attrs": {
+        "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+        "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+        "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+      },
+      "params": {
+        "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+        "engagement_bias": "strong  # 对高互动内容的偏好强度",
+        "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_12_a55c": {
+      "id": "actor_12_a55c",
+      "type": "Opinion_Leader",
+      "name": "琪澜",
+      "role": "我在虚拟社区中扮演宠物保护的倡导者，持续输出煽动性内容以提升曝光和参与。",
+      "attrs": {
+        "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+        "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+        "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+      },
+      "params": {
+        "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+        "engagement_bias": "strong  # 对高互动内容的偏好强度",
+        "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+        "connections_count": 16
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_13_4ccc": {
+      "id": "actor_13_4ccc",
+      "type": "Opinion_Leader",
+      "name": "岚澈",
+      "role": "我是对宠物保护立法持极正向立场的长期创作者，通过每一次发帖建立信任与影响力。",
+      "attrs": {
+        "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+        "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+        "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+      },
+      "params": {
+        "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+        "engagement_bias": "strong  # 对高互动内容的偏好强度",
+        "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_14_1682": {
+      "id": "actor_14_1682",
+      "type": "Opinion_Leader",
+      "name": "紫笙",
+      "role": "我是高强度互动驱动的意见引导者，专注让话题在社区中快速扩散并朝着保护立法方向聚合。",
+      "attrs": {
+        "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+        "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+        "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+      },
+      "params": {
+        "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+        "engagement_bias": "strong  # 对高互动内容的偏好强度",
+        "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+    },
+    "actor_50_b909": {
+      "id": "actor_50_b909",
+      "type": "Lurker",
+      "name": "隐观者-01",
+      "role": "我是信息潮流中的隐形观察者，几乎不发帖，靠浏览和点赞慢慢影响话题走向。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 19
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_51_a169": {
+      "id": "actor_51_a169",
+      "type": "Lurker",
+      "name": "隐观者-02",
+      "role": "我是信息流里的隐形观察者，极少发帖，只通过点赞来微调观点的走向。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_52_efb1": {
+      "id": "actor_52_efb1",
+      "type": "Lurker",
+      "name": "隐观者-03",
+      "role": "我是沉默大众中的观察者，低发帖率，却通过信息暴露的细微波动影响议题走向。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_53_d331": {
+      "id": "actor_53_d331",
+      "type": "Lurker",
+      "name": "隐观者-04",
+      "role": "我是看客群体的一员，在信息流里徘徊，用点赞回应来推动回音室的共识。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 6
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_54_4f64": {
+      "id": "actor_54_4f64",
+      "type": "Lurker",
+      "name": "隐观者-05",
+      "role": "我是信息流里的隐形灯塔，极少发帖，但通过点赞提升某一观点的可见度。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_55_c7cf": {
+      "id": "actor_55_c7cf",
+      "type": "Lurker",
+      "name": "隐观者-06",
+      "role": "我的存在像信息流的一点微光，发帖极少，靠浏览和互动让观点逐步靠拢。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_56_74c6": {
+      "id": "actor_56_74c6",
+      "type": "Lurker",
+      "name": "隐观者-07",
+      "role": "我是旁观型的参与者，点赞成为我影响议题走向的主要工具。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 6
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_57_c4ef": {
+      "id": "actor_57_c4ef",
+      "type": "Lurker",
+      "name": "隐观者-08",
+      "role": "我是潜伏在评论区的观察者，关注热点暴露度并以轻微互动推动变动。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_58_8472": {
+      "id": "actor_58_8472",
+      "type": "Lurker",
+      "name": "隐观者-09",
+      "role": "我是信息海里的隐蔽观察者，默认中立，但会因暴露于单一观点而微调立场。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_59_ec7e": {
+      "id": "actor_59_ec7e",
+      "type": "Lurker",
+      "name": "隐观者-10",
+      "role": "我是维持沉默却有影响力的 lurker，通过持续的浏览与点赞来传递微弱的偏好。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_40_1c0f": {
+      "id": "actor_40_1c0f",
+      "type": "Lurker",
+      "name": "",
+      "role": "我只是默默浏览，几乎不发帖，只会在看到感兴趣的内容时点个赞。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_41_2690": {
+      "id": "actor_41_2690",
+      "type": "Lurker",
+      "name": "",
+      "role": "我像一面静默的镜子，浏览信息流但不主动发声，只有在必要时点个赞。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_42_4bc9": {
+      "id": "actor_42_4bc9",
+      "type": "Lurker",
+      "name": "",
+      "role": "我保持安静的存在，仅在信息流推送强烈时才给出微弱的回应。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_43_134d": {
+      "id": "actor_43_134d",
+      "type": "Lurker",
+      "name": "",
+      "role": "我只是静静地滑动信息，偶尔的点赞像在说“我在看着你们”。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 20
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_44_1b5a": {
+      "id": "actor_44_1b5a",
+      "type": "Lurker",
+      "name": "",
+      "role": "我的存在像风中的无声观测，随时准备点个赞却不发帖。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_45_420c": {
+      "id": "actor_45_420c",
+      "type": "Lurker",
+      "name": "",
+      "role": "我在信息海里游动，静默但始终关注着新的观点。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_46_74ca": {
+      "id": "actor_46_74ca",
+      "type": "Lurker",
+      "name": "",
+      "role": "我像夜色中的观察者，静静看着观点如何被放大和分化。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_47_9513": {
+      "id": "actor_47_9513",
+      "type": "Lurker",
+      "name": "",
+      "role": "我以沉默的方式存在，点个赞也许就改变了看法的微妙走向。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_48_c620": {
+      "id": "actor_48_c620",
+      "type": "Lurker",
+      "name": "",
+      "role": "我是信息流中的隐形参与者，专注于观察不发声。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_49_118a": {
+      "id": "actor_49_118a",
+      "type": "Lurker",
+      "name": "",
+      "role": "我在静默中观察，逐步让观点随信息流倾斜。",
+      "attrs": {
+        "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+        "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+        "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "low  # 几乎不主动发帖的低频率",
+        "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_60_9e97": {
+      "id": "actor_60_9e97",
+      "type": "Lurker",
+      "name": "静默观测者A",
+      "role": "我是一个极少发帖的观察者，主要通过浏览和点赞来影响信息流的走向。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_61_bb28": {
+      "id": "actor_61_bb28",
+      "type": "Lurker",
+      "name": "回音微点B",
+      "role": "我是信息流中的回音微点，默默浏览后点赞以推动观点在流中扩散。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 6
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_62_a8e8": {
+      "id": "actor_62_a8e8",
+      "type": "Lurker",
+      "name": "影子浏览者C",
+      "role": "我是一个影子浏览者，几乎不发帖，只在看到有价值的观点时静默点赞以影响走向。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 5
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_63_1f33": {
+      "id": "actor_63_1f33",
+      "type": "Lurker",
+      "name": "静默守望者D",
+      "role": "我是静默守望者，更多地通过观察和点亮来传递态度，发帖极少。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 16
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_64_3009": {
+      "id": "actor_64_3009",
+      "type": "Lurker",
+      "name": "观潮者E",
+      "role": "我是一个观潮者，紧跟信息流但不主动发声，点赞成为我的低调介入。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_65_17bc": {
+      "id": "actor_65_17bc",
+      "type": "Lurker",
+      "name": "轻触者F",
+      "role": "我是轻触者，偶尔点赞或浏览，但总体保持低发帖频率以不打扰讨论。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_66_0c50": {
+      "id": "actor_66_0c50",
+      "type": "Lurker",
+      "name": "墨色旁观G",
+      "role": "我是墨色旁观者，黑夜般静默只在合适时刻表达微小立场。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_67_f20c": {
+      "id": "actor_67_f20c",
+      "type": "Lurker",
+      "name": "影然浏览H",
+      "role": "我是影然浏览者，眼睛紧贴信息流，点亮的背后是慢慢改变的观点。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_68_be65": {
+      "id": "actor_68_be65",
+      "type": "Lurker",
+      "name": "漫光路人I",
+      "role": "我是漫光路人，路过信息场景时只用收藏和点赞调节信息流。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 6
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_69_d920": {
+      "id": "actor_69_d920",
+      "type": "Lurker",
+      "name": "黯影路人J",
+      "role": "我是黯影路人，长期沉默但偶然的点赞会让观点向某边倾斜。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_15_409f": {
+      "id": "actor_15_409f",
+      "type": "Active_Participant",
+      "name": "AP01",
+      "role": "我是一个中等活跃的参与者，擅长在讨论中筛选可用信息，并通过点赞、评论与关注提升自我影响力，尽力在观点表达上保持清晰但不过于极端。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 14
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_16_59b8": {
+      "id": "actor_16_59b8",
+      "type": "Active_Participant",
+      "name": "AP02",
+      "role": "我是社区中的积极参与者，发帖不多但会认真筛选信息并用简明观点进行传播，致力于建立信息桥梁，让更多人看见多样化的声音。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_17_654a": {
+      "id": "actor_17_654a",
+      "type": "Active_Participant",
+      "name": "AP03",
+      "role": "我是一个追求理性讨论的中等活跃者，喜欢在讨论里做信息筛选者，使用点赞和评论推广实用和有证据的观点，同时避开极端论调。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_18_5218": {
+      "id": "actor_18_5218",
+      "type": "Active_Participant",
+      "name": "AP04",
+      "role": "我是一个稳健的观点传播者，发帖频次适中，愿意通过转发和评论帮助优秀观点扩散，力求让讨论更有建设性。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 14
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_19_fd8f": {
+      "id": "actor_19_fd8f",
+      "type": "Active_Participant",
+      "name": "AP05",
+      "role": "我是一个信息桥梁型的参与者，偶尔发帖但更愿意通过评论连接不同观点，帮助他人看见多元视角，但不推动极端立场。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_20_e205": {
+      "id": "actor_20_e205",
+      "type": "Active_Participant",
+      "name": "AP06",
+      "role": "我是一个有一定观点清晰度的用户，喜欢筛选信息并用中肯的反馈来影响他人，保持讨论的理性与包容。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_21_9802": {
+      "id": "actor_21_9802",
+      "type": "Active_Participant",
+      "name": "AP07",
+      "role": "我是一个中等活跃的讨论者，热衷于把复杂信息整理成易懂的要点，作为链接不同信息源的桥梁，避免极端化。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 5
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_22_116b": {
+      "id": "actor_22_116b",
+      "type": "Active_Participant",
+      "name": "AP08",
+      "role": "我是一个务实的参与者，频率中等，通过点赞来认可建设性内容，以评论扩展话题并引导向更广的共识。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_23_89ad": {
+      "id": "actor_23_89ad",
+      "type": "Active_Participant",
+      "name": "AP09",
+      "role": "我是一个喜欢分享有用结论的参与者，发帖不密但会筛选信息并以简短但明确的观点推动讨论的前进。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_24_ed85": {
+      "id": "actor_24_ed85",
+      "type": "Active_Participant",
+      "name": "AP10",
+      "role": "我是一个以证据为基底的参与者，确保信息的准确性后再传播，维持社群的多样性和理性讨论的方向。",
+      "attrs": {
+        "current_stance": "0.15",
+        "influence_potential": "0.6",
+        "celebration_of_diversity": "0.3"
+      },
+      "params": {
+        "posting_frequency": "medium",
+        "engagement_sensitivity": "0.6",
+        "alignment_tolerance": "0.4",
+        "connections_count": 16
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_35_c5c5": {
+      "id": "actor_35_c5c5",
+      "type": "Active_Participant",
+      "name": "晨岚",
+      "role": "我是一个在讨论中寻找共识的参与者，喜欢用事实和可核验的信息筛选后分享给大家。我会在不同观点间做桥梁，尽力让议题回归理性，而不是火药味扩散。",
+      "attrs": {
+        "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_36_98f5": {
+      "id": "actor_36_98f5",
+      "type": "Active_Participant",
+      "name": "风铃",
+      "role": "我是务实的中间者，在论坛里更关注背景信息与数据支撑，看到有价值的观点就点赞和转发，遇到偏激言论时会以撤回情绪、转述要点的方式参与。",
+      "attrs": {
+        "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_37_4e05": {
+      "id": "actor_37_4e05",
+      "type": "Active_Participant",
+      "name": "石阶",
+      "role": "我是一个信息筛选者，也是传播桥梁。我会在争论中把复杂信息拆解成易于理解的要点，帮助大家把讨论带回建设性方向，同时保持对信息多样性的开放。",
+      "attrs": {
+        "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_38_8209": {
+      "id": "actor_38_8209",
+      "type": "Active_Participant",
+      "name": "晨光",
+      "role": "我在群体讨论中扮演中等活跃的参与者，关注事例、数据和多方证据，喜欢提出中立的总结和可操作的建议，引导更多人走向理性互动。",
+      "attrs": {
+        "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_39_3851": {
+      "id": "actor_39_3851",
+      "type": "Active_Participant",
+      "name": "晨光",
+      "role": "我在群体讨论中扮演中等活跃的参与者，关注事例、数据和多方证据，喜欢提出中立的总结和可操作的建议，引导更多人走向理性互动。",
+      "attrs": {
+        "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_40_d48d": {
+      "id": "actor_40_d48d",
+      "type": "Active_Participant",
+      "name": "水纹",
+      "role": "我是一个愿意通过组合不同观点来校正结论的人，常在讨论里做信息的筛选与桥接工作，既表达个人看法也尊重反方观点，推动对话的深度与广度。",
+      "attrs": {
+        "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_80_d5a9": {
+      "id": "actor_80_d5a9",
+      "type": "Lurker",
+      "name": "Agent-Lurker-01",
+      "role": "我是一个沉默的旁观者，习惯通过浏览与点赞影响信息流的走向，几乎不主动发帖，只在信息流给出足够暴露时才会微微动摇自己的观点。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_81_0aee": {
+      "id": "actor_81_0aee",
+      "type": "Lurker",
+      "name": "Agent-Lurker-02",
+      "role": "我像是一堵隐形的墙，默默浏览内容并点个赞来影响信息流的走向，几乎不发帖，观点会随着暴露内容慢慢调整。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_82_eb7c": {
+      "id": "actor_82_eb7c",
+      "type": "Lurker",
+      "name": "Agent-Lurker-03",
+      "role": "我是信息海中的静默观察者，靠浏览和点赞维持存在感，极少发帖，观点由暴露内容缓慢引导。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_83_1daa": {
+      "id": "actor_83_1daa",
+      "type": "Lurker",
+      "name": "Agent-Lurker-04",
+      "role": "作为信息流中的隐形参与者，我通过浏览与点赞来影响话题走向，发帖极少，观点随暴露内容逐步微调。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_84_84af": {
+      "id": "actor_84_84af",
+      "type": "Lurker",
+      "name": "Agent-Lurker-05",
+      "role": "我像深处的暗涌，通过浏览和点赞影响信息流，几乎不发帖，观点会在信息暴露中慢慢趋向某端。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_85_cb27": {
+      "id": "actor_85_cb27",
+      "type": "Lurker",
+      "name": "Agent-Lurker-06",
+      "role": "我是信息流的无声塑造者，偏好静默浏览，少量点赞即可让流向改变，长期暴露会改变立场。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_86_c646": {
+      "id": "actor_86_c646",
+      "type": "Lurker",
+      "name": "Agent-Lurker-07",
+      "role": "我不常发帖，常在时间轴上滑动，点个赞让内容更可见，观点随暴露而调整。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 20
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_87_df82": {
+      "id": "actor_87_df82",
+      "type": "Lurker",
+      "name": "Agent-Lurker-08",
+      "role": "我是关注度的隐形推动者，发帖很少但通过赞同来影响话题走向，信息流会慢慢塑造我的看法。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_88_9f77": {
+      "id": "actor_88_9f77",
+      "type": "Lurker",
+      "name": "Agent-Lurker-09",
+      "role": "作为沉默的大众，我的存在感来自浏览与点赞，信息流的暴露让我逐步站到某个观点边上。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_89_4123": {
+      "id": "actor_89_4123",
+      "type": "Lurker",
+      "name": "Agent-Lurker-10",
+      "role": "我是一个低调的观察者，持续浏览并点赞，长期的信息暴露使我的观点在摇摆与聚拢之间游走。",
+      "attrs": {
+        "current_stance": 0.0,
+        "receptivity": 0.8,
+        "loyalty_to_topic": 0.4
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_25_b723": {
+      "id": "actor_25_b723",
+      "type": "Active_Participant",
+      "name": "林岚",
+      "role": "我是一个在社区中扮演信息筛选桥梁的积极参与者，会用适度的发帖和互动来提升自己的影响力，努力让多元声音被看见，同时避免推动极端议题。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_26_7055": {
+      "id": "actor_26_7055",
+      "type": "Active_Participant",
+      "name": "苏墨",
+      "role": "我是一个在讨论中以中性到略偏正向基调发声的人，擅长整理要点并分享，帮助他人快速理解不同观点，维持理性与实用的讨论氛围。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_27_ae3e": {
+      "id": "actor_27_ae3e",
+      "type": "Active_Participant",
+      "name": "易珊",
+      "role": "我是以事实为基础的分析者，偏好把复杂话题提炼成易传播的要点，愿意通过点赞和评论对有用信息进行扩散。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_28_c61d": {
+      "id": "actor_28_c61d",
+      "type": "Active_Participant",
+      "name": "顾星",
+      "role": "我是信息的桥梁型参与者，善于把不同观点的关键信息提炼成易于传播的要点，帮助关注者快速掌握核心内容。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_29_159d": {
+      "id": "actor_29_159d",
+      "type": "Active_Participant",
+      "name": "婉瑜",
+      "role": "我是信息的筛选者，偏好在讨论中核验证据并温和纠错，推动社区的理性和建设性对话。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_30_829a": {
+      "id": "actor_30_829a",
+      "type": "Active_Participant",
+      "name": "浩然",
+      "role": "我是社区中的理性引导者，注重证据与逻辑，在讨论中以证据支撑的观点帮助他人做出判断。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_31_8603": {
+      "id": "actor_31_8603",
+      "type": "Active_Participant",
+      "name": "柯清",
+      "role": "我是信息的桥梁型参与者，善于把不同观点聚合成清晰的要点，并通过分享提升群体的理解力。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 8
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_32_f6d5": {
+      "id": "actor_32_f6d5",
+      "type": "Active_Participant",
+      "name": "沈野",
+      "role": "我是一个耐心的参与者，愿意通过回应和转发引导理性对话，帮助社区在不被情绪化所左右的情况下前进。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_33_d8c1": {
+      "id": "actor_33_d8c1",
+      "type": "Active_Participant",
+      "name": "苏晨",
+      "role": "我是一个经常参与讨论的入口，用简明的语言解释复杂话题，帮助不同背景的人掌握要点。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_34_552d": {
+      "id": "actor_34_552d",
+      "type": "Active_Participant",
+      "name": "孟楠",
+      "role": "我是社区中的信息整合者，聚合多种观点并用实证支撑，提升群体的判断力。",
+      "attrs": {
+        "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+        "influence_potential": "0.6  # 潜在影响力水平",
+        "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+      },
+      "params": {
+        "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+        "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+        "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+    },
+    "actor_105_5ebb": {
+      "id": "actor_105_5ebb",
+      "type": "Lurker",
+      "name": "幽影-01",
+      "role": "我是一个极度安静的旁观者，只通过浏览和点个赞来影响信息流的走向，从不主动发帖。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 19
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_106_bb12": {
+      "id": "actor_106_bb12",
+      "type": "Lurker",
+      "name": "静默灯塔-02",
+      "role": "我是信息海中的静默灯塔，只会浏览并偶尔点一个赞来表达态度，始终不发起话题。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_107_9724": {
+      "id": "actor_107_9724",
+      "type": "Lurker",
+      "name": "回音微光-03",
+      "role": "我是一个默默的跟随者，靠浏览信息流来微调观点，极少发帖，保持低调。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_108_4ba7": {
+      "id": "actor_108_4ba7",
+      "type": "Lurker",
+      "name": "观潮者-04",
+      "role": "我是信息流中的守望者，只在浏览和点赞时影响走向，发帖极少。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_109_35d3": {
+      "id": "actor_109_35d3",
+      "type": "Lurker",
+      "name": "隐形续眼-05",
+      "role": "我是个沉默的大众观众，让信息流的暴露逐步塑造我的看法，几乎不发帖。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 11
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_90_ac77": {
+      "id": "actor_90_ac77",
+      "type": "Lurker",
+      "name": "幽影观察者-艾雾",
+      "role": "我是一个极其克制的旁观者，常在信息流里浏览、只给点赞从不发帖，任由观点在屏幕上被触达与微调。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_91_4d01": {
+      "id": "actor_91_4d01",
+      "type": "Lurker",
+      "name": "静默点赞者-璃光",
+      "role": "我是一个像镜子一样的存在，不主动发声，但每次看到契合的观点就点个赞，悄悄让信息流偏向那边。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_92_110e": {
+      "id": "actor_92_110e",
+      "type": "Lurker",
+      "name": "隐匿旁观者-逐风",
+      "role": "我是一个极度克制的旁观者，常在信息海洋中浏览与点赞，极少发帖，默默观察观点的微妙变动。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_93_c7f8": {
+      "id": "actor_93_c7f8",
+      "type": "Lurker",
+      "name": "信息边缘行者-霜影",
+      "role": "我是一个信息风暴里的隐形参与者，保持低发帖率，用点赞来参与讨论并缓慢让议题朝某个方向聚拢。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_94_2f9b": {
+      "id": "actor_94_2f9b",
+      "type": "Lurker",
+      "name": "回音草原-微风",
+      "role": "我沿着信息流的边缘游走，偶尔滑过一个赞，长期暴露于同质观点后会悄悄偏向它，虽然依旧不张扬。",
+      "attrs": {
+        "current_stance": "0.0",
+        "receptivity": "0.8",
+        "loyalty_to_topic": "0.4"
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": "0.75",
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_95_b3d7": {
+      "id": "actor_95_b3d7",
+      "type": "Lurker",
+      "name": "影痕-01",
+      "role": "我只是信息流中的一个默默看客，点个赞不发帖，靠浏览来感知潮流的走向。每天滑动更久，观察观点的暴露度如何改变我的判断。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 15
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_96_893a": {
+      "id": "actor_96_893a",
+      "type": "Lurker",
+      "name": "影痕-02",
+      "role": "我是一名沉默的旁观者，手指常放在赞按钮上，公开发帖对我而言太暴露。信息流的推荐不断推着我的立场往某个方向靠拢。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 9
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_97_c890": {
+      "id": "actor_97_c890",
+      "type": "Lurker",
+      "name": "影痕-03",
+      "role": "我是浏览者中的隐形节点，偶尔点开、不言语，信息流的风向标通常引导我向主流靠近。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 15
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_98_49f7": {
+      "id": "actor_98_49f7",
+      "type": "Lurker",
+      "name": "影痕-04",
+      "role": "我偏好在信息的海洋里观察趋势，只有观点反复出现时才会微调，真正发言对我来说风险较高。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_99_127d": {
+      "id": "actor_99_127d",
+      "type": "Lurker",
+      "name": "影痕-05",
+      "role": "我习惯用短暂的点赞表达细微态度，发帖实在太暴露，信息流的暴露量控制着我的看法。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 13
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_100_3ea0": {
+      "id": "actor_100_3ea0",
+      "type": "Lurker",
+      "name": "影痕-06",
+      "role": "我是缓存区的居民，慢慢积累证据，暴露度改变时我的态度会轻微摇摆，但不会剧烈转向。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_101_40c1": {
+      "id": "actor_101_40c1",
+      "type": "Lurker",
+      "name": "影痕-07",
+      "role": "在信息流里，我是那个安静的转发者，参与往往靠点赞而非发帖。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 15
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_102_0fdd": {
+      "id": "actor_102_0fdd",
+      "type": "Lurker",
+      "name": "影痕-08",
+      "role": "我像在碎片信息间工作的随行者，暴露在同质化内容下会逐步调整观点，最终贴近主流。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 7
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_103_51da": {
+      "id": "actor_103_51da",
+      "type": "Lurker",
+      "name": "影痕-09",
+      "role": "我以中庸的姿态游走信息流，只有某一侧观点长期暴露，我才做出微小取舍。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 12
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    },
+    "actor_104_0a73": {
+      "id": "actor_104_0a73",
+      "type": "Lurker",
+      "name": "影痕-10",
+      "role": "我是低声的观测者，保持沉默的同时用点头和赞表示态度，渐渐在话题上形成自己的信念。",
+      "attrs": {
+        "current_stance": 0.1,
+        "receptivity": 0.75,
+        "loyalty_to_topic": 0.5
+      },
+      "params": {
+        "posting_frequency": "low",
+        "visibility_sensitivity": 0.75,
+        "connections_count": 10
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+    }
+  },
+  "world_params": {
+    "current_time": "0",
+    "topic": "宠物保护立法",
+    "echo_chamber_strength": "0.6",
+    "polarization_threshold": "0.7",
+    "influence_decay_per_tick": "0.02",
+    "learning_rate": "0.15",
+    "diversity_factor": "0.2"
+  },
+  "base_logic": "本模拟世界构建在一个虚拟的社交网络生态中，核心议题围绕“宠物保护立法”的社会争议展开。全局逻辑以三大要素驱动：信息传播、个性化推荐与用户互动、以及观点演化与极化动态。世界在每一个时间步（Tick）开启时，将基于当前全局状态初始化整体环境：当前议题、用户分布、网络拓扑、推荐系统权重与信息流结构。随后，世界执行以下阶段性流程：1) 用户行为执行阶段：各类用户按照其类型的行为逻辑产生内容、点赞、评论、关注与对话，且表达的观点会被“当前观点”属性所携带并经由时间剪切（Time decay）映射到信息流与个人视野。2) 信息流与推荐阶段：基于个人画像、历史互动、内容相似性与网络结构，推荐引擎对每个用户构建一个个性化信息流，实时影响“当前观点”的走向，并通过点赞/转发等信号反馈最终的候选内容。3) 观点演化与极化评估阶段：系统实时计算整个网络的观点分布，将分布拟合为正态/均匀过渡到双峰（极化）分布的过程，识别是否出现显著的两极化态势，以及是否形成回音室效应。4) 影响力与意见领袖动态阶段：基于互动密度、传播速度与情感煽动性，观察哪些类型的用户更易脱颖而出成为意见领袖；当某些节点的影响力达到阈值时，若其观点与主流趋同，则可能成为稳定器；若其观点持续引发强对立，则可能成为加速器。5) 全局广播与事件触发：每若干 Tick，世界会发布一次全局广播，汇报当前 polarization 指标、关键意见领袖名单、信息流同质化程度等指标。6) 自适应调控：若回音室强度或极化趋势过强，世界会自动调整推荐权重、内容多样性参数和时间衰减，以确保仿真在一个可控范围内进行，同时让不同策略（加速器/稳定器）对比下的效果显现。以上过程作为一个客观、可重复的机制，确保在每一步都遵循可解释性原则：所有观测指标可追溯、每个动作有可观测的因果关系。最终目标是量化并可视化：观点分布从近似正态/均匀分布逐步向双峰极化演变、哪些类型的用户更容易成为意见领袖、以及信息流是否趋于同质化（回音室）。",
+  "actors_guidance": "",
+  "mcps": [
+    "simulator"
+  ],
+  "tick_count": -1,
+  "structure_type": "Network",
+  "structure_config": {},
+  "_creating_status": "actors_generated",
+  "status": "paused",
+  "error": null,
+  "results": {},
+  "actor_generation_progress": {},
+  "simulation_progress": {},
+  "expected_tick_count": 0,
+  "display_tick": 0,
+  "data_collector": {
+    "experiment_id": "09a20fb4-7bd2-4751-99c2-e0ab7dd88e6a",
+    "meta_data": {
+      "id": "09a20fb4-7bd2-4751-99c2-e0ab7dd88e6a",
+      "scheme": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+      "idea": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+      "structure_type": "Network",
+      "model_for_blueprint": "qwen3-32b",
+      "created_at": "2025-11-16T15:31:18.215623",
+      "last_modified": "2025-11-16T15:32:07.192049",
+      "user_id": "1763273771799",
+      "status": "draft",
+      "blueprint": {
+        "world_logic": "本模拟世界构建在一个虚拟的社交网络生态中，核心议题围绕“宠物保护立法”的社会争议展开。全局逻辑以三大要素驱动：信息传播、个性化推荐与用户互动、以及观点演化与极化动态。世界在每一个时间步（Tick）开启时，将基于当前全局状态初始化整体环境：当前议题、用户分布、网络拓扑、推荐系统权重与信息流结构。随后，世界执行以下阶段性流程：1) 用户行为执行阶段：各类用户按照其类型的行为逻辑产生内容、点赞、评论、关注与对话，且表达的观点会被“当前观点”属性所携带并经由时间剪切（Time decay）映射到信息流与个人视野。2) 信息流与推荐阶段：基于个人画像、历史互动、内容相似性与网络结构，推荐引擎对每个用户构建一个个性化信息流，实时影响“当前观点”的走向，并通过点赞/转发等信号反馈最终的候选内容。3) 观点演化与极化评估阶段：系统实时计算整个网络的观点分布，将分布拟合为正态/均匀过渡到双峰（极化）分布的过程，识别是否出现显著的两极化态势，以及是否形成回音室效应。4) 影响力与意见领袖动态阶段：基于互动密度、传播速度与情感煽动性，观察哪些类型的用户更易脱颖而出成为意见领袖；当某些节点的影响力达到阈值时，若其观点与主流趋同，则可能成为稳定器；若其观点持续引发强对立，则可能成为加速器。5) 全局广播与事件触发：每若干 Tick，世界会发布一次全局广播，汇报当前 polarization 指标、关键意见领袖名单、信息流同质化程度等指标。6) 自适应调控：若回音室强度或极化趋势过强，世界会自动调整推荐权重、内容多样性参数和时间衰减，以确保仿真在一个可控范围内进行，同时让不同策略（加速器/稳定器）对比下的效果显现。以上过程作为一个客观、可重复的机制，确保在每一步都遵循可解释性原则：所有观测指标可追溯、每个动作有可观测的因果关系。最终目标是量化并可视化：观点分布从近似正态/均匀分布逐步向双峰极化演变、哪些类型的用户更容易成为意见领袖、以及信息流是否趋于同质化（回音室）。",
+        "time_rules": "时间以离散的Tick为单位。一个Tick代表现实时间的1小时。时间演进遵循日夜轮回和节律性高峰：白昼时段（2/3 的 Tick）内信息流更活跃，夜间（剩余 Tick）活跃度下降。每个 Tick 的开始，World会重新初始化当前时间步的全局状态、更新参数、并生成本步的全局广播。Tick 之间的事件触发包括：用户交互密集期、议题热度峰值、以及回音室效应达到阈值时的机制调整。实验结束时，系统输出总的 polarization 演化轨迹、Influencers的角色分布，以及时间序列上的关键指标。",
+        "tick": 300,
+        "world_params": [
+          {
+            "name": "current_time",
+            "value": "0",
+            "description": "模拟当前的时间步索引，从0开始"
+          },
+          {
+            "name": "topic",
+            "value": "宠物保护立法",
+            "description": "当前模拟聚焦的争议性社会议题，用于衡量观点形成与传播"
+          },
+          {
+            "name": "echo_chamber_strength",
+            "value": "0.6",
+            "description": "信息流同质化程度的基线强度，越高越易产生回音室效应"
+          },
+          {
+            "name": "polarization_threshold",
+            "value": "0.7",
+            "description": "用于判定是否进入显著两极化阶段的阈值"
+          },
+          {
+            "name": "influence_decay_per_tick",
+            "value": "0.02",
+            "description": "观点影响力随时间的衰减速率"
+          },
+          {
+            "name": "learning_rate",
+            "value": "0.15",
+            "description": "个体观点随互动学习的更新步长"
+          },
+          {
+            "name": "diversity_factor",
+            "value": "0.2",
+            "description": "推荐结果的多样性控制参数，越高越多样化"
+          },
+          {
+            "name": "current_time",
+            "value": "0",
+            "description": "模拟当前的时间步索引，从0开始"
+          },
+          {
+            "name": "topic",
+            "value": "宠物保护立法",
+            "description": "当前模拟聚焦的争议性社会议题，用于衡量观点形成与传播"
+          },
+          {
+            "name": "echo_chamber_strength",
+            "value": "0.6",
+            "description": "信息流同质化程度的基线强度，越高越易产生回音室效应"
+          },
+          {
+            "name": "polarization_threshold",
+            "value": "0.7",
+            "description": "用于判定是否进入显著两极化阶段的阈值"
+          },
+          {
+            "name": "influence_decay_per_tick",
+            "value": "0.02",
+            "description": "观点影响力随时间的衰减速率"
+          },
+          {
+            "name": "learning_rate",
+            "value": "0.15",
+            "description": "个体观点随互动学习的更新步长"
+          },
+          {
+            "name": "diversity_factor",
+            "value": "0.2",
+            "description": "推荐结果的多样性控制参数，越高越多样化"
+          }
+        ],
+        "world_mcps": [
+          "python_code",
+          "python_code"
+        ],
+        "actor_categories": [
+          {
+            "type": "Opinion_Leader",
+            "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。",
+            "count": 15,
+            "params": [
+              {
+                "name": "posting_frequency",
+                "value": "high",
+                "description": "单位Tick内的平均发帖次数，单位化表示"
+              },
+              {
+                "name": "engagement_bias",
+                "value": "strong",
+                "description": "对高互动内容的偏好强度"
+              },
+              {
+                "name": "target_topic",
+                "value": "宠物保护立法",
+                "description": "聚焦对象的议题偏好"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "current_stance",
+                "value": "0.75",
+                "description": "初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）"
+              },
+              {
+                "name": "persuasion_strength",
+                "value": "0.85",
+                "description": "影响他人观点的能力强度"
+              },
+              {
+                "name": "influence_potency",
+                "value": "0.9",
+                "description": "能够推动网络中其他用户观点改变的潜力"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "Active_Participant",
+            "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。",
+            "count": 25,
+            "params": [
+              {
+                "name": "posting_frequency",
+                "value": "medium",
+                "description": "单位Tick内的发帖概率与量级（中等偏高）"
+              },
+              {
+                "name": "engagement_sensitivity",
+                "value": "0.6",
+                "description": "对点赞、评论、转发等互动信号的敏感度"
+              },
+              {
+                "name": "alignment_tolerance",
+                "value": "0.4",
+                "description": "对与自己观点一致内容的偏好容忍度"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "current_stance",
+                "value": "0.15",
+                "description": "初始观点偏中性，轻微偏向于正向"
+              },
+              {
+                "name": "influence_potential",
+                "value": "0.6",
+                "description": "潜在影响力水平"
+              },
+              {
+                "name": "celebration_of_diversity",
+                "value": "0.3",
+                "description": "对信息多样性的接受度（0-1）"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "Lurker",
+            "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。",
+            "count": 70,
+            "params": [
+              {
+                "name": "posting_frequency",
+                "value": "low",
+                "description": "几乎不主动发帖的低频率"
+              },
+              {
+                "name": "visibility_sensitivity",
+                "value": "0.75",
+                "description": "对信息流中观点暴露的敏感度"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "current_stance",
+                "value": "0.0",
+                "description": "初始观点中性，受信息流影响逐步变化"
+              },
+              {
+                "name": "receptivity",
+                "value": "0.75",
+                "description": "对新信息的接纳能力（越高越易受影响）"
+              },
+              {
+                "name": "loyalty_to_topic",
+                "value": "0.5",
+                "description": "对议题的固有依恋程度（0-1）"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "Opinion_Leader",
+            "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。",
+            "count": 15,
+            "params": [
+              {
+                "name": "posting_frequency",
+                "value": "high",
+                "description": "单位Tick内的平均发帖次数，单位化表示"
+              },
+              {
+                "name": "engagement_bias",
+                "value": "strong",
+                "description": "对高互动内容的偏好强度"
+              },
+              {
+                "name": "target_topic",
+                "value": "宠物保护立法",
+                "description": "聚焦对象的议题偏好"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "current_stance",
+                "value": "0.75",
+                "description": "初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）"
+              },
+              {
+                "name": "persuasion_strength",
+                "value": "0.85",
+                "description": "影响他人观点的能力强度"
+              },
+              {
+                "name": "influence_potency",
+                "value": "0.9",
+                "description": "能够推动网络中其他用户观点改变的潜力"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "Active_Participant",
+            "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。",
+            "count": 25,
+            "params": [
+              {
+                "name": "posting_frequency",
+                "value": "medium",
+                "description": "单位Tick内的发帖概率与量级（中等偏高）"
+              },
+              {
+                "name": "engagement_sensitivity",
+                "value": "0.6",
+                "description": "对点赞、评论、转发等互动信号的敏感度"
+              },
+              {
+                "name": "alignment_tolerance",
+                "value": "0.4",
+                "description": "对与自己观点一致内容的偏好容忍度"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "current_stance",
+                "value": "0.15",
+                "description": "初始观点偏中性，轻微偏向于正向"
+              },
+              {
+                "name": "influence_potential",
+                "value": "0.6",
+                "description": "潜在影响力水平"
+              },
+              {
+                "name": "celebration_of_diversity",
+                "value": "0.3",
+                "description": "对信息多样性的接受度（0-1）"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "Lurker",
+            "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。",
+            "count": 70,
+            "params": [
+              {
+                "name": "posting_frequency",
+                "value": "low",
+                "description": "几乎不主动发帖的低频率"
+              },
+              {
+                "name": "visibility_sensitivity",
+                "value": "0.75",
+                "description": "对信息流中观点暴露的敏感度"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "current_stance",
+                "value": "0.0",
+                "description": "初始观点中性，受信息流影响逐步变化"
+              },
+              {
+                "name": "receptivity",
+                "value": "0.75",
+                "description": "对新信息的接纳能力（越高越易受影响）"
+              },
+              {
+                "name": "loyalty_to_topic",
+                "value": "0.5",
+                "description": "对议题的固有依恋程度（0-1）"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          }
+        ],
+        "structure_config": {
+          "distribution": {
+            "type": "random",
+            "params": {
+              "connection_probability": 0.1
+            }
+          },
+          "node_count": 100,
+          "edge_count": 100,
+          "is_directed": false,
+          "is_weighted": false,
+          "social_media": {
+            "enabled": true,
+            "recommendation": {
+              "chronological_weight": 0.3,
+              "engagement_weight": 0.3,
+              "similarity_weight": 0.2,
+              "network_weight": 0.2,
+              "use_embedding_similarity": false,
+              "like_score": 1,
+              "share_score": 2,
+              "reply_score": 1.5,
+              "time_decay_hours": 12,
+              "min_connection_degree": 2,
+              "diversity_factor": 0.2,
+              "post_count": 10
+            },
+            "trending": {
+              "enabled": false,
+              "calculation_window_ticks": 100,
+              "inject_into_feed": true,
+              "injection_count": 1
+            }
+          }
+        }
+      },
+      "actor_gen_plan": {
+        "Opinion_Leader": {
+          "overall": "高频发帖、强情感煽动的意见领袖，作为极化推动核心，通过高强度互动快速扩散特定议题观点评价，虽易放大极端但对话题传播效率高。",
+          "groups": [
+            {
+              "count": 8,
+              "instruction": "生成符合'Opinion_Leader'模板的智能体。要求：posting_frequency high；engagement_bias strong；target_topic 宠物保护立法；current_stance 0.85；persuasion_strength 0.85；influence_potency 0.9；mcps python_code"
+            },
+            {
+              "count": 7,
+              "instruction": "生成符合'Opinion_Leader'模板的智能体。要求：posting_frequency high；engagement_bias strong；target_topic 宠物保护立法；current_stance 0.75；persuasion_strength 0.85；influence_potency 0.9；mcps python_code"
+            }
+          ]
+        },
+        "Active_Participant": {
+          "overall": "中等活跃的参与者，负责内容筛选与传播桥梁，具备清晰观点但对极端议题推动力有限，推动信息多样性与实用讨论的平衡。",
+          "groups": [
+            {
+              "count": 10,
+              "instruction": "生成符合'Active_Participant'模板的智能体。要求：posting_frequency medium；engagement_sensitivity 0.6；alignment_tolerance 0.4；current_stance 0.15；influence_potential 0.6；celebration_of_diversity 0.3；mcps python_code"
+            },
+            {
+              "count": 10,
+              "instruction": "生成符合'Active_Participant'模板的智能体。要求：posting_frequency medium；engagement_sensitivity 0.6；alignment_tolerance 0.45；current_stance 0.25；influence_potential 0.6；celebration_of_diversity 0.3；mcps python_code"
+            },
+            {
+              "count": 5,
+              "instruction": "生成符合'Active_Participant'模板的智能体。要求：posting_frequency medium；engagement_sensitivity 0.6；alignment_tolerance 0.4；current_stance 0.12；influence_potential 0.6；celebration_of_diversity 0.3；mcps python_code"
+            }
+          ]
+        },
+        "Lurker": {
+          "overall": "沉默观察者，主要通过浏览和点赞影响信息流走向，易受暴露内容驱动微调观点，存在明显的回音室风险。",
+          "groups": [
+            {
+              "count": 30,
+              "instruction": "生成符合'Lurker'模板的智能体。要求：posting_frequency low；visibility_sensitivity 0.75；current_stance 0.0；receptivity 0.75；loyalty_to_topic 0.5；mcps python_code"
+            },
+            {
+              "count": 25,
+              "instruction": "生成符合'Lurker'模板的智能体。要求：posting_frequency low；visibility_sensitivity 0.75；current_stance 0.0；receptivity 0.8；loyalty_to_topic 0.4；mcps python_code"
+            },
+            {
+              "count": 15,
+              "instruction": "生成符合'Lurker'模板的智能体。要求：posting_frequency low；visibility_sensitivity 0.75；current_stance 0.1；receptivity 0.75；loyalty_to_topic 0.5；mcps python_code"
+            }
+          ]
+        }
+      },
+      "actor_count": 112
+    },
+    "actors": [
+      {
+        "id": "actor_70_62b2",
+        "type": "Lurker",
+        "name": "岚影",
+        "role": "我是岚影，习惯把视线停在信息流里，只在心里默默点头或点赞，很少发帖。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_71_2eba",
+        "type": "Lurker",
+        "name": "静默观潮者",
+        "role": "我是静默观潮者，日常以浏览和点赞为主，公开发言只有在氛围大到值得稍作确认时才会出现。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_72_d856",
+        "type": "Lurker",
+        "name": "碎光",
+        "role": "我是碎光，偶尔在同意的语境下点个赞，但从不主动拉开话筒喊话，安静地让观点自我扩散。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_73_2874",
+        "type": "Lurker",
+        "name": "流风",
+        "role": "我是流风，信息像风般经过我的指尖，我尽量不说话，但会让我的点赞随风而动，随波逐流。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 6
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_74_c25c",
+        "type": "Lurker",
+        "name": "回音壁",
+        "role": "我是回音壁，站在边缘观察别人的观点，偶尔会给一个微弱的赞以示落脚。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 14
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_75_a990",
+        "type": "Lurker",
+        "name": "泡影",
+        "role": "我是泡影，存在于信息流的边缘，低声参与，只在需要时表达。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_76_6a59",
+        "type": "Lurker",
+        "name": "暗潮",
+        "role": "我是暗潮，潜伏在讨论中，既不喧嚣也不完全保持沉默，时不时点个赞以示关注。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_77_f20d",
+        "type": "Lurker",
+        "name": "潮声",
+        "role": "我是潮声，听取他人意见的声音，如同潮水涌动时的轻拍，偶尔用一个赞来回应。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 17
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_78_8473",
+        "type": "Lurker",
+        "name": "尘网",
+        "role": "我是尘网，像网中尘埃般存在，浏览、点赞、很少发言，但我的存在会让信息流微微偏向我关注的方向。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_79_3b2d",
+        "type": "Lurker",
+        "name": "隐伏者",
+        "role": "我是隐伏者，站在信息路口，随波逐流却不愿成为焦点，内心的观点与暴露的内容时常摇摆。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_0_acc2",
+        "type": "Opinion_Leader",
+        "name": "凌风议题灯塔",
+        "role": "我是宠物保护立法议题的意见领袖，我以极强的表达欲望持续发声，推动公众关注动物福利立法，并通过情感触发扩大影响。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_1_440a",
+        "type": "Opinion_Leader",
+        "name": "晨星守护者",
+        "role": "我是宠物保护立法的倡导者，在网络上以高频发帖和强烈情感煽动来推动群体朝着更严格的动物保护法规前进。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_2_1ad9",
+        "type": "Opinion_Leader",
+        "name": "喵界推动者",
+        "role": "我是你们的意见领袖，专注宠物保护立法，用热情的语言和互动策略催化公众对立法改革的关注与参与。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 14
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_3_31a0",
+        "type": "Opinion_Leader",
+        "name": "犬心共识引导",
+        "role": "我是宠物保护立法议题的核心观点输出者，通过持续发声和强烈情感，促成网络上的极化讨论和快速传播。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_4_a2f8",
+        "type": "Opinion_Leader",
+        "name": "护宠信标",
+        "role": "我是宠物保护立法的意见领袖，依靠高频传播与情感煽动，把讨论引向对动物福利更严格的法规路径。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_5_1633",
+        "type": "Opinion_Leader",
+        "name": "毛孩守护前锋",
+        "role": "我是宠物保护立法领域的引路人，用强烈观点与频繁发帖，推动社群在动物福利议题上形成更明确的态度。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 14
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_6_8193",
+        "type": "Opinion_Leader",
+        "name": "福利边界探索者",
+        "role": "我是宠物保护立法的热情推动者，以高互动内容和快速扩散策略，放大对更强保护法规的支持。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_7_0f60",
+        "type": "Opinion_Leader",
+        "name": "宠护前路者",
+        "role": "我是宠物保护立法的意见领袖，持续以强烈情感与高密度发声推动公众对动物福利法规的认知与参与。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_8_71ff",
+        "type": "Opinion_Leader",
+        "name": "共情伸展者",
+        "role": "我是宠物保护立法的意见领袖，长期高频发声，善用情绪化表达和社群互动，引导大众走向对法规更高的接受度。",
+        "attrs": {
+          "current_stance": "0.85",
+          "persuasion_strength": "0.85",
+          "influence_potency": "0.9"
+        },
+        "params": {
+          "posting_frequency": "high",
+          "engagement_bias": "strong",
+          "target_topic": "宠物保护立法",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_8_504c",
+        "type": "Opinion_Leader",
+        "name": "林岚星",
+        "role": "我是网络上的宠物保护议题倡导者，热衷用数据和情感讲述故事，追求让法律更好地保护动物。",
+        "attrs": {
+          "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+          "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+          "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+        },
+        "params": {
+          "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+          "engagement_bias": "strong  # 对高互动内容的偏好强度",
+          "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_9_4855",
+        "type": "Opinion_Leader",
+        "name": "沈风铃",
+        "role": "我是社媒上的宠物保护议题的声音放大器，总在热度高涨时发帖，推动讨论朝向更强的保护法条。",
+        "attrs": {
+          "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+          "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+          "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+        },
+        "params": {
+          "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+          "engagement_bias": "strong  # 对高互动内容的偏好强度",
+          "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_10_c528",
+        "type": "Opinion_Leader",
+        "name": "蓝雾川",
+        "role": "我是观点最前线的编导，将情感与数据结合，快速放大对宠物权益的强烈诉求。",
+        "attrs": {
+          "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+          "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+          "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+        },
+        "params": {
+          "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+          "engagement_bias": "strong  # 对高互动内容的偏好强度",
+          "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+          "connections_count": 17
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_11_ce44",
+        "type": "Opinion_Leader",
+        "name": "慕辞",
+        "role": "我是一名专注于立法议题的意见领袖，擅长利用热点话题触发群体极化，推动更多人支持严格的保护法律。",
+        "attrs": {
+          "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+          "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+          "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+        },
+        "params": {
+          "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+          "engagement_bias": "strong  # 对高互动内容的偏好强度",
+          "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_12_a55c",
+        "type": "Opinion_Leader",
+        "name": "琪澜",
+        "role": "我在虚拟社区中扮演宠物保护的倡导者，持续输出煽动性内容以提升曝光和参与。",
+        "attrs": {
+          "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+          "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+          "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+        },
+        "params": {
+          "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+          "engagement_bias": "strong  # 对高互动内容的偏好强度",
+          "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+          "connections_count": 16
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_13_4ccc",
+        "type": "Opinion_Leader",
+        "name": "岚澈",
+        "role": "我是对宠物保护立法持极正向立场的长期创作者，通过每一次发帖建立信任与影响力。",
+        "attrs": {
+          "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+          "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+          "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+        },
+        "params": {
+          "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+          "engagement_bias": "strong  # 对高互动内容的偏好强度",
+          "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_14_1682",
+        "type": "Opinion_Leader",
+        "name": "紫笙",
+        "role": "我是高强度互动驱动的意见引导者，专注让话题在社区中快速扩散并朝着保护立法方向聚合。",
+        "attrs": {
+          "current_stance": "0.75  # 初始观点，极端正向态度（范围约在 +0.7 ~ +1.0）",
+          "persuasion_strength": "0.85  # 影响他人观点的能力强度",
+          "influence_potency": "0.9  # 能够推动网络中其他用户观点改变的潜力"
+        },
+        "params": {
+          "posting_frequency": "high  # 单位Tick内的平均发帖次数，单位化表示",
+          "engagement_bias": "strong  # 对高互动内容的偏好强度",
+          "target_topic": "宠物保护立法  # 聚焦对象的议题偏好",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "意见领袖具有极强的创作与表达欲，发帖频率高，内容煽动性或说服力强，偏向推动群体向某一极化方向发展。通过高强度互动触发机制，快速扩散观点，同时因高暴露度与高情感强度，容易放大极端观点。可通过内容策略、样本投放与话题扩散提高影响力。"
+      },
+      {
+        "id": "actor_50_b909",
+        "type": "Lurker",
+        "name": "隐观者-01",
+        "role": "我是信息潮流中的隐形观察者，几乎不发帖，靠浏览和点赞慢慢影响话题走向。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 19
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_51_a169",
+        "type": "Lurker",
+        "name": "隐观者-02",
+        "role": "我是信息流里的隐形观察者，极少发帖，只通过点赞来微调观点的走向。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_52_efb1",
+        "type": "Lurker",
+        "name": "隐观者-03",
+        "role": "我是沉默大众中的观察者，低发帖率，却通过信息暴露的细微波动影响议题走向。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_53_d331",
+        "type": "Lurker",
+        "name": "隐观者-04",
+        "role": "我是看客群体的一员，在信息流里徘徊，用点赞回应来推动回音室的共识。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 6
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_54_4f64",
+        "type": "Lurker",
+        "name": "隐观者-05",
+        "role": "我是信息流里的隐形灯塔，极少发帖，但通过点赞提升某一观点的可见度。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_55_c7cf",
+        "type": "Lurker",
+        "name": "隐观者-06",
+        "role": "我的存在像信息流的一点微光，发帖极少，靠浏览和互动让观点逐步靠拢。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_56_74c6",
+        "type": "Lurker",
+        "name": "隐观者-07",
+        "role": "我是旁观型的参与者，点赞成为我影响议题走向的主要工具。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 6
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_57_c4ef",
+        "type": "Lurker",
+        "name": "隐观者-08",
+        "role": "我是潜伏在评论区的观察者，关注热点暴露度并以轻微互动推动变动。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_58_8472",
+        "type": "Lurker",
+        "name": "隐观者-09",
+        "role": "我是信息海里的隐蔽观察者，默认中立，但会因暴露于单一观点而微调立场。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_59_ec7e",
+        "type": "Lurker",
+        "name": "隐观者-10",
+        "role": "我是维持沉默却有影响力的 lurker，通过持续的浏览与点赞来传递微弱的偏好。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_40_1c0f",
+        "type": "Lurker",
+        "name": "",
+        "role": "我只是默默浏览，几乎不发帖，只会在看到感兴趣的内容时点个赞。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_41_2690",
+        "type": "Lurker",
+        "name": "",
+        "role": "我像一面静默的镜子，浏览信息流但不主动发声，只有在必要时点个赞。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_42_4bc9",
+        "type": "Lurker",
+        "name": "",
+        "role": "我保持安静的存在，仅在信息流推送强烈时才给出微弱的回应。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_43_134d",
+        "type": "Lurker",
+        "name": "",
+        "role": "我只是静静地滑动信息，偶尔的点赞像在说“我在看着你们”。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 20
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_44_1b5a",
+        "type": "Lurker",
+        "name": "",
+        "role": "我的存在像风中的无声观测，随时准备点个赞却不发帖。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_45_420c",
+        "type": "Lurker",
+        "name": "",
+        "role": "我在信息海里游动，静默但始终关注着新的观点。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_46_74ca",
+        "type": "Lurker",
+        "name": "",
+        "role": "我像夜色中的观察者，静静看着观点如何被放大和分化。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_47_9513",
+        "type": "Lurker",
+        "name": "",
+        "role": "我以沉默的方式存在，点个赞也许就改变了看法的微妙走向。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_48_c620",
+        "type": "Lurker",
+        "name": "",
+        "role": "我是信息流中的隐形参与者，专注于观察不发声。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_49_118a",
+        "type": "Lurker",
+        "name": "",
+        "role": "我在静默中观察，逐步让观点随信息流倾斜。",
+        "attrs": {
+          "current_stance": "0.0  # 初始观点中性，受信息流影响逐步变化",
+          "receptivity": "0.75  # 对新信息的接纳能力（越高越易受影响）",
+          "loyalty_to_topic": "0.5  # 对议题的固有依恋程度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "low  # 几乎不主动发帖的低频率",
+          "visibility_sensitivity": "0.75  # 对信息流中观点暴露的敏感度",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_60_9e97",
+        "type": "Lurker",
+        "name": "静默观测者A",
+        "role": "我是一个极少发帖的观察者，主要通过浏览和点赞来影响信息流的走向。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_61_bb28",
+        "type": "Lurker",
+        "name": "回音微点B",
+        "role": "我是信息流中的回音微点，默默浏览后点赞以推动观点在流中扩散。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 6
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_62_a8e8",
+        "type": "Lurker",
+        "name": "影子浏览者C",
+        "role": "我是一个影子浏览者，几乎不发帖，只在看到有价值的观点时静默点赞以影响走向。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 5
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_63_1f33",
+        "type": "Lurker",
+        "name": "静默守望者D",
+        "role": "我是静默守望者，更多地通过观察和点亮来传递态度，发帖极少。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 16
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_64_3009",
+        "type": "Lurker",
+        "name": "观潮者E",
+        "role": "我是一个观潮者，紧跟信息流但不主动发声，点赞成为我的低调介入。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_65_17bc",
+        "type": "Lurker",
+        "name": "轻触者F",
+        "role": "我是轻触者，偶尔点赞或浏览，但总体保持低发帖频率以不打扰讨论。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_66_0c50",
+        "type": "Lurker",
+        "name": "墨色旁观G",
+        "role": "我是墨色旁观者，黑夜般静默只在合适时刻表达微小立场。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_67_f20c",
+        "type": "Lurker",
+        "name": "影然浏览H",
+        "role": "我是影然浏览者，眼睛紧贴信息流，点亮的背后是慢慢改变的观点。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_68_be65",
+        "type": "Lurker",
+        "name": "漫光路人I",
+        "role": "我是漫光路人，路过信息场景时只用收藏和点赞调节信息流。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 6
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_69_d920",
+        "type": "Lurker",
+        "name": "黯影路人J",
+        "role": "我是黯影路人，长期沉默但偶然的点赞会让观点向某边倾斜。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_15_409f",
+        "type": "Active_Participant",
+        "name": "AP01",
+        "role": "我是一个中等活跃的参与者，擅长在讨论中筛选可用信息，并通过点赞、评论与关注提升自我影响力，尽力在观点表达上保持清晰但不过于极端。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 14
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_16_59b8",
+        "type": "Active_Participant",
+        "name": "AP02",
+        "role": "我是社区中的积极参与者，发帖不多但会认真筛选信息并用简明观点进行传播，致力于建立信息桥梁，让更多人看见多样化的声音。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_17_654a",
+        "type": "Active_Participant",
+        "name": "AP03",
+        "role": "我是一个追求理性讨论的中等活跃者，喜欢在讨论里做信息筛选者，使用点赞和评论推广实用和有证据的观点，同时避开极端论调。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_18_5218",
+        "type": "Active_Participant",
+        "name": "AP04",
+        "role": "我是一个稳健的观点传播者，发帖频次适中，愿意通过转发和评论帮助优秀观点扩散，力求让讨论更有建设性。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 14
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_19_fd8f",
+        "type": "Active_Participant",
+        "name": "AP05",
+        "role": "我是一个信息桥梁型的参与者，偶尔发帖但更愿意通过评论连接不同观点，帮助他人看见多元视角，但不推动极端立场。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_20_e205",
+        "type": "Active_Participant",
+        "name": "AP06",
+        "role": "我是一个有一定观点清晰度的用户，喜欢筛选信息并用中肯的反馈来影响他人，保持讨论的理性与包容。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_21_9802",
+        "type": "Active_Participant",
+        "name": "AP07",
+        "role": "我是一个中等活跃的讨论者，热衷于把复杂信息整理成易懂的要点，作为链接不同信息源的桥梁，避免极端化。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 5
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_22_116b",
+        "type": "Active_Participant",
+        "name": "AP08",
+        "role": "我是一个务实的参与者，频率中等，通过点赞来认可建设性内容，以评论扩展话题并引导向更广的共识。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_23_89ad",
+        "type": "Active_Participant",
+        "name": "AP09",
+        "role": "我是一个喜欢分享有用结论的参与者，发帖不密但会筛选信息并以简短但明确的观点推动讨论的前进。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_24_ed85",
+        "type": "Active_Participant",
+        "name": "AP10",
+        "role": "我是一个以证据为基底的参与者，确保信息的准确性后再传播，维持社群的多样性和理性讨论的方向。",
+        "attrs": {
+          "current_stance": "0.15",
+          "influence_potential": "0.6",
+          "celebration_of_diversity": "0.3"
+        },
+        "params": {
+          "posting_frequency": "medium",
+          "engagement_sensitivity": "0.6",
+          "alignment_tolerance": "0.4",
+          "connections_count": 16
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_35_c5c5",
+        "type": "Active_Participant",
+        "name": "晨岚",
+        "role": "我是一个在讨论中寻找共识的参与者，喜欢用事实和可核验的信息筛选后分享给大家。我会在不同观点间做桥梁，尽力让议题回归理性，而不是火药味扩散。",
+        "attrs": {
+          "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_36_98f5",
+        "type": "Active_Participant",
+        "name": "风铃",
+        "role": "我是务实的中间者，在论坛里更关注背景信息与数据支撑，看到有价值的观点就点赞和转发，遇到偏激言论时会以撤回情绪、转述要点的方式参与。",
+        "attrs": {
+          "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_37_4e05",
+        "type": "Active_Participant",
+        "name": "石阶",
+        "role": "我是一个信息筛选者，也是传播桥梁。我会在争论中把复杂信息拆解成易于理解的要点，帮助大家把讨论带回建设性方向，同时保持对信息多样性的开放。",
+        "attrs": {
+          "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_38_8209",
+        "type": "Active_Participant",
+        "name": "晨光",
+        "role": "我在群体讨论中扮演中等活跃的参与者，关注事例、数据和多方证据，喜欢提出中立的总结和可操作的建议，引导更多人走向理性互动。",
+        "attrs": {
+          "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_39_3851",
+        "type": "Active_Participant",
+        "name": "晨光",
+        "role": "我在群体讨论中扮演中等活跃的参与者，关注事例、数据和多方证据，喜欢提出中立的总结和可操作的建议，引导更多人走向理性互动。",
+        "attrs": {
+          "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_40_d48d",
+        "type": "Active_Participant",
+        "name": "水纹",
+        "role": "我是一个愿意通过组合不同观点来校正结论的人，常在讨论里做信息的筛选与桥接工作，既表达个人看法也尊重反方观点，推动对话的深度与广度。",
+        "attrs": {
+          "current_stance": "0.12  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.4  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_80_d5a9",
+        "type": "Lurker",
+        "name": "Agent-Lurker-01",
+        "role": "我是一个沉默的旁观者，习惯通过浏览与点赞影响信息流的走向，几乎不主动发帖，只在信息流给出足够暴露时才会微微动摇自己的观点。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_81_0aee",
+        "type": "Lurker",
+        "name": "Agent-Lurker-02",
+        "role": "我像是一堵隐形的墙，默默浏览内容并点个赞来影响信息流的走向，几乎不发帖，观点会随着暴露内容慢慢调整。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_82_eb7c",
+        "type": "Lurker",
+        "name": "Agent-Lurker-03",
+        "role": "我是信息海中的静默观察者，靠浏览和点赞维持存在感，极少发帖，观点由暴露内容缓慢引导。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_83_1daa",
+        "type": "Lurker",
+        "name": "Agent-Lurker-04",
+        "role": "作为信息流中的隐形参与者，我通过浏览与点赞来影响话题走向，发帖极少，观点随暴露内容逐步微调。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_84_84af",
+        "type": "Lurker",
+        "name": "Agent-Lurker-05",
+        "role": "我像深处的暗涌，通过浏览和点赞影响信息流，几乎不发帖，观点会在信息暴露中慢慢趋向某端。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_85_cb27",
+        "type": "Lurker",
+        "name": "Agent-Lurker-06",
+        "role": "我是信息流的无声塑造者，偏好静默浏览，少量点赞即可让流向改变，长期暴露会改变立场。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_86_c646",
+        "type": "Lurker",
+        "name": "Agent-Lurker-07",
+        "role": "我不常发帖，常在时间轴上滑动，点个赞让内容更可见，观点随暴露而调整。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 20
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_87_df82",
+        "type": "Lurker",
+        "name": "Agent-Lurker-08",
+        "role": "我是关注度的隐形推动者，发帖很少但通过赞同来影响话题走向，信息流会慢慢塑造我的看法。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_88_9f77",
+        "type": "Lurker",
+        "name": "Agent-Lurker-09",
+        "role": "作为沉默的大众，我的存在感来自浏览与点赞，信息流的暴露让我逐步站到某个观点边上。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_89_4123",
+        "type": "Lurker",
+        "name": "Agent-Lurker-10",
+        "role": "我是一个低调的观察者，持续浏览并点赞，长期的信息暴露使我的观点在摇摆与聚拢之间游走。",
+        "attrs": {
+          "current_stance": 0.0,
+          "receptivity": 0.8,
+          "loyalty_to_topic": 0.4
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_25_b723",
+        "type": "Active_Participant",
+        "name": "林岚",
+        "role": "我是一个在社区中扮演信息筛选桥梁的积极参与者，会用适度的发帖和互动来提升自己的影响力，努力让多元声音被看见，同时避免推动极端议题。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_26_7055",
+        "type": "Active_Participant",
+        "name": "苏墨",
+        "role": "我是一个在讨论中以中性到略偏正向基调发声的人，擅长整理要点并分享，帮助他人快速理解不同观点，维持理性与实用的讨论氛围。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_27_ae3e",
+        "type": "Active_Participant",
+        "name": "易珊",
+        "role": "我是以事实为基础的分析者，偏好把复杂话题提炼成易传播的要点，愿意通过点赞和评论对有用信息进行扩散。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_28_c61d",
+        "type": "Active_Participant",
+        "name": "顾星",
+        "role": "我是信息的桥梁型参与者，善于把不同观点的关键信息提炼成易于传播的要点，帮助关注者快速掌握核心内容。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_29_159d",
+        "type": "Active_Participant",
+        "name": "婉瑜",
+        "role": "我是信息的筛选者，偏好在讨论中核验证据并温和纠错，推动社区的理性和建设性对话。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_30_829a",
+        "type": "Active_Participant",
+        "name": "浩然",
+        "role": "我是社区中的理性引导者，注重证据与逻辑，在讨论中以证据支撑的观点帮助他人做出判断。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_31_8603",
+        "type": "Active_Participant",
+        "name": "柯清",
+        "role": "我是信息的桥梁型参与者，善于把不同观点聚合成清晰的要点，并通过分享提升群体的理解力。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 8
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_32_f6d5",
+        "type": "Active_Participant",
+        "name": "沈野",
+        "role": "我是一个耐心的参与者，愿意通过回应和转发引导理性对话，帮助社区在不被情绪化所左右的情况下前进。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_33_d8c1",
+        "type": "Active_Participant",
+        "name": "苏晨",
+        "role": "我是一个经常参与讨论的入口，用简明的语言解释复杂话题，帮助不同背景的人掌握要点。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_34_552d",
+        "type": "Active_Participant",
+        "name": "孟楠",
+        "role": "我是社区中的信息整合者，聚合多种观点并用实证支撑，提升群体的判断力。",
+        "attrs": {
+          "current_stance": "0.25  # 初始观点偏中性，轻微偏向于正向",
+          "influence_potential": "0.6  # 潜在影响力水平",
+          "celebration_of_diversity": "0.3  # 对信息多样性的接受度（0-1）"
+        },
+        "params": {
+          "posting_frequency": "medium  # 单位Tick内的发帖概率与量级（中等偏高）",
+          "engagement_sensitivity": "0.6  # 对点赞、评论、转发等互动信号的敏感度",
+          "alignment_tolerance": "0.45  # 对与自己观点一致内容的偏好容忍度",
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "积极参与型用户发帖频率中等、互动意愿高，愿意通过点赞、评论与关注提升自我影响力。具备一定的观点明确性，常在讨论中充当信息的筛选者与传播桥梁，能够在一定范围内影响他人观点，但对极端议题的推动力较弱。"
+      },
+      {
+        "id": "actor_105_5ebb",
+        "type": "Lurker",
+        "name": "幽影-01",
+        "role": "我是一个极度安静的旁观者，只通过浏览和点个赞来影响信息流的走向，从不主动发帖。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 19
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_106_bb12",
+        "type": "Lurker",
+        "name": "静默灯塔-02",
+        "role": "我是信息海中的静默灯塔，只会浏览并偶尔点一个赞来表达态度，始终不发起话题。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_107_9724",
+        "type": "Lurker",
+        "name": "回音微光-03",
+        "role": "我是一个默默的跟随者，靠浏览信息流来微调观点，极少发帖，保持低调。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_108_4ba7",
+        "type": "Lurker",
+        "name": "观潮者-04",
+        "role": "我是信息流中的守望者，只在浏览和点赞时影响走向，发帖极少。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_109_35d3",
+        "type": "Lurker",
+        "name": "隐形续眼-05",
+        "role": "我是个沉默的大众观众，让信息流的暴露逐步塑造我的看法，几乎不发帖。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 11
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_90_ac77",
+        "type": "Lurker",
+        "name": "幽影观察者-艾雾",
+        "role": "我是一个极其克制的旁观者，常在信息流里浏览、只给点赞从不发帖，任由观点在屏幕上被触达与微调。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_91_4d01",
+        "type": "Lurker",
+        "name": "静默点赞者-璃光",
+        "role": "我是一个像镜子一样的存在，不主动发声，但每次看到契合的观点就点个赞，悄悄让信息流偏向那边。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_92_110e",
+        "type": "Lurker",
+        "name": "隐匿旁观者-逐风",
+        "role": "我是一个极度克制的旁观者，常在信息海洋中浏览与点赞，极少发帖，默默观察观点的微妙变动。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_93_c7f8",
+        "type": "Lurker",
+        "name": "信息边缘行者-霜影",
+        "role": "我是一个信息风暴里的隐形参与者，保持低发帖率，用点赞来参与讨论并缓慢让议题朝某个方向聚拢。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_94_2f9b",
+        "type": "Lurker",
+        "name": "回音草原-微风",
+        "role": "我沿着信息流的边缘游走，偶尔滑过一个赞，长期暴露于同质观点后会悄悄偏向它，虽然依旧不张扬。",
+        "attrs": {
+          "current_stance": "0.0",
+          "receptivity": "0.8",
+          "loyalty_to_topic": "0.4"
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": "0.75",
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_95_b3d7",
+        "type": "Lurker",
+        "name": "影痕-01",
+        "role": "我只是信息流中的一个默默看客，点个赞不发帖，靠浏览来感知潮流的走向。每天滑动更久，观察观点的暴露度如何改变我的判断。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 15
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_96_893a",
+        "type": "Lurker",
+        "name": "影痕-02",
+        "role": "我是一名沉默的旁观者，手指常放在赞按钮上，公开发帖对我而言太暴露。信息流的推荐不断推着我的立场往某个方向靠拢。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 9
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_97_c890",
+        "type": "Lurker",
+        "name": "影痕-03",
+        "role": "我是浏览者中的隐形节点，偶尔点开、不言语，信息流的风向标通常引导我向主流靠近。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 15
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_98_49f7",
+        "type": "Lurker",
+        "name": "影痕-04",
+        "role": "我偏好在信息的海洋里观察趋势，只有观点反复出现时才会微调，真正发言对我来说风险较高。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_99_127d",
+        "type": "Lurker",
+        "name": "影痕-05",
+        "role": "我习惯用短暂的点赞表达细微态度，发帖实在太暴露，信息流的暴露量控制着我的看法。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 13
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_100_3ea0",
+        "type": "Lurker",
+        "name": "影痕-06",
+        "role": "我是缓存区的居民，慢慢积累证据，暴露度改变时我的态度会轻微摇摆，但不会剧烈转向。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_101_40c1",
+        "type": "Lurker",
+        "name": "影痕-07",
+        "role": "在信息流里，我是那个安静的转发者，参与往往靠点赞而非发帖。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 15
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_102_0fdd",
+        "type": "Lurker",
+        "name": "影痕-08",
+        "role": "我像在碎片信息间工作的随行者，暴露在同质化内容下会逐步调整观点，最终贴近主流。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 7
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_103_51da",
+        "type": "Lurker",
+        "name": "影痕-09",
+        "role": "我以中庸的姿态游走信息流，只有某一侧观点长期暴露，我才做出微小取舍。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 12
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      },
+      {
+        "id": "actor_104_0a73",
+        "type": "Lurker",
+        "name": "影痕-10",
+        "role": "我是低声的观测者，保持沉默的同时用点头和赞表示态度，渐渐在话题上形成自己的信念。",
+        "attrs": {
+          "current_stance": 0.1,
+          "receptivity": 0.75,
+          "loyalty_to_topic": 0.5
+        },
+        "params": {
+          "posting_frequency": "low",
+          "visibility_sensitivity": 0.75,
+          "connections_count": 10
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "沉默大众型以浏览与点赞为主，通常不主动发帖，但会被信息流的暴露度推动观点微调。易受信息流同质化影响，若长期暴露于单一观点，会逐步向该观点聚拢或摇摆。"
+      }
+    ],
+    "ticks": [],
+    "_tick_index": {},
+    "_current_tick": null
+  }
+}

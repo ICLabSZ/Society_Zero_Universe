@@ -112,7 +112,7 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 	const eventBus = useEventBus()
 	const { toast } = useToast()
 	const [isMounted, setIsMounted] = useState(false)
-	const [showInitializing, setShowInitializing] = useState(showInitializingDialog)
+	const [showInitializing, setShowInitializing] = useState(false)
 	const [workflowState, setWorkflowState] =
 		useState<ExperimentWorkflowState>(createInitialWorkflowState)
 	const [showOnboarding, setShowOnboarding] = useState(false)
@@ -467,9 +467,10 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 					workflowState.reviewData?.environment?.name ||
 					prepared.environmentName ||
 					"未指定"
-				eventBus.emit("chat:send-message-and-focus", {
-					message: `实验 ${experimentName} 已创建并启动，Schedule 为 ${scheduleName}，Agent Set 使用 ${agentSetLabel}，Environment 使用 ${environmentLabel}，运行步数 ${steps}。请结合后续运行结果给出建议。`,
-				})
+				// 注释掉自动发送消息功能	
+				// eventBus.emit("chat:send-message-and-focus", {
+				// 	message: `实验 ${experimentName} 已创建并启动，Schedule 为 ${scheduleName}，Agent Set 使用 ${agentSetLabel}，Environment 使用 ${environmentLabel}，运行步数 ${steps}。请结合后续运行结果给出建议。`,
+				// })
 				return
 			}
 
@@ -495,9 +496,10 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 			eventBus.emit("experiments:refresh", { experimentId })
 			const agentSetLabel = workflowState.reviewData?.agentSet?.version?.name || "未指定"
 			const environmentLabel = workflowState.reviewData?.environment?.name || "未指定"
-			eventBus.emit("chat:send-message-and-focus", {
-				message: `实验 ${experimentName || experimentId} 已创建并启动，Schedule 为 ${scheduleName}，Agent Set 使用 ${agentSetLabel}，Environment 使用 ${environmentLabel}，运行步数 ${steps}。请结合后续运行结果给出建议。`,
-			})
+			// 注释掉自动发送消息功能
+			// eventBus.emit("chat:send-message-and-focus", {
+			// 	message: `实验 ${experimentName || experimentId} 已创建并启动，Schedule 为 ${scheduleName}，Agent Set 使用 ${agentSetLabel}，Environment 使用 ${environmentLabel}，运行步数 ${steps}。请结合后续运行结果给出建议。`,
+			// })
 		} catch (error: any) {
 			console.error("创建并运行实验失败:", error)
 			toast({
@@ -688,7 +690,7 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 
 	// 管理初始化对话框的显示
 	useEffect(() => {
-		if (showInitializingDialog && !showInitializing) {
+		if (showInitializingDialog) {
 			setShowInitializing(true)
 
 			// 设置超时来隐藏对话框
@@ -711,7 +713,10 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 				clearInterval(interval)
 			}
 		}
-	}, [showInitializingDialog, state.projectStatus, state.currentProjectId, showInitializing])
+
+		// 如果标识为已有项目或项目已激活，立即关闭对话框
+		setShowInitializing(false)
+	}, [showInitializingDialog, state.projectStatus, state.currentProjectId])
 
 	useEffect(() => {
 		const isProProjectsPage = pathname === "/dashboard/pro"
@@ -941,6 +946,20 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 
 export function AppContainer({ initialProjectId }: { initialProjectId?: string }) {
 	const { state, actions } = useAppStateContext()
+	const eventBus = useEventBus()
+	const [hasInitializedProject, setHasInitializedProject] = useState(false)
+	const [isExistingProject, setIsExistingProject] = useState(false) // 是否为现有项目
+
+	// 检查URL参数标识是否为现有项目
+	useEffect(() => {
+		if (typeof window !== 'undefined') {
+			const urlParams = new URLSearchParams(window.location.search)
+			const existingProjectFlag = urlParams.get('existingProject')
+			const isExisting = existingProjectFlag === 'true'
+			console.log(`AppContainer: Existing project flag: ${isExisting}`)
+			setIsExistingProject(isExisting)
+		}
+	}, [])
 
 	useEffect(() => {
 		console.log(`AppContainer useEffect: initialProjectId=${initialProjectId}, state.currentProjectId=${state.currentProjectId}`);
@@ -951,8 +970,69 @@ export function AppContainer({ initialProjectId }: { initialProjectId?: string }
 		) {
 			console.log(`AppContainer: Calling setCurrentProject with ${initialProjectId}`);
 			actions.setCurrentProject(initialProjectId)
+			setHasInitializedProject(false) // 重置初始化标记
 		}
 	}, [actions, initialProjectId, state.currentProjectId])
 
-	return <AppLayout showInitializingDialog={!!(initialProjectId && initialProjectId !== DEFAULT_PROJECT_ID && initialProjectId !== state.currentProjectId)} />
+	// 当项目切换完成且状态变为active时，标记为已初始化
+	useEffect(() => {
+		if (
+			initialProjectId &&
+			state.currentProjectId === initialProjectId &&
+			state.projectStatus === "active" &&
+			!hasInitializedProject
+		) {
+			console.log(`AppContainer: Project ${initialProjectId} is now active`);
+			setHasInitializedProject(true)
+		}
+	}, [initialProjectId, state.currentProjectId, state.projectStatus, hasInitializedProject])
+
+	// 处理URL参数中的experimentId，自动打开对应实验
+	useEffect(() => {
+		// 只有在项目已经加载完成后才处理实验ID
+		if (!state.currentProjectId || state.currentProjectId === DEFAULT_PROJECT_ID) {
+			return
+		}
+
+		// 从URL参数中获取experimentId
+		if (typeof window !== 'undefined') {
+			const urlParams = new URLSearchParams(window.location.search)
+			const experimentId = urlParams.get('experimentId')
+
+			if (experimentId) {
+				console.log(`AppContainer: Found experimentId in URL: ${experimentId}`)
+
+				// 延迟一下确保界面完全加载
+				const timer = setTimeout(() => {
+					// 发送事件打开实验视图
+					eventBus.emit("canvas:open-experiment", {
+						experimentId: experimentId,
+						experimentName: `实验 ${experimentId}`,
+						status: "unknown" // 状态会由实验视图自行获取
+					})
+
+					// 确保驾驶舱打开以显示实验
+					eventBus.emit("ui:ensure-cockpit-open")
+
+					// 清理URL参数，避免重复触发
+					const newUrl = new URL(window.location.href)
+					newUrl.searchParams.delete('experimentId')
+					window.history.replaceState({}, '', newUrl.toString())
+				}, 1000) // 延迟1秒确保界面完全初始化
+
+				return () => clearTimeout(timer)
+			}
+		}
+	}, [state.currentProjectId, eventBus])
+
+	// 检查是否需要显示初始化对话框
+	// 只有当是新创建的项目且没有标识为现有项目时才显示初始化对话框
+	const shouldShowInitializing = !!(
+		initialProjectId &&
+		initialProjectId !== DEFAULT_PROJECT_ID &&
+		!isExistingProject && // URL参数标识不是现有项目
+		state.projectStatus !== "active" // 项目未激活
+	)
+
+	return <AppLayout showInitializingDialog={shouldShowInitializing} />
 }

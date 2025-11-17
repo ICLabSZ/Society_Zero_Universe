@@ -1,0 +1,219 @@
+[DEBUG] 环境变量检查:
+  LLM_BASE_URL = http://172.31.198.123:4000/
+  LLM_MODEL = openai/qwen3-30b
+  EMBEDDING_BASE_URL = http://172.31.198.110:11434/v1
+  EMBEDDING_MODEL = nomic-embed-text
+[INFO] EmbeddingManager 初始化: model=nomic-embed-text, base_url=http://172.31.198.110:11434/v1
+🏗️ [SCHEDULE DEBUG] Starting schedule compilation...
+🏗️ [SCHEDULE DEBUG] Schedule config keys: ['name', 'version', 'desc', 'nodes', 'dependencies', 'running_steps']
+🔧 [COMPILE DEBUG] Starting step compilation for step 0
+🔧 [COMPILE DEBUG] Found 5 nodes to compile
+🔧 [COMPILE DEBUG] Compiling node 1/5: publish_news
+🔧 [COMPILE DEBUG] Compiling converter: type=passthrough
+🔧 [COMPILE DEBUG] Converter params keys: ['desc']
+🔧 [COMPILE DEBUG] Passthrough converter
+🔧 [COMPILE DEBUG] Node publish_news compiled successfully with dependencies: []
+🔧 [COMPILE DEBUG] Compiling node 2/5: spread_news
+🔧 [COMPILE DEBUG] Compiling converter: type=passthrough
+🔧 [COMPILE DEBUG] Converter params keys: ['desc']
+🔧 [COMPILE DEBUG] Passthrough converter
+🔧 [COMPILE DEBUG] Node spread_news compiled successfully with dependencies: ['publish_news']
+🔧 [COMPILE DEBUG] Compiling node 3/5: process_reactions
+🔧 [COMPILE DEBUG] Compiling converter: type=passthrough
+🔧 [COMPILE DEBUG] Converter params keys: ['desc']
+🔧 [COMPILE DEBUG] Passthrough converter
+🔧 [COMPILE DEBUG] Node process_reactions compiled successfully with dependencies: ['spread_news']
+🔧 [COMPILE DEBUG] Compiling node 4/5: express_opinions
+🔧 [COMPILE DEBUG] Compiling converter: type=passthrough
+🔧 [COMPILE DEBUG] Converter params keys: ['desc']
+🔧 [COMPILE DEBUG] Passthrough converter
+🔧 [COMPILE DEBUG] Node express_opinions compiled successfully with dependencies: ['process_reactions']
+🔧 [COMPILE DEBUG] Compiling node 5/5: collect_results
+🔧 [COMPILE DEBUG] Compiling converter: type=jmespath
+🔧 [COMPILE DEBUG] Converter params keys: ['desc', 'expression']
+🔧 [COMPILE DEBUG] JMESPath converter with expression: j:{responses: operators.interview_reactions.by_agent.*.output, summary: {total_agents: length(operators.interview_reactions.by_agent.*), avg_trust: average(operators.interview_reactions.by_agent.*.output.trust_level)}}
+🔧 [COMPILE DEBUG] Node collect_results compiled successfully with dependencies: ['express_opinions']
+🔧 [COMPILE DEBUG] Step compilation completed: 5 nodes, dependencies: {'publish_news': [], 'spread_news': ['publish_news'], 'process_reactions': ['spread_news'], 'express_opinions': ['process_reactions'], 'collect_results': ['express_opinions']}
+🏗️ [SCHEDULE DEBUG] Created StepFlow with 5 nodes
+🏗️ [SCHEDULE DEBUG] StepFlow node IDs: ['publish_news', 'spread_news', 'process_reactions', 'express_opinions', 'collect_results']
+Starting simulation run for 1 steps...
+--- Executing Step 1 ---
+🎬 [SCHEDULE DEBUG] Starting step execution for world step 0
+🎬 [SCHEDULE DEBUG] Available step flows: 1
+🎬 [SCHEDULE DEBUG] World has 0 agents
+🎬 [SCHEDULE DEBUG] Function registry injected into world
+🎬 [SCHEDULE DEBUG] Execution context created
+🎬 [SCHEDULE DEBUG] Executing StepFlow with 5 nodes
+🚀 [STEP DEBUG] Starting StepFlow execution for step 0
+🚀 [STEP DEBUG] Number of nodes to execute: 5
+🚀 [STEP DEBUG] Node IDs: ['publish_news', 'spread_news', 'process_reactions', 'express_opinions', 'collect_results']
+📊 [STEP DEBUG] Attempting DAG execution...
+📊 [DAG DEBUG] Starting DAG node execution...
+📊 [DAG DEBUG] Dependencies: {'publish_news': [], 'spread_news': ['publish_news'], 'process_reactions': ['spread_news'], 'express_opinions': ['process_reactions'], 'collect_results': ['express_opinions']}
+📊 [DAG DEBUG] Iteration 1: executed=set(), remaining=5
+📊 [DAG DEBUG] Node publish_news: dependencies=[], satisfied=True
+🎯 [DAG DEBUG] Executing node publish_news...
+🚀 [DEBUG] Starting node execution: publish_news
+📋 [DEBUG] Node publish_news inputs resolved: None
+🎯 [DEBUG] Node publish_news - Phase 1: Running selector...
+🎯 [DEBUG] Node publish_news - Selector found 1 targets
+🌍 [DEBUG] Node publish_news - Phase 2: Using GLOBAL mode
+Error in operator 0 of node publish_news: 'SocialNetworkEnv' object has no attribute 'id'
+⚡ [DEBUG] Node publish_news - Phase 2 completed with 1 operator results
+🔄 [DEBUG] Node publish_news - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node publish_news - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node publish_news - Available world data: agents=0, step=0
+✅ [DEBUG] Node publish_news - Converter completed successfully
+✅ [DEBUG] Node publish_news - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node publish_news - Updated step_context with converter output
+🎉 [DEBUG] Node publish_news completed successfully
+✅ [DAG DEBUG] Node publish_news completed successfully
+📊 [DAG DEBUG] Node spread_news: dependencies=['publish_news'], satisfied=True
+🎯 [DAG DEBUG] Executing node spread_news...
+🚀 [DEBUG] Starting node execution: spread_news
+📋 [DEBUG] Node spread_news inputs resolved: None
+🎯 [DEBUG] Node spread_news - Phase 1: Running selector...
+🎯 [DEBUG] Node spread_news - Selector found 1 targets
+🌍 [DEBUG] Node spread_news - Phase 2: Using GLOBAL mode
+🔄 [INPUT_MAPPING DEBUG] Processing input_mapping: {'news_post_id': 'j:operators.publish_breakthrough.output.post_id'}
+🔄 [INPUT_MAPPING DEBUG] Available jmespath_data keys: ['step', 'nodes', 'operators', 'world', 'world_version', 'step_context', 'debug', 'inputs', 'world_step', 'world_agents_count', 'node_context', 'agent', 'local_context', 'local', 'operators_map', 'step_step_0', 'node_spread_news', 'node', 'operator_rule_operator_0', 'operator', 'current_step', 'current_node', 'current_operator', 'frames']
+🔄 [INPUT_MAPPING DEBUG] Mapping news_post_id <- j:operators.publish_breakthrough.output.post_id
+✅ [INPUT_MAPPING DEBUG] Mapped news_post_id = None (via JMESPath)
+⚡ [DEBUG] Node spread_news - Phase 2 completed with 1 operator results
+🔄 [DEBUG] Node spread_news - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node spread_news - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node spread_news - Available world data: agents=0, step=0
+✅ [DEBUG] Node spread_news - Converter completed successfully
+✅ [DEBUG] Node spread_news - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node spread_news - Updated step_context with converter output
+🎉 [DEBUG] Node spread_news completed successfully
+✅ [DAG DEBUG] Node spread_news completed successfully
+📊 [DAG DEBUG] Node process_reactions: dependencies=['spread_news'], satisfied=True
+🎯 [DAG DEBUG] Executing node process_reactions...
+🚀 [DEBUG] Starting node execution: process_reactions
+📋 [DEBUG] Node process_reactions inputs resolved: None
+🎯 [DEBUG] Node process_reactions - Phase 1: Running selector...
+🎯 [DEBUG] Node process_reactions - Selector found 0 targets
+⚠️ [DEBUG] Node process_reactions - No targets selected, skipping operators
+⚡ [DEBUG] Node process_reactions - Phase 2 completed with 0 operator results
+🔄 [DEBUG] Node process_reactions - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node process_reactions - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node process_reactions - Available world data: agents=0, step=0
+✅ [DEBUG] Node process_reactions - Converter completed successfully
+✅ [DEBUG] Node process_reactions - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node process_reactions - Updated step_context with converter output
+🎉 [DEBUG] Node process_reactions completed successfully
+✅ [DAG DEBUG] Node process_reactions completed successfully
+📊 [DAG DEBUG] Node express_opinions: dependencies=['process_reactions'], satisfied=True
+🎯 [DAG DEBUG] Executing node express_opinions...
+🚀 [DEBUG] Starting node execution: express_opinions
+📋 [DEBUG] Node express_opinions inputs resolved: None
+🎯 [DEBUG] Node express_opinions - Phase 1: Running selector...
+🎯 [DEBUG] Node express_opinions - Selector found 0 targets
+⚠️ [DEBUG] Node express_opinions - No targets selected, skipping operators
+⚡ [DEBUG] Node express_opinions - Phase 2 completed with 0 operator results
+🔄 [DEBUG] Node express_opinions - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node express_opinions - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node express_opinions - Available world data: agents=0, step=0
+✅ [DEBUG] Node express_opinions - Converter completed successfully
+✅ [DEBUG] Node express_opinions - Converter output keys: ['operator_results', 'passthrough', 'count']
+💾 [DEBUG] Node express_opinions - Updated step_context with converter output
+🎉 [DEBUG] Node express_opinions completed successfully
+✅ [DAG DEBUG] Node express_opinions completed successfully
+📊 [DAG DEBUG] Node collect_results: dependencies=['express_opinions'], satisfied=True
+🎯 [DAG DEBUG] Executing node collect_results...
+🚀 [DEBUG] Starting node execution: collect_results
+📋 [DEBUG] Node collect_results inputs resolved: None
+🎯 [DEBUG] Node collect_results - Phase 1: Running selector...
+🎯 [DEBUG] Node collect_results - Selector found 0 targets
+⚠️ [DEBUG] Node collect_results - No targets selected, skipping operators
+⚡ [DEBUG] Node collect_results - Phase 2 completed with 0 operator results
+🔄 [DEBUG] Node collect_results - Phase 3: Running converter...
+🔍 [PRE-CONVERTER DEBUG] Sampling agent properties state before converter:
+🔄 [DEBUG] Node collect_results - Calling converter with world (God View mode enabled)
+🔄 [DEBUG] Node collect_results - Available world data: agents=0, step=0
+🔄 [CONVERTER DEBUG] JMESPath converter called
+🔄 [CONVERTER DEBUG] Expression (raw): j:{responses: operators.interview_reactions.by_agent.*.output, summary: {total_agents: length(operators.interview_reactions.by_agent.*), avg_trust: average(operators.interview_reactions.by_agent.*.output.trust_level)}}
+🔄 [CONVERTER DEBUG] Expression (parsed): {responses: operators.interview_reactions.by_agent.*.output, summary: {total_agents: length(operators.interview_reactions.by_agent.*), avg_trust: average(operators.interview_reactions.by_agent.*.output.trust_level)}}
+🔄 [CONVERTER DEBUG] Operator results count: 0
+🔄 [CONVERTER DEBUG] World available: True
+🔄 [CONVERTER DEBUG] World step: 0
+🔄 [CONVERTER DEBUG] World agents count: 0
+🔄 [CONVERTER DEBUG] World agents: []
+🔄 [CONVERTER DEBUG] Converted 0 operator results to dict format
+🔄 [CONVERTER DEBUG] Built JMESPath data context:
+🔄 [CONVERTER DEBUG] - results: 0 items
+🔄 [CONVERTER DEBUG] - world.agents_data: 0 agents
+🔄 [CONVERTER DEBUG] - world.step: 0
+🔄 [CONVERTER DEBUG] - inputs: []
+🔄 [CONVERTER DEBUG] - step_context: ['publish_news', 'spread_news', 'process_reactions', 'express_opinions']
+🔄 [CONVERTER DEBUG] Executing JMESPath expression...
+❌ [CONVERTER DEBUG] JMESPath converter error: In function length(), invalid type for value: None, expected one of: ['string', 'array', 'object'], received: "null"
+❌ [CONVERTER DEBUG] Error type: <class 'jmespath.exceptions.JMESPathTypeError'>
+❌ [CONVERTER DEBUG] Traceback:
+Traceback (most recent call last):
+  File "/workspace/libs/simengine/src/simengine/schedule.py", line 2367, in _jmespath_converter
+    transformed_data = jmespath.search(expression, jmespath_data)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/__init__.py", line 12, in search
+    return parser.Parser().parse(expression).search(data, options=options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/parser.py", line 509, in search
+    result = interpreter.visit(self.parsed, value)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 94, in visit
+    return method(node, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 235, in visit_multi_select_dict
+    collected[child['value']] = self.visit(child, value)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 94, in visit
+    return method(node, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 225, in visit_key_val_pair
+    return self.visit(node['children'][0], value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 94, in visit
+    return method(node, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 235, in visit_multi_select_dict
+    collected[child['value']] = self.visit(child, value)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 94, in visit
+    return method(node, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 225, in visit_key_val_pair
+    return self.visit(node['children'][0], value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 94, in visit
+    return method(node, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/visitor.py", line 171, in visit_function_expression
+    return self._functions.call_function(node['value'], resolved_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/functions.py", line 80, in call_function
+    self._validate_arguments(resolved_args, signature, function_name)
+  File "/usr/local/lib/python3.12/site-packages/jmespath/functions.py", line 91, in _validate_arguments
+    return self._type_check(args, signature, function_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/jmespath/functions.py", line 97, in _type_check
+    self._type_check_single(actual[i], allowed_types,
+  File "/usr/local/lib/python3.12/site-packages/jmespath/functions.py", line 111, in _type_check_single
+    raise exceptions.JMESPathTypeError(
+jmespath.exceptions.JMESPathTypeError: In function length(), invalid type for value: None, expected one of: ['string', 'array', 'object'], received: "null"
+JMESPath converter error with expression '{responses: operators.interview_reactions.by_agent.*.output, summary: {total_agents: length(operators.interview_reactions.by_agent.*), avg_trust: average(operators.interview_reactions.by_agent.*.output.trust_level)}}': In function length(), invalid type for value: None, expected one of: ['string', 'array', 'object'], received: "null"
+✅ [DEBUG] Node collect_results - Converter completed successfully
+✅ [DEBUG] Node collect_results - Converter output keys: ['jmespath_error', 'expression', 'raw_results', 'world_available', 'world_step']
+💾 [DEBUG] Node collect_results - Updated step_context with converter output
+🎉 [DEBUG] Node collect_results completed successfully
+✅ [DAG DEBUG] Node collect_results completed successfully
+🎉 [DAG DEBUG] All nodes executed successfully!
+✅ [STEP DEBUG] DAG execution completed successfully
+⏱️ [STEP DEBUG] Step 0 execution completed in 0.040s
+📊 [STEP DEBUG] Final step_context keys: ['publish_news', 'spread_news', 'process_reactions', 'express_opinions', 'collect_results']
+🎬 [SCHEDULE DEBUG] StepFlow execution completed successfully!
+🎬 [SCHEDULE DEBUG] Result keys: ['step_number', 'nodes_executed', 'execution_time', 'step_context', 'results', 'jmespath_root']

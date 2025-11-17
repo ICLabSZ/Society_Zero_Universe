@@ -1,0 +1,6 @@
+{"timestamp": "2025-11-16T15:40:38.894869+00:00", "level": "INFO", "event": "experiment_started", "total_steps": 2, "agent_count": 0, "experiment_id": "exp_20251116_154034_142754_8ee6cb25"}
+{"timestamp": "2025-11-16T15:40:38.895123+00:00", "level": "INFO", "event": "step_started", "step": 0, "world_step": 0, "experiment_id": "exp_20251116_154034_142754_8ee6cb25"}
+{"timestamp": "2025-11-16T15:40:38.918256+00:00", "level": "INFO", "event": "step_completed", "step": 0, "world_step": 1, "duration_sec": 0.01738142967224121, "nodes_executed": 4, "experiment_id": "exp_20251116_154034_142754_8ee6cb25"}
+{"timestamp": "2025-11-16T15:40:38.919557+00:00", "level": "INFO", "event": "step_started", "step": 1, "world_step": 1, "experiment_id": "exp_20251116_154034_142754_8ee6cb25"}
+{"timestamp": "2025-11-16T15:40:38.929180+00:00", "level": "INFO", "event": "step_completed", "step": 1, "world_step": 2, "duration_sec": 0.004971027374267578, "nodes_executed": 4, "experiment_id": "exp_20251116_154034_142754_8ee6cb25"}
+{"timestamp": "2025-11-16T15:40:38.930277+00:00", "level": "INFO", "event": "experiment_completed", "total_steps": 2, "total_duration_sec": 0.03515172004699707, "steps_completed": 2, "experiment_id": "exp_20251116_154034_142754_8ee6cb25"}

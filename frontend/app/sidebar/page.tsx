@@ -33,7 +33,7 @@ import {
 
   // Reusable component for sidebar text to handle animation
   const SidebarText = ({ isCollapsed, children }: { isCollapsed: boolean, children: React.ReactNode }) => (
-    <span className={`whitespace-nowrap overflow-hidden transition-all duration-200 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0 ml-0 mr-0' : 'opacity-100 max-w-full ml-3'}`}>
+    <span className={`text-base whitespace-nowrap overflow-hidden transition-all duration-200 ease-in-out ${isCollapsed ? 'opacity-0 max-w-0 ml-0 mr-0' : 'opacity-100 max-w-full ml-3'}`}>
       {children}
     </span>
   );
@@ -69,28 +69,28 @@ import {
     }
 
     const getButtonClass = (path: string) => {
-        return `w-full justify-start h-10 pl-6 hover:bg-gray-800 hover:text-gray-100 ${pathname === path ? 'bg-gray-700' : ''}`;
+        const baseClasses = `w-full h-10 hover:bg-gray-800 hover:text-gray-100 ${pathname === path ? 'bg-gray-700' : ''}`;
+        return isCollapsed ? `${baseClasses} justify-center` : `${baseClasses} justify-start pl-6`;
     }
 
     if (isCollapsed) {
         return (
-            <nav className="flex-1 p-2 overflow-y-auto space-y-1">
-                <Link href="/dashboard/overview">
-                  <Button variant="ghost" className={getButtonClass("/dashboard/overview")} title="概览">
-                    <LayoutDashboard className="h-4 w-4 flex-shrink-0" />
-                  </Button>
-                </Link>
-                <Link href="/dashboard">
-                  <Button variant="ghost" className={getButtonClass("/dashboard")} title="开始实验">
-                    <Home className="h-4 w-4 flex-shrink-0" />
-                  </Button>
-                </Link>
-                <Link href="/tools/experiment_status">
-                  <Button variant="ghost" className={getButtonClass("/tools/experiment_status")} title="实验进程管理">
-                    <FlaskConical className="h-4 w-4 flex-shrink-0" />
-                  </Button>
-                </Link>
-                <Link href="/tools/model_setting?from=basic">
+                    <nav className="flex-1 p-2 overflow-y-auto space-y-1">
+                        <Link href="/dashboard/overview">
+                          <Button variant="ghost" className={getButtonClass("/dashboard/overview")} title="概览">
+                            <LayoutDashboard className="h-4 w-4 flex-shrink-0" />
+                          </Button>
+                        </Link>
+                        <Link href="/dashboard">
+                            <Button className={`w-full justify-center h-10 mb-2 bg-primary text-primary-foreground hover:bg-primary/90 ${pathname === '/dashboard' && 'ring-2 ring-ring'}`} title="开始实验">
+                                <Home className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+                        <Link href="/dashboard/management/experiments">
+                          <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验进程管理">
+                            <FlaskConical className="h-4 w-4 flex-shrink-0" />
+                          </Button>
+                        </Link>                <Link href="/tools/model_setting?from=basic">
                   <Button variant="ghost" className={getButtonClass("/tools/model_setting")} title="我的模型">
                     <Component className="h-4 w-4 flex-shrink-0" />
                   </Button>
@@ -136,8 +136,8 @@ import {
                     </Button>
                 </Link>
                 {user && isAdmin() && (
-                    <Link href="/dashboard/admin/experiments">
-                        <Button variant="ghost" className={getButtonClass("/dashboard/admin/experiments")} title="实验管理">
+                    <Link href="/dashboard/management/experiments">
+                        <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
                         <Container className="h-4 w-4 flex-shrink-0" />
                         </Button>
                     </Link>
@@ -155,24 +155,25 @@ import {
                 </Button>
             </Link>
 
+            <Link href="/dashboard">
+                <Button className={`w-full justify-start h-10 pl-6 mb-2 bg-primary text-primary-foreground hover:bg-primary/90 ${pathname === '/dashboard' && 'ring-2 ring-ring'}`}>
+                    <Home className="h-4 w-4 flex-shrink-0" />
+                    <SidebarText isCollapsed={isCollapsed}>开始实验</SidebarText>
+                </Button>
+            </Link>
+
             <Collapsible open={openSections.includes('experiment-space')} onOpenChange={() => toggleSection('experiment-space')}>
                 <CollapsibleTrigger className="w-full">
                     <div className="flex items-center justify-between w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                        <span className="text-sm font-medium">实验空间</span>
+                        <span className="text-base font-medium">实验空间</span>
                         <ChevronDown className={`h-4 w-4 transition-transform transform ${openSections.includes('experiment-space') ? 'rotate-180' : ''}`} />
                     </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1 pt-1">
-                    <Link href="/dashboard">
-                        <Button variant="ghost" className={getButtonClass("/dashboard")} title="开始实验">
-                            <Home className="h-4 w-4 flex-shrink-0" />
-                            <SidebarText isCollapsed={isCollapsed}>开始实验</SidebarText>
-                        </Button>
-                    </Link>
-                    <Link href="/tools/experiment_status">
-                        <Button variant="ghost" className={getButtonClass("/tools/experiment_status")} title="实验进程管理">
+                    <Link href="/dashboard/management/experiments">
+                        <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
                             <FlaskConical className="h-4 w-4 flex-shrink-0" />
-                            <SidebarText isCollapsed={isCollapsed}>实验进程管理</SidebarText>
+                            <SidebarText isCollapsed={isCollapsed}>实验管理</SidebarText>
                         </Button>
                     </Link>
                     <Link href="/tools/model_setting?from=basic">
@@ -194,13 +195,13 @@ import {
                 <Collapsible open={openSections.includes('admin')} onOpenChange={() => toggleSection('admin')}>
                     <CollapsibleTrigger className="w-full">
                         <div className="flex items-center justify-between w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                            <span className="text-sm font-medium">管理</span>
+                            <span className="text-base font-medium">管理</span>
                             <ChevronDown className={`h-4 w-4 transition-transform transform ${openSections.includes('admin') ? 'rotate-180' : ''}`} />
                         </div>
                     </CollapsibleTrigger>
                     <CollapsibleContent className="space-y-1 pt-1">
-                        <Link href="/dashboard/admin/experiments">
-                            <Button variant="ghost" className={getButtonClass("/dashboard/admin/experiments")} title="实验管理">
+                        <Link href="/dashboard/management/experiments">
+                            <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
                                 <Container className="h-4 w-4 flex-shrink-0" />
                                 <SidebarText isCollapsed={isCollapsed}>实验管理</SidebarText>
                             </Button>
@@ -212,7 +213,7 @@ import {
             <Collapsible open={openSections.includes('resource-center')} onOpenChange={() => toggleSection('resource-center')}>
                 <CollapsibleTrigger className="w-full">
                     <div className="flex items-center justify-between w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                        <span className="text-sm font-medium">资源中心</span>
+                        <span className="text-base font-medium">资源中心</span>
                         <ChevronDown className={`h-4 w-4 transition-transform transform ${openSections.includes('resource-center') ? 'rotate-180' : ''}`} />
                     </div>
                 </CollapsibleTrigger>
@@ -241,7 +242,7 @@ import {
             <Collapsible open={openSections.includes('intelligent-tools')} onOpenChange={() => toggleSection('intelligent-tools')}>
                 <CollapsibleTrigger className="w-full">
                     <div className="flex items-center justify-between w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                        <span className="text-sm font-medium">智能工具</span>
+                        <span className="text-base font-medium">智能工具</span>
                         <ChevronDown className={`h-4 w-4 transition-transform transform ${openSections.includes('intelligent-tools') ? 'rotate-180' : ''}`} />
                     </div>
                 </CollapsibleTrigger>
@@ -264,7 +265,7 @@ import {
             <Collapsible open={openSections.includes('help')} onOpenChange={() => toggleSection('help')}>
                 <CollapsibleTrigger className="w-full">
                     <div className="flex items-center justify-between w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                        <span className="text-sm font-medium">帮助</span>
+                        <span className="text-base font-medium">帮助</span>
                         <ChevronDown className={`h-4 w-4 transition-transform transform ${openSections.includes('help') ? 'rotate-180' : ''}`} />
                     </div>
                 </CollapsibleTrigger>
@@ -298,9 +299,9 @@ import {
         <div className={`p-4 border-b border-gray-700 flex h-[100px] ${isCollapsed ? 'flex-col justify-center items-center space-y-2' : 'flex-row items-center justify-between'}`}>
           <div className="flex items-center">
             <Image
-                src={isCollapsed ? "/logo/logo-pure.png" : "/logo/logo-new.png"}
+                src={isCollapsed ? "/logo/logow.png" : "/logo/logowrf.png"}
                 alt="Society Zero Universe Logo"
-                width={isCollapsed ? 40 : 150}
+                width={isCollapsed ? 40 : 120}
                 height={isCollapsed ? 40 : 50}
                 className="text-black flex-shrink-0"
               />

@@ -242,13 +242,13 @@ class AgentManager:
             #     "enable_thinking": False
             # },
             # supports_strict_mode=False,  # DeepSeek API 不支持 strict mode
-            base_url="https://api.uniapi.io/v1",
-            api_key="sk-PmAuvydpEyWjrCh_J7PHykLLlHooBnN1pfRXagEjR-wFx8NyM6y5L0cGGJk",
-            model="deepseek-v3.1",
+            base_url="https://open.bigmodel.cn/api/coding/paas/v4/",
+            api_key="e3551d39b3de15a0ddcd05c8d887cac0.hnGI7DEUu4ky15Vz",
+            model="glm-4.6",
             extra_body={
                 "enable_thinking": False
             },
-            supports_strict_mode=False,  # DeepSeek API 不支持 strict mode
+            supports_strict_mode=False,  # 暂时先不支持
 
         )
 

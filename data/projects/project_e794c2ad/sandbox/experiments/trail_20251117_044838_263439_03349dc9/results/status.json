@@ -1,0 +1,11 @@
+{
+  "status": "completed",
+  "lifecycle": {
+    "started_at": "2025-11-17T04:48:43.941304Z",
+    "completed_at": "2025-11-17T04:55:13.545174Z"
+  },
+  "socket_available": false,
+  "connection_state": "disconnected",
+  "socket_path": "/workspace/experiments/trail_20251117_044838_263439_03349dc9/results/control.sock",
+  "requested_socket_path": "/workspace/experiments/trail_20251117_044838_263439_03349dc9/results/control.sock"
+}
