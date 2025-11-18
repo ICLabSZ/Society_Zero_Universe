@@ -3,7 +3,6 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
@@ -15,6 +14,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
+import { LoadingDialog } from "@/components/ui/loading-dialog"
 import { DEFAULT_MODEL_PRESETS, type ModelPreset } from "@/app/dashboard/pro/lib/model-presets"
 import type { ModelSummary } from "@/app/dashboard/pro/lib/api/models"
 import { listModels } from "@/app/dashboard/pro/lib/api/models"
@@ -25,6 +25,7 @@ interface ProjectOnboardingProps {
 	onSubmit: (payload: { projectName: string; modelId: string }) => Promise<void> | void
 	onCancel?: () => void
 	isSubmitting?: boolean
+	existingProjects?: Array<{ id: string; name: string }>
 }
 
 const iconForProvider = (provider?: string | null): string => {
@@ -43,7 +44,7 @@ const summarizeModel = (summary: ModelSummary): ModelPreset => ({
 	icon: iconForProvider(summary.metadata?.provider?.toString() || summary.type),
 })
 
-export function ProjectOnboarding({ initialProjectName, initialModelId, onSubmit, onCancel, isSubmitting = false }: ProjectOnboardingProps) {
+export function ProjectOnboarding({ initialProjectName, initialModelId, onSubmit, onCancel, isSubmitting = false, existingProjects = [] }: ProjectOnboardingProps) {
 	const { toast } = useToast()
 	const [projectName, setProjectName] = useState(initialProjectName)
 	const [modelOptions, setModelOptions] = useState<ModelPreset[]>(DEFAULT_MODEL_PRESETS)
@@ -54,6 +55,7 @@ export function ProjectOnboarding({ initialProjectName, initialModelId, onSubmit
 	const [loadingModels, setLoadingModels] = useState(false)
 	const [localSubmitting, setLocalSubmitting] = useState(false)
 	const [formError, setFormError] = useState<string | null>(null)
+	const [nameError, setNameError] = useState<string | null>(null)
 	const hasLoadedModelsRef = useRef(false)
 
 	const resolvedModels = useMemo(() => {
@@ -68,6 +70,22 @@ export function ProjectOnboarding({ initialProjectName, initialModelId, onSubmit
 			setSelectedModelId(initialModelId)
 		}
 	}, [initialModelId])
+
+	// 实时检查项目名称是否重复
+	useEffect(() => {
+		if (projectName.trim()) {
+			const isDuplicate = existingProjects.some(project =>
+				project.name === projectName.trim()
+			)
+			if (isDuplicate) {
+				setNameError("项目名称重复，请使用不同的名称。")
+			} else {
+				setNameError(null)
+			}
+		} else {
+			setNameError(null)
+		}
+	}, [projectName, existingProjects])
 
 	useEffect(() => {
 		if (hasLoadedModelsRef.current) {
@@ -141,77 +159,83 @@ export function ProjectOnboarding({ initialProjectName, initialModelId, onSubmit
 		}
 	}
 
-	return (
-		<div className='flex w-full flex-1 items-center justify-center px-4 py-10'>
-			<Card className='max-w-xl w-full border border-border/60 shadow-lg'>
-				<CardHeader>
-					<CardTitle className='text-2xl font-semibold'>配置新项目</CardTitle>
-					<CardDescription>
-						为项目命名并选择默认模型，随后即可继续创建实验。
-					</CardDescription>
-				</CardHeader>
-				<CardContent className='space-y-6'>
-					<div className='space-y-2'>
-						<Label htmlFor='project-name'>项目名称</Label>
-						<Input
-							id='project-name'
-							value={projectName}
-							onChange={(event) => setProjectName(event.target.value)}
-							placeholder='例如：社区策略调研'
-							maxLength={60}
-						/>
-					</div>
-					<div className='space-y-2'>
-						<Label htmlFor='model-selector'>默认模型</Label>
-						<Select
-							value={selectedModelId}
-							onValueChange={setSelectedModelId}
-							disabled={loadingModels}
-						>
-							<SelectTrigger id='model-selector'>
-								<SelectValue placeholder='选择一个模型' />
-							</SelectTrigger>
-							<SelectContent>
-								{resolvedModels.map((model) => (
-									<SelectItem key={model.id} value={model.id}>
-										<span className='mr-2'>{model.icon}</span>
-										{model.name}
-										<span className='ml-2 text-xs text-muted-foreground'>
-											{model.provider}
-										</span>
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-						{loadingModels && (
-							<p className='text-xs text-muted-foreground'>正在同步模型列表...</p>
-						)}
-					</div>
-					{formError && (
-						<div className='rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
-							{formError}
-						</div>
-					)}
-				</CardContent>
-				<CardFooter className='flex items-center justify-end gap-2'>
-					{onCancel && (
-						<Button
-							variant='outline'
-							onClick={() => {
-								console.log("🔍 返回我的项目按钮被点击");
-								console.log("🔍 onCancel函数:", onCancel);
-								onCancel();
-							}}
-							disabled={isSubmitting || localSubmitting}
-						>
-							返回"我的项目"
-						</Button>
-					)}
-					<Button onClick={handleSubmit} disabled={isSubmitting || localSubmitting || !projectName.trim() || !selectedModelId}>
-						{isSubmitting || localSubmitting ? "创建中..." : "创建实验"}
+	const dialogContent = (
+		<div className='space-y-6'>
+			<div className='space-y-2'>
+				<Label htmlFor='project-name'>项目名称</Label>
+				<Input
+					id='project-name'
+					value={projectName}
+					onChange={(event) => setProjectName(event.target.value)}
+					placeholder='例如：社区策略调研'
+					maxLength={60}
+				/>
+			</div>
+			{/* <div className='space-y-2'>
+				<Label htmlFor='model-selector'>默认模型</Label>
+				<Select
+					value={selectedModelId}
+					onValueChange={setSelectedModelId}
+					disabled={loadingModels}
+				>
+					<SelectTrigger id='model-selector'>
+						<SelectValue placeholder='选择一个模型' />
+					</SelectTrigger>
+					<SelectContent>
+						{resolvedModels.map((model) => (
+							<SelectItem key={model.id} value={model.id}>
+								<span className='mr-2'>{model.icon}</span>
+								{model.name}
+								<span className='ml-2 text-xs text-muted-foreground'>
+									{model.provider}
+								</span>
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+				{loadingModels && (
+					<p className='text-xs text-muted-foreground'>正在同步模型列表...</p>
+				)}
+			</div> */}
+			{nameError && (
+				<div className='rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
+					{nameError}
+				</div>
+			)}
+			{formError && (
+				<div className='rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
+					{formError}
+				</div>
+			)}
+			<div className='flex items-center justify-end gap-2 pt-4'>
+				{/* {onCancel && (
+					<Button
+						variant='outline'
+						onClick={() => {
+							console.log("🔍 返回我的项目按钮被点击");
+							console.log("🔍 onCancel函数:", onCancel);
+							onCancel();
+						}}
+						disabled={isSubmitting || localSubmitting}
+					>
+						返回"我的项目"
 					</Button>
-				</CardFooter>
-			</Card>
+				)} */}
+				<Button onClick={handleSubmit} disabled={isSubmitting || localSubmitting || !projectName.trim() || !!nameError}>
+					{isSubmitting || localSubmitting ? "创建中..." : "创建项目"}
+				</Button>
+			</div>
 		</div>
+	)
+
+	return (
+		<LoadingDialog
+			open={true}
+			title="创建新项目"
+			description="请为项目命名，项目创建成功后将自动跳转到项目页面。"
+			onClose={onCancel}
+		>
+			{dialogContent}
+		</LoadingDialog>
 	)
 }

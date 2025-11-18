@@ -96,7 +96,7 @@ export function ProjectCard({ project, onSelect, onDelete, viewMode }: ProjectCa
           </div>
 
           <div className="flex items-center gap-2 ml-4">
-            <Button onClick={() => onSelect(project.id)} variant="default" className="bg-slate-300 hover:bg-primary/90 text-primary-foreground">
+            <Button onClick={() => onSelect(project.id)} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md transition-all duration-200">
               <Play className="mr-2 h-4 w-4" /> 进入
             </Button>
             <AlertDialog>
@@ -144,7 +144,7 @@ export function ProjectCard({ project, onSelect, onDelete, viewMode }: ProjectCa
         </div>
       </div>
       <CardFooter className="p-5 pt-0 flex justify-between gap-3 bg-transparent">
-        <Button onClick={() => onSelect(project.id)} className="flex-grow" variant="default">
+        <Button onClick={() => onSelect(project.id)} className="flex-grow bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md transition-all duration-200">
           <Play className="mr-2 h-4 w-4" /> 进入
         </Button>
         <AlertDialog>

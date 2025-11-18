@@ -12,6 +12,7 @@ import {
   PlaySquare,
   Share2,
   User,
+  Home,
 } from "lucide-react"
 
 import {
@@ -22,6 +23,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
 
 const featureHighlights = [
     {
@@ -49,14 +52,8 @@ const featureHighlights = [
 export default function OverviewPage() {
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-muted/40 overflow-hidden">
-      {/* Background Logo Watermark */}
-      <img
-        src="/logo/Society Zero Universe-black.png"
-        alt="Logo Watermark"
-        className="absolute bottom-0 right-0 w-1/4 h-auto translate-x-1/4 translate-y-1/4 opacity-20 pointer-events-none z-0"
-      />
-
       <main className="relative z-10 flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+
         {/* Welcome/Introduction Section */}
         <Card className="bg-gradient-to-br from-gray-50 to-gray-100 border-0 shadow-sm">
             <CardContent className="p-8 flex flex-col md:flex-row items-center gap-8">

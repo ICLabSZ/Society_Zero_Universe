@@ -16,7 +16,7 @@ export function CanvasPanel() {
   const registry = useViewRegistry();
 
   useEffect(() => {
-    let nextView: ViewContainer = { type: "Agents", props: {} };
+    let nextView: ViewContainer = { type: "ProjectAssets", props: {} };
 
     if (history.length > 0 && currentIndex >= 0 && currentIndex < history.length) {
       const lastView = history[currentIndex];

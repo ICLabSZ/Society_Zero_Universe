@@ -3,13 +3,14 @@
 "use client"
 
 import { useState } from "react"
-import { Edit2, History, Plus, Trash2, ChevronsRight, ChevronsLeft } from "lucide-react"
+import { Edit2, Edit3, History, Plus, Trash2, ChevronsRight, ChevronsLeft, Folder, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
+	DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
@@ -17,13 +18,15 @@ import { useEventBus } from "../core/event-bus"
 import { useAppStateContext, useCurrentConversation, useCurrentProject } from "@/app/dashboard/pro/components/contexts/app-state-context"
 import { createProjectService } from "@/app/dashboard/pro/lib/project-service"
 import { DEFAULT_PROJECT_ID } from "@/app/dashboard/pro/lib/constants"
+import { useToast } from "@/hooks/use-toast"
 
 export function ProjectHeader({ onToggleCockpit }: { onToggleCockpit?: () => void }) {
 	const eventBus = useEventBus()
-	const { state } = useAppStateContext()
+	const { state, actions } = useAppStateContext()
 	const currentProject = useCurrentProject()
 	const conversation = useCurrentConversation()
 	const router = useRouter()
+	const { toast } = useToast()
 
 	const conversations = conversation.conversations
 	const [isEditingTitle, setIsEditingTitle] = useState(false)
@@ -31,6 +34,11 @@ export function ProjectHeader({ onToggleCockpit }: { onToggleCockpit?: () => voi
 	const [optimisticTitle, setOptimisticTitle] = useState("")
 	const [saveError, setSaveError] = useState(false)
 	const [showHistory, setShowHistory] = useState(false)
+
+	// 项目重命名相关状态
+	const [isEditingProjectName, setIsEditingProjectName] = useState(false)
+	const [tempProjectName, setTempProjectName] = useState("")
+	const [projectSaveError, setProjectSaveError] = useState(false)
 
 	const handleCreateConversation = async () => {
 		try {
@@ -107,6 +115,46 @@ export function ProjectHeader({ onToggleCockpit }: { onToggleCockpit?: () => voi
 		}
 	}
 
+	// 项目重命名处理函数
+	const handleProjectNameEdit = () => {
+		setTempProjectName(currentProject.projectName || "")
+		setProjectSaveError(false)
+		setIsEditingProjectName(true)
+	}
+
+	const handleProjectNameSave = async () => {
+		const finalName = tempProjectName.trim() || "未命名项目"
+
+		if (finalName === (currentProject.projectName || "")) {
+			setIsEditingProjectName(false)
+			return
+		}
+
+		if (currentProject.projectId && currentProject.projectId !== DEFAULT_PROJECT_ID) {
+			try {
+				await actions.updateProject(currentProject.projectId, { name: finalName })
+				setIsEditingProjectName(false)
+				toast({
+					description: "项目名称已更新",
+				})
+			} catch (error: any) {
+				console.error("更新项目名称失败:", error)
+				setProjectSaveError(true)
+				toast({
+					variant: "destructive",
+					description: error?.message || "更新项目名称失败",
+				})
+				setTimeout(() => setProjectSaveError(false), 3000)
+			}
+		}
+	}
+
+	const handleProjectNameCancel = () => {
+		setIsEditingProjectName(false)
+		setTempProjectName("")
+		setProjectSaveError(false)
+	}
+
 	const hasProject = currentProject.projectId !== DEFAULT_PROJECT_ID
 	const projectName =
 		currentProject.projectName?.trim() || "未命名项目"
@@ -138,184 +186,192 @@ export function ProjectHeader({ onToggleCockpit }: { onToggleCockpit?: () => voi
 	})()
 
 	return (
-		<div className='relative rounded-2xl border border-border/60 bg-background/70 px-4 py-3 text-sm shadow-sm backdrop-blur'>
-			<div className='flex flex-col gap-3 md:flex-row md:items-center md:justify-between'>
-				<div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3'>
-					{hasProject ? (
+		<div className='w-full max-w-[50vw] mx-auto bg-background/50 backdrop-blur-sm border-b border-border/30'>
+			<div className='flex items-center justify-between px-6 py-4'>
+				{/* 左侧：返回按钮、项目信息和对话标题 */}
+				<div className='flex items-center gap-4'>
+					{hasProject && (
 						<Button
 							variant='ghost'
-							size='sm'
 							onClick={() => router.push("/dashboard/pro")}
-							className='h-8 rounded-full px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground'
+							className='h-9 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground'
+							title='返回项目列表'
 						>
-							<ChevronsLeft className='mr-1 h-3.5 w-3.5' />
+							<ChevronsLeft className='mr-1 h-4 w-4' />
 							返回
 						</Button>
-					) : (
-						<span className='text-xs text-muted-foreground'>请选择要协同的项目</span>
 					)}
-					{hasProject && (
-						<div className='flex flex-col gap-1 text-xs text-muted-foreground leading-tight'>
-							<span className='uppercase tracking-[0.16em] text-[10px]'>
-								当前项目
-							</span>
-							<div className='flex items-center gap-2 text-sm font-medium text-foreground'>
-								<span
-									className='max-w-[160px] truncate md:max-w-[200px]'
-									title={projectName}
+
+					{hasProject ? (
+						<div className='flex items-center gap-3 pl-4 border-l border-border/30'>
+							<Folder className='h-5 w-5 text-primary' />
+							{isEditingProjectName ? (
+								<Input
+									value={tempProjectName}
+									onChange={(e) => {
+										const value = e.target.value.replace(/[\r\n]/g, "").slice(0, 40)
+										setTempProjectName(value)
+									}}
+									onBlur={handleProjectNameSave}
+									onKeyDown={(e) => {
+										if (e.key === "Enter") {
+											e.preventDefault()
+											handleProjectNameSave()
+										} else if (e.key === "Escape") {
+											handleProjectNameCancel()
+										}
+									}}
+									className={`h-9 w-40 border-border/60 bg-background text-base font-medium focus-visible:ring-2 focus-visible:ring-primary/50 ${
+									projectSaveError ? "border-destructive/60 ring-2 ring-destructive/40" : ""
+								}`}
+								autoFocus
+								placeholder='项目名称...'
+								maxLength={40}
+								/>
+							) : (
+								<button
+									onClick={handleProjectNameEdit}
+									className='flex items-center gap-2 text-base font-semibold text-foreground hover:text-primary transition-colors'
+									title='点击修改项目名称'
 								>
-									{projectName}
-								</span>
-								{/* <span
-									className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${projectStatusMeta.className}`}
-								> */}
-									{/* <span className='h-1.5 w-1.5 rounded-full bg-current' />
-									{projectStatusMeta.label}
-								</span> */}
-							</div>
+									<span className='max-w-[200px] truncate'>{projectName}</span>
+									<Edit3 className='h-4 w-4 text-muted-foreground opacity-60' />
+								</button>
+							)}
+							<span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${projectStatusMeta.className}`}>
+								<span className='h-1.5 w-1.5 rounded-full bg-current' />
+								{projectStatusMeta.label}
+							</span>
+						</div>
+					) : (
+						<div className='flex items-center gap-3 text-amber-600 text-base'>
+							<Settings className='h-5 w-5' />
+							<span>请选择项目以开始对话</span>
+						</div>
+					)}
+
+					{hasProject && (
+						<div className='flex items-center gap-3 text-muted-foreground'>
+							<span className='text-lg font-light'>|</span>
+							{isEditingTitle ? (
+								<Input
+									value={tempTitle}
+									onChange={(e) => {
+										const value = e.target.value.replace(/[\r\n]/g, "").slice(0, 40)
+										setTempTitle(value)
+									}}
+									onBlur={handleTitleSave}
+									onKeyDown={(e) => {
+										if (e.key === "Enter") {
+											e.preventDefault()
+											handleTitleSave()
+										} else if (e.key === "Escape") {
+											handleTitleCancel()
+										}
+									}}
+									className={`h-9 w-48 border-border/60 bg-background text-base font-medium focus-visible:ring-2 focus-visible:ring-primary/50 ${
+									saveError ? "border-destructive/60 ring-2 ring-destructive/40" : ""
+								}`}
+								autoFocus
+								placeholder='对话标题...'
+								maxLength={40}
+								/>
+							) : (
+								<button
+									onClick={handleTitleEdit}
+									className='flex items-center gap-2 text-base text-foreground hover:text-primary transition-colors'
+									title='点击修改对话标题'
+								>
+									<span className='max-w-[240px] truncate'>{conversationTitle}</span>
+									<Edit2 className='h-4 w-4 text-muted-foreground opacity-60' />
+								</button>
+							)}
 						</div>
 					)}
 				</div>
 
-				<div className='flex justify-center'>
-					{isEditingTitle ? (
-						<Input
-							value={tempTitle}
-							onChange={(e) => {
-								const value = e.target.value
-									.replace(/[\r\n]/g, "")
-									.slice(0, 50)
-								setTempTitle(value)
-							}}
-							onBlur={handleTitleSave}
-							onKeyDown={(e) => {
-								if (e.key === "Enter") {
-									e.preventDefault()
-									handleTitleSave()
-								} else if (e.key === "Escape") {
-									handleTitleCancel()
-								}
-							}}
-							className='h-10 w-full max-w-md rounded-full border border-border/60 bg-background/60 px-4 text-center text-sm font-medium shadow-inner shadow-black/5 focus-visible:ring-1 focus-visible:ring-primary/50'
-							autoFocus
-							placeholder='输入对话标题...'
-							maxLength={50}
-						/>
-					) : (
-						<button
-							onClick={handleTitleEdit}
-							className={`group inline-flex max-w-md items-center gap-2 rounded-full border border-transparent bg-background/60 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 ${
-								saveError ? "ring-1 ring-destructive/40" : ""
-							}`}
-							title='点击修改标题'
-						>
-							<span className='max-w-[260px] truncate md:max-w-[320px]'>
-								{conversationTitle}
-							</span>
-							<Edit2 className='h-4 w-4 text-muted-foreground transition-opacity group-hover:opacity-100 md:opacity-0' />
-						</button>
-					)}
-				</div>
-
-				<div className='flex items-center justify-end gap-2'>
-						<DropdownMenu
-							open={showHistory}
-							onOpenChange={setShowHistory}
-						>
-							<DropdownMenuTrigger asChild>
-								<Button
-									variant='ghost'
-									size='icon'
-									className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
-									title='对话历史'
-								>
-									<History className='h-4 w-4' />
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent
-								className='w-80 max-h-[420px] overflow-y-auto rounded-2xl border border-border/60 bg-background/95 p-2 shadow-xl backdrop-blur'
-								side='bottom'
-								align='end'
-								sideOffset={8}
-							>
-								<div className='px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground'>
-									历史会话
-								</div>
-								{conversations.map((conv) => (
-									<DropdownMenuItem
-										key={conv.conversation_id}
-										onClick={() =>
-											handleConversationSwitch(
-												conv.conversation_id
-											)
-										}
-										className='group flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors hover:bg-primary/10'
-									>
-										<div className='flex-1 min-w-0'>
-											<div className='font-medium text-foreground group-hover:text-primary'>
-												{conv.title || conv.name}
-											</div>
-											<div className='text-xs text-muted-foreground'>
-												{new Date(
-													conv.created_at * 1000
-												).toLocaleDateString()}
-											</div>
-										</div>
-										<div className='flex items-center gap-1'>
-											<span className='text-xs text-muted-foreground'>
-												{new Date(
-													conv.last_updated * 1000
-												).toLocaleTimeString()}
-											</span>
-											<Button
-												variant='ghost'
-												size='icon'
-												onClick={(e) =>
-													handleDeleteConversation(
-														conv.conversation_id,
-														e
-													)
-												}
-												className='h-7 w-7 rounded-full text-muted-foreground transition-colors hover:text-destructive'
-											>
-												<Trash2 className='h-3.5 w-3.5' />
-											</Button>
-										</div>
-									</DropdownMenuItem>
-								))}
-								{conversations.length === 0 && (
-									<div className='px-2 py-6 text-center text-xs text-muted-foreground'>
-										暂无对话历史
-									</div>
-								)}
-							</DropdownMenuContent>
-						</DropdownMenu>
-
-						<Button
-								variant='ghost'
-								size='icon'
-								onClick={handleCreateConversation}
-								className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
-								title='新对话'
-							>
-								<Plus className='h-4 w-4' />
-							</Button>
-
+				{/* 右侧：操作按钮 */}
+				<div className='flex items-center gap-2'>
+					<DropdownMenu open={showHistory} onOpenChange={setShowHistory}>
+						<DropdownMenuTrigger asChild>
 							<Button
 								variant='ghost'
-								size='icon'
-								onClick={() => {
-									onToggleCockpit && onToggleCockpit()
-								}}
-								className='h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
-								title={state.isCockpitVisible ? "隐藏驾驶舱" : "显示驾驶舱"}
+								className='h-9 rounded-lg px-4 text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
 							>
-								{state.isCockpitVisible ? (
-									<ChevronsRight className='h-4 w-4' />
-								) : (
-									<ChevronsLeft className='h-4 w-4' />
-								)}
+								<History className='mr-2 h-4 w-4' />
+								对话历史
 							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent
+							className='w-96 max-h-[480px] overflow-y-auto rounded-xl border border-border/60 bg-background/95 shadow-xl backdrop-blur'
+							side='bottom'
+							align='end'
+							sideOffset={8}
+						>
+							<div className='sticky top-0 bg-background/95 backdrop-blur border-b border-border/30 px-4 py-3 mb-2'>
+								<div className='flex items-center justify-between'>
+									<div className='text-sm font-medium text-foreground'>对话历史</div>
+									<Button
+										onClick={handleCreateConversation}
+										className='h-8 rounded-lg px-3 text-xs bg-primary text-primary-foreground hover:bg-primary/90'
+									>
+										<Plus className='mr-1 h-3 w-3' />
+										新建对话
+									</Button>
+								</div>
+							</div>
+							{conversations.map((conv) => (
+								<DropdownMenuItem
+									key={conv.conversation_id}
+									onClick={() => handleConversationSwitch(conv.conversation_id)}
+									className='group flex items-start justify-between rounded-lg px-4 py-3 text-sm transition-colors hover:bg-primary/10'
+								>
+									<div className='flex-1 min-w-0 mr-3'>
+										<div className='font-medium text-foreground group-hover:text-primary truncate mb-1'>
+											{conv.title || conv.name}
+										</div>
+										<div className='flex items-center gap-3 text-xs text-muted-foreground'>
+											<span>创建于 {new Date(conv.created_at * 1000).toLocaleDateString()}</span>
+											<span>更新于 {new Date(conv.last_updated * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+										</div>
+									</div>
+									<Button
+										variant='ghost'
+										size='icon'
+										onClick={(e) => handleDeleteConversation(conv.conversation_id, e)}
+										className='h-7 w-7 rounded-lg text-muted-foreground transition-colors hover:text-destructive flex-shrink-0'
+										title='删除对话'
+									>
+										<Trash2 className='h-3 w-3' />
+									</Button>
+								</DropdownMenuItem>
+							))}
+							{conversations.length === 0 && (
+								<div className='px-4 py-8 text-center'>
+									<div className='text-sm text-muted-foreground mb-3'>暂无对话历史</div>
+									<Button
+										onClick={handleCreateConversation}
+										className='h-9 rounded-lg px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90'
+									>
+										<Plus className='mr-2 h-4 w-4' />
+										开始新对话
+									</Button>
+								</div>
+							)}
+						</DropdownMenuContent>
+					</DropdownMenu>
+
+					{!hasProject && (
+						<Button
+							variant='ghost'
+							size='icon'
+							onClick={handleCreateConversation}
+							className='h-9 w-9 rounded-lg text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
+							title='新对话'
+						>
+							<Plus className='h-4 w-4' />
+						</Button>
+					)}
 				</div>
 			</div>
 		</div>

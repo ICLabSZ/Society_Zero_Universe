@@ -18,6 +18,7 @@ import { SchedulesView } from "../canvas-panel/views/schedules-view"
 import { ExperimentsView } from "../canvas-panel/views/experiments-view"
 import { ExperimentView } from "../canvas-panel/views/experiment-view"
 import { DataAssetsView } from "../canvas-panel/views/data-assets-view"
+import { ProjectAssetsView } from "../project-assets-view"
 // import { ModelsView } from "../canvas-panel/views/models-view" // 已移除 - 使用左侧模型设置页面
 import type { JSX } from "react/jsx-runtime"
 
@@ -55,6 +56,7 @@ export function ViewRegistryProvider({ children }: { children: ReactNode }) {
 	registry.set("Experiments", ExperimentsView)
 	registry.set("ExperimentView", ExperimentView)
 	registry.set("Data", DataAssetsView)
+	registry.set("ProjectAssets", ProjectAssetsView)
 	// registry.set("Models", ModelsView) // 已移除 - 使用左侧模型设置页面
 
 	const register = (type: string, view: ViewRenderer) => {

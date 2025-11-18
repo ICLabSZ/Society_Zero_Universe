@@ -382,12 +382,6 @@ export default function AuthPage() {
                   </Alert>
                 )}
 
-                {success && (
-                  <Alert className="mb-4 border-green-200 bg-green-50">
-                    <AlertDescription className="text-green-700">{success}</AlertDescription>
-                  </Alert>
-                )}
-
                 <Tabs defaultValue="login" className="w-full">
                   <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="login" className="text-base data-[state=active]:text-blue-600">登录</TabsTrigger>
@@ -426,8 +420,8 @@ export default function AuthPage() {
                             />
                           </div>
                         </div>
-                        <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700" disabled={loading}>
-                          {loading ? "登录中..." : "登录"}
+                        <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700" disabled={loading || success !== ""}>
+                          {loading ? "登录中..." : success ? "登录成功！正在跳转..." : "登录"}
                         </Button>
                       </form>
                       <div className="mt-4 text-center text-sm">
@@ -553,8 +547,8 @@ export default function AuthPage() {
                             />
                           </div>
                         </div>
-                        <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700" disabled={loading}>
-                          {loading ? "注册中..." : "注册"}
+                        <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700" disabled={loading || success !== ""}>
+                          {loading ? "注册中..." : success ? "注册成功！正在跳转..." : "注册"}
                         </Button>
                       </form>
                     </div>
@@ -681,8 +675,8 @@ export default function AuthPage() {
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700" disabled={loading}>
-                    {loading ? "重置中..." : "重置密码"}
+                  <Button type="submit" className="w-full bg-blue-600 text-white hover:bg-blue-700" disabled={loading || success !== ""}>
+                    {loading ? "重置中..." : success ? "密码重置成功！" : "重置密码"}
                   </Button>
                 </form>
               </CardContent>

@@ -4,9 +4,9 @@ import { BasicExperimentContent } from "@/app/dashboard/basic/components/society
 
 export default function BasicExperimentPage() {
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-gray-50 dark:bg-gray-900">
       <ExperimentHeader version="basic" />
-      <div className="flex-1 p-8">
+      <div className="flex-1">
         <BasicExperimentContent />
       </div>
     </div>

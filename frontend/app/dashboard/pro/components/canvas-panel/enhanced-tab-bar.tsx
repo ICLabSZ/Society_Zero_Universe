@@ -147,11 +147,11 @@ export function EnhancedTabBar() {
 			}
 		}
 
-		const defaultTabId = "agents"
+		const defaultTabId = "project-assets"
 		didRestoreForProject.current = projectId
 		eventBus.emit("canvas:switch-view", {
 			tabId: defaultTabId,
-			type: "Agents",
+			type: "ProjectAssets",
 			props: {},
 		})
 		setActiveTab(defaultTabId)
@@ -160,28 +160,10 @@ export function EnhancedTabBar() {
 	// Fixed zone tabs (always visible)
 	const fixedTabs = [
 		{
-			id: "agents",
-			title: "智能体",
-			icon: <Users className='w-4 h-4' />,
-			type: "Agents",
-		},
-		{
-			id: "environment",
-			title: "模拟空间",
-			icon: <Globe className='w-4 h-4' />,
-			type: "Environment",
-		},
-        {
-            id: "logics",
-            title: "控制逻辑",
-            icon: <FileCode className='w-4 h-4' />,
-            type: "Logics",
-        },
-		{
-			id: "schedule",
-			title: "实验流程",
-			icon: <Calendar className='w-4 h-4' />,
-			type: "Schedule",
+			id: "project-assets",
+			title: "项目资产",
+			icon: <Settings className='w-4 h-4' />,
+			type: "ProjectAssets",
 		},
 		{
 			id: "experiments",
@@ -336,7 +318,7 @@ export function EnhancedTabBar() {
 	}
 
 	const dynamicTabs = tabs.filter(
-		(tab) => !["agents", "environment", "schedule", "logics", "data"].includes(tab.id)
+		(tab) => !["project-assets", "experiments", "data"].includes(tab.id)
 	)
 
 	return (

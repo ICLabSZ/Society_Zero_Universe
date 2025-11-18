@@ -1,6 +1,6 @@
 "use client"
 
-import { VersionSelector } from "@/app/dashboard/version_select/page"
+import VersionSelector from "@/app/dashboard/version_select/page"
 
 export default function DashboardPage() {
   return (

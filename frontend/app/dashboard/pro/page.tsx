@@ -2,46 +2,34 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ProjectCard } from "@/app/dashboard/pro/components/project-management/project-card"
 import { Button } from "@/components/ui/button"
-import { PlusCircle, LayoutGrid, List } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { PlusCircle, X, ArrowRight, Rocket, FolderArchive } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { useAppStateContext } from "@/app/dashboard/pro/components/contexts/app-state-context"
-import { cn } from "@/lib/utils"
 import { LoadingDialog } from "@/components/ui/loading-dialog"
+import { ProjectOnboarding } from "@/app/dashboard/pro/components/onboarding/project-onboarding"
 import { ExperimentHeader } from "@/app/dashboard/components/experiment-header"
 
 export default function ProjectsPage() {
   const { state, actions } = useAppStateContext()
   const router = useRouter()
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list')
   const [isLoadingDialog, setIsLoadingDialog] = useState(false)
-
-  // 页面卸载时关闭对话框
-  useEffect(() => {
-    return () => {
-      setIsLoadingDialog(false)
-    }
-  }, [])
+  const [showConfigDialog, setShowConfigDialog] = useState(false)
+  const [selectedProjectForEntry, setSelectedProjectForEntry] = useState<string>("")
 
   const { projects, isLoading, error } = state
-  const { loadProjects, createProject, setCurrentProject, deleteProject } = actions
+  const { loadProjects, createProject, setCurrentProject, updateProject } = actions
 
   useEffect(() => {
     loadProjects()
   }, [loadProjects])
-
-  // Handle view mode persistence
-  useEffect(() => {
-    const savedView = localStorage.getItem('project-view-mode') as 'grid' | 'list';
-    if (savedView) {
-      setViewMode(savedView);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('project-view-mode', viewMode);
-  }, [viewMode]);
 
   useEffect(() => {
     if (error) {
@@ -55,111 +43,173 @@ export default function ProjectsPage() {
 
   const handleCreateProject = async () => {
     try {
-      console.log("handleCreateProject: Calling createProject...");
-      setIsLoadingDialog(true); // 显示加载对话框
-
-      const newProjectId = await createProject();
-      console.log(`handleCreateProject: Project created with ID: ${newProjectId}, navigating...`);
-
-      // 给用户一些时间看到加载对话框，然后导航
+      setIsLoadingDialog(true)
       setTimeout(() => {
-        router.push(`/dashboard/pro/project/${newProjectId}`);
-      }, 300);
+        setIsLoadingDialog(false)
+        setShowConfigDialog(true)
+      }, 1500)
     } catch (err) {
-      setIsLoadingDialog(false); // 出错时关闭对话框
-      // 错误已在 useAppState 中处理并设置，这里不再重复 toast
+      setIsLoadingDialog(false)
     }
   }
 
-  const handleSelectProject = (projectId: string) => {
-    setCurrentProject(projectId)
-    router.push(`/dashboard/pro/project/${projectId}`) // 导航到项目详情页面
-  }
+  const handleConfigComplete = async ({ projectName, modelId }: { projectName: string; modelId: string }) => {
+    await loadProjects()
+    const isNameDuplicate = projects.some(project => project.name === projectName.trim())
 
-  const handleDeleteProject = async (projectId: string) => {
-    try {
-      await deleteProject(projectId)
+    if (isNameDuplicate) {
       toast({
-        title: "项目删除成功",
-        description: `项目 ${projectId.slice(-8)} 已删除。`,
+        title: "项目名称重复",
+        description: "已存在同名项目，请使用不同的名称。",
+        variant: "destructive",
       })
-    } catch (err) {
-      // 错误已在 useAppState 中处理并设置，这里不再重复 toast
+      return
+    }
+
+    try {
+      setIsLoadingDialog(true)
+      setShowConfigDialog(false)
+
+      const newProjectId = await createProject()
+      await updateProject(newProjectId, { name: projectName.trim() })
+
+      toast({
+        title: "项目创建成功",
+        description: `项目 "${projectName.trim()}" 已成功创建`,
+      })
+
+      setIsLoadingDialog(false)
+      await loadProjects()
+      router.push(`/dashboard/pro/project/${newProjectId}?existingProject=true`)
+    } catch (error: any) {
+      setIsLoadingDialog(false)
+      setShowConfigDialog(true)
+      toast({
+        variant: "destructive",
+        title: "项目创建失败",
+        description: error?.message || "创建项目时出错",
+      })
     }
   }
 
-  if (isLoading && projects.length === 0) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p>加载项目...</p>
-      </div>
-    )
+  const handleConfigCancel = () => {
+    setShowConfigDialog(false)
+  }
+
+  const handleCloseLoadingDialog = () => {
+    setIsLoadingDialog(false)
+  }
+
+  const handleEnterProject = () => {
+    if (selectedProjectForEntry) {
+      setCurrentProject(selectedProjectForEntry)
+      router.push(`/dashboard/pro/project/${selectedProjectForEntry}?existingProject=true`)
+    }
   }
 
   return (
-    <div className="container mx-auto p-8">
+    <div className="relative min-h-screen w-full bg-background">
       <ExperimentHeader version="pro" />
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold">项目管理</h1>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
-            <Button
-              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('list')}
-              className="p-2 h-auto"
-            >
-              <List className="w-4 h-4" />
-            </Button>
-            <Button
-              variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('grid')}
-              className="p-2 h-auto"
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </Button>
+
+      <div className="flex items-center justify-center min-h-[calc(100vh-80px)] p-4">
+        <div className="w-full max-w-4xl mx-auto">
+          <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-100/50 to-purple-100/50 dark:from-blue-900/50 dark:to-purple-900/50">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">启动您的下一个Pro项目或继续您的工作</h2>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => router.push('/dashboard/version_select')}
+                className="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+              >
+              </Button>
+            </div>
+
+            <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+              {/* Create New Project */}
+              <div className="space-y-4">
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                  <Rocket className="w-6 h-6 text-blue-500" />
+                  <span>创建新项目</span>
+                </h3>
+                <div
+                  onClick={handleCreateProject}
+                  className="group relative w-full bg-[#61CBF4] text-white p-8 rounded-xl border-2 hover:border-blue-900 transition-all duration-300 cursor-pointer transform hover:scale-105"
+                >
+                  <div className="flex flex-col items-center justify-center text-center">
+                    <PlusCircle className="w-12 h-12 mb-4 transition-transform duration-300 group-hover:rotate-90" />
+                    <div className="text-xl font-bold">创建新项目</div>
+                    <div className="text-sm opacity-90 mt-1">开始一个全新的Pro项目</div>
+                  </div>
+                  <div className="absolute inset-0 bg-black/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </div>
+              </div>
+
+              {/* Enter Existing Project */}
+              <div className="space-y-4">
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                  <FolderArchive className="w-6 h-6 text-green-500" />
+                  <span>进入现有项目</span>
+                </h3>
+                {projects.length > 0 ? (
+                  <div className="space-y-4 p-6 bg-gray-50 dark:bg-gray-700/50 rounded-xl border dark:border-gray-600">
+                    <Select value={selectedProjectForEntry} onValueChange={setSelectedProjectForEntry}>
+                      <SelectTrigger className="w-full h-14 text-base bg-white dark:bg-gray-800">
+                        <SelectValue placeholder="选择要进入的项目" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {projects.map((project) => (
+                          <SelectItem key={project.id} value={project.id}>
+                            {project.name || `项目 ${project.id.slice(-8)}`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      onClick={handleEnterProject}
+                      disabled={!selectedProjectForEntry}
+                      className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-base font-medium"
+                    >
+                      <span>进入项目</span>
+                      <ArrowRight className="w-5 h-5" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="text-center py-10 px-6 bg-gray-50 dark:bg-gray-700/50 rounded-xl border dark:border-gray-600">
+                    <p className="text-gray-500 dark:text-gray-400">没有找到现有项目。</p>
+                    <p className="text-sm text-gray-400 dark:text-gray-500 mt-1">您可以创建一个新项目来开始。</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="px-8 pb-6 pt-2 text-center">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Pro版本提供对话即生成、定制化实验设计等高级功能
+              </p>
+            </div>
           </div>
-          <Button onClick={handleCreateProject}>
-            <PlusCircle className="mr-2 h-4 w-4" /> 创建新项目
-          </Button>
         </div>
       </div>
 
-      {projects.length === 0 && !isLoading ? (
-        <div className="text-center text-gray-500">
-          <p className="mb-4">还没有任何项目。点击上方按钮创建一个吧！</p>
-          <Button onClick={handleCreateProject}>
-            <PlusCircle className="mr-2 h-4 w-4" /> 创建第一个项目
-          </Button>
-        </div>
-      ) : (
-        <div
-          className={cn(
-            "transition-all duration-300",
-            viewMode === 'grid'
-              ? "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6"
-              : "flex flex-col gap-4"
-          )}
-        >
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onSelect={handleSelectProject}
-              onDelete={handleDeleteProject}
-              viewMode={viewMode}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* 加载对话框 */}
       <LoadingDialog
         open={isLoadingDialog}
         title="正在创建新项目"
         description="请稍候，系统正在为您准备中..."
+        onClose={handleCloseLoadingDialog}
       />
+
+      {showConfigDialog && (
+        <ProjectOnboarding
+          initialProjectName=""
+          initialModelId={null}
+          onSubmit={handleConfigComplete}
+          onCancel={handleConfigCancel}
+          existingProjects={projects}
+        />
+      )}
     </div>
   )
 }

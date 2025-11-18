@@ -264,6 +264,23 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 					console.log(
 						`useChat: emitResourceProcessUI - Activating ${config.tabId} tab for ${payload.target} asset creation`
 					)
+
+					// 如果是项目资产标签，还需要指定具体要显示的子标签
+					if (config.tabId === "project-assets" && config.viewType === "ProjectAssets") {
+						const assetTypeMap: Record<string, "agents" | "environments" | "logics" | "schedules"> = {
+							agent_sets: "agents",
+							environments: "environments",
+							logics: "logics",
+							schedules: "schedules"
+						}
+						const specificAssetType = assetTypeMap[payload.target]
+						if (specificAssetType) {
+							eventBus.emit("project-assets:switch-tab", {
+								assetType: specificAssetType
+							})
+						}
+					}
+
 					eventBus.emit("canvas:activate-tab", {
 						tabId: config.tabId,
 						viewType: config.viewType,

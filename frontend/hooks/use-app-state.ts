@@ -625,11 +625,13 @@ export function useAppState(options?: { initialProjectId?: string }): [AppState,
 						isLoading: false,
 					}))
 				} catch (error) {
+					// 即使加载对话失败，也保持项目为active状态，而不是inactive
+					// 这样用户仍然可以继续对话，只是没有历史对话记录
+					console.warn("加载对话列表失败，但保持项目活跃状态:", error)
 					setState((prev) => ({
 						...prev,
-						error:
-							error instanceof Error ? error.message : "切换项目失败",
-						projectStatus: "inactive",
+						error: null, // 清除错误，不显示给用户
+						projectStatus: "active", // 保持项目活跃
 						isLoading: false,
 					}))
 				}

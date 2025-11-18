@@ -20,26 +20,26 @@ export interface ResourceTargetUIConfig {
 
 const registry: Record<ResourceProcessTarget, ResourceTargetUIConfig> = {
 	agent_sets: {
-		tabId: "agents",
-		viewType: "Agents",
+		tabId: "project-assets",
+		viewType: "ProjectAssets",
 		focusEvent: "agents:focus",
 		highlightEvent: "agents:highlight",
 	},
 	environments: {
-		tabId: "environment",
-		viewType: "Environment",
+		tabId: "project-assets",
+		viewType: "ProjectAssets",
 		focusEvent: "environments:focus",
 		highlightEvent: "environments:highlight",
 	},
 	logics: {
-        tabId: "logics",
-        viewType: "Logics",
+        tabId: "project-assets",
+        viewType: "ProjectAssets",
         focusEvent: "logics:focus",
         highlightEvent: "logics:highlight",
     },
     schedules: {
-        tabId: "schedule",
-        viewType: "Schedule",
+        tabId: "project-assets",
+        viewType: "ProjectAssets",
         focusEvent: "schedules:focus",
         highlightEvent: "schedules:highlight",
     },

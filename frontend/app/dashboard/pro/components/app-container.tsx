@@ -115,7 +115,7 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 	const [showInitializing, setShowInitializing] = useState(false)
 	const [workflowState, setWorkflowState] =
 		useState<ExperimentWorkflowState>(createInitialWorkflowState)
-	const [showOnboarding, setShowOnboarding] = useState(false)
+	const [showOnboarding, setShowOnboarding] = useState(false) // 项目配置现在在项目管理页面处理，禁用onboarding
 	const [onboardingModelId, setOnboardingModelId] = useState<string | null>(null)
 
   const experimentsApi = useMemo(() => {
@@ -145,14 +145,9 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 	}, [state.currentProjectId])
 
 	useEffect(() => {
-		if (!state.currentProjectId || state.currentProjectId === DEFAULT_PROJECT_ID) {
-			setShowOnboarding(false)
-			setOnboardingModelId(null)
-			return
-		}
-		const pending = isProjectOnboardingPending(state.currentProjectId)
-		setShowOnboarding(pending)
-		setOnboardingModelId(getStoredModelSelection(state.currentProjectId))
+		// 项目配置现在在项目管理页面处理，这里不再显示onboarding
+		setShowOnboarding(false)
+		setOnboardingModelId(null)
 	}, [state.currentProjectId, state.projects])
 
 	// 先定义：供后续回调依赖使用，避免在初始化前被访问
@@ -827,59 +822,49 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 
 		return (
 			<div className='h-screen bg-background text-foreground font-sans flex flex-col'>
-				{showOnboarding ? (
-					<div className='flex-1 flex'>
-						<ProjectOnboarding
-							initialProjectName={state.currentProjectName || ""}
-							initialModelId={onboardingModelId}
-							onSubmit={handleCompleteOnboarding}
-							onCancel={handleCancelOnboarding}
-						/>
-					</div>
-				) : (
-					<ResizablePanelGroup
-						direction='horizontal'
-						className='h-full flex-1'
+				{/* 正常的项目界面 - 项目配置现在在项目管理页面处理 */}
+				<ResizablePanelGroup
+					direction='horizontal'
+					className='h-full flex-1'
+				>
+					{/* 左侧对话面板 */}
+					<ResizablePanel
+						defaultSize={50}
+						minSize={30}
 					>
-						{/* 左侧对话面板 */}
-						<ResizablePanel
-							defaultSize={50}
-							minSize={30}
-						>
-							<ChatPanel onToggleCockpit={handleToggleCockpit} />
-						</ResizablePanel>
+						<ChatPanel onToggleCockpit={handleToggleCockpit} />
+					</ResizablePanel>
 
-						{/* 中间分割线 */}
-						<ResizableHandle className='w-2 bg-slate-200 hover:bg-slate-400 transition-colors border-l-2 border-r-2 border-transparent hover:border-slate-500' withHandle />
+					{/* 中间分割线 */}
+					<ResizableHandle className='w-2 bg-slate-200 hover:bg-slate-400 transition-colors border-l-2 border-r-2 border-transparent hover:border-slate-500' withHandle />
 
-						{/* 右侧驾驶舱面板 */}
-						<ResizablePanel
-							ref={cockpitPanelRef}
-							defaultSize={
-								state.isCockpitVisible
-									? state.cockpitPreviousSize ?? 60
-									: 0
+					{/* 右侧驾驶舱面板 */}
+					<ResizablePanel
+						ref={cockpitPanelRef}
+						defaultSize={
+							state.isCockpitVisible
+								? state.cockpitPreviousSize ?? 60
+								: 0
+						}
+						minSize={0}
+						maxSize={70}
+						collapsible={true}
+						collapsedSize={0}
+						onResize={(size, prevSize) => {
+							// 只在未折叠状态下记录宽度（size > 5 避免折叠过程中的极小值）
+							if (size > 5 && prevSize !== undefined) {
+								actions.setCockpitPreviousSize(size)
 							}
-							minSize={0}
-							maxSize={70}
-							collapsible={true}
-							collapsedSize={0}
-							onResize={(size, prevSize) => {
-								// 只在未折叠状态下记录宽度（size > 5 避免折叠过程中的极小值）
-								if (size > 5 && prevSize !== undefined) {
-									actions.setCockpitPreviousSize(size)
-								}
-								// 拖动到 0 宽时视为折叠
-								actions.setCockpitVisible(size > 0)
-							}}
-							onCollapse={() => actions.setCockpitVisible(false)}
-							onExpand={() => actions.setCockpitVisible(true)}
-							className="overflow-y-auto"
-						>
-							<CanvasPanel />
-						</ResizablePanel>
-					</ResizablePanelGroup>
-				)}
+							// 拖动到 0 宽时视为折叠
+							actions.setCockpitVisible(size > 0)
+						}}
+						onCollapse={() => actions.setCockpitVisible(false)}
+						onExpand={() => actions.setCockpitVisible(true)}
+						className="overflow-y-auto"
+					>
+						<CanvasPanel />
+					</ResizablePanel>
+				</ResizablePanelGroup>
 
 
 				{state.currentProjectId && (
@@ -933,13 +918,16 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 					title="正在创建新项目"
 					description="请稍候，系统正在为您准备中..."
 				/>
+
+				{/* 项目配置现在在项目管理页面处理，这里不再显示 */}
 			</div>
 		)
 	}
 
 	return (
-		<div className='h-screen bg-background text-foreground font-sans flex items-center justify-center'>
-			<p>加载中...</p>
+		<div className='h-screen bg-background text-foreground font-sans'>
+			{/* 重定向到项目管理页面 */}
+			{typeof window !== 'undefined' && router.push('/dashboard/pro')}
 		</div>
 	)
 }
@@ -984,6 +972,7 @@ export function AppContainer({ initialProjectId }: { initialProjectId?: string }
 		) {
 			console.log(`AppContainer: Project ${initialProjectId} is now active`);
 			setHasInitializedProject(true)
+			// 项目配置现在在项目管理页面处理，这里不再显示onboarding
 		}
 	}, [initialProjectId, state.currentProjectId, state.projectStatus, hasInitializedProject])
 
@@ -1031,7 +1020,8 @@ export function AppContainer({ initialProjectId }: { initialProjectId?: string }
 		initialProjectId &&
 		initialProjectId !== DEFAULT_PROJECT_ID &&
 		!isExistingProject && // URL参数标识不是现有项目
-		state.projectStatus !== "active" // 项目未激活
+		state.projectStatus !== "active" && // 项目未激活
+		!hasInitializedProject // 项目尚未初始化完成
 	)
 
 	return <AppLayout showInitializingDialog={shouldShowInitializing} />
