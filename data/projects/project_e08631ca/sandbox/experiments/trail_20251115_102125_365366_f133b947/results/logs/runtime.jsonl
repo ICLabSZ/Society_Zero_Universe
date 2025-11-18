@@ -1,4 +1,0 @@
-{"timestamp": "2025-11-15T10:21:30.360750+00:00", "level": "INFO", "event": "experiment_started", "total_steps": 1, "agent_count": 3, "experiment_id": "trail_20251115_102125_365366_f133b947"}
-{"timestamp": "2025-11-15T10:21:30.361064+00:00", "level": "INFO", "event": "step_started", "step": 0, "world_step": 0, "experiment_id": "trail_20251115_102125_365366_f133b947"}
-{"timestamp": "2025-11-15T10:23:35.418836+00:00", "level": "INFO", "event": "step_completed", "step": 0, "world_step": 1, "duration_sec": 125.03438258171082, "nodes_executed": 4, "experiment_id": "trail_20251115_102125_365366_f133b947"}
-{"timestamp": "2025-11-15T10:23:35.426322+00:00", "level": "INFO", "event": "experiment_completed", "total_steps": 1, "total_duration_sec": 125.06522417068481, "steps_completed": 1, "experiment_id": "trail_20251115_102125_365366_f133b947"}

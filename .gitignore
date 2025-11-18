@@ -9,11 +9,20 @@ node_modules/
 *.7z
 frontend/data/datasets/
 
+# Project data and experiments
+data/projects/
+data/debug/
+
+# Log files
+*.log
+api/*.log
+
 # Build outputs
 dist/
 build/
 **/dist/
 **/build/
+frontend/.next/
 
 # Cache and temporary files
 .cache/
