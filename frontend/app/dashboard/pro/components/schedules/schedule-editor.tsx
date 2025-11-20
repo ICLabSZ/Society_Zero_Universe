@@ -478,13 +478,22 @@ export function ScheduleEditor({
         <>
           <div className='flex-1 overflow-hidden'>
             <div className='h-full w-full'>
-              <ScheduleCanvasWithProvider
-                schedule={draft ?? undefined}
-                onNodeClick={(event, node) => {
-                  const nodeId = node.id;
-                  setNodeSelection(nodeId);
-                }}
-              />
+              {(!draft || !draft.nodes || draft.nodes.length === 0) ? (
+                <div className="flex items-center justify-center h-full text-muted-foreground">
+                  <div className="text-center">
+                    <div className="text-lg font-medium mb-2">暂无流程图</div>
+                    <div className="text-sm">当前实验流程没有节点，请创建新的流程节点</div>
+                  </div>
+                </div>
+              ) : (
+                <ScheduleCanvasWithProvider
+                  schedule={draft}
+                  onNodeClick={(event, node) => {
+                    const nodeId = node.id;
+                    setNodeSelection(nodeId);
+                  }}
+                />
+              )}
             </div>
           </div>
         </>

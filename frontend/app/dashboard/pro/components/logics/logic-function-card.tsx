@@ -20,10 +20,10 @@ const LOGIC_KIND_LABELS: Record<string, string> = {
 
 export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardProps) {
 	const cardColors = {
-		primary: "#0D0D0D",
-		secondary: "#333333",
-		text: "#ffffff",
-		shadow: "rgba(0, 0, 0, 0.5)",
+		primary: "#3B82F6",
+		secondary: "#93C5FD",
+		text: "#1F2937",
+		shadow: "rgba(59, 130, 246, 0.2)",
 	}
 
 	// Map LogicFunction to a card-like structure for consistent styling
@@ -61,16 +61,16 @@ export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardP
 				boxShadow: `0 20px 40px ${card.colors.shadow}`
 			}}
 			style={{
-				border: `2px solid rgba(255, 255, 255, 0.8)`,
-				background: "linear-gradient(145deg, #0D0D0D, #333333)",
-				boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.37)`,
+				border: `2px solid rgba(59, 130, 246, 0.3)`,
+				background: "linear-gradient(145deg, #F8FAFC, #F1F5F9)",
+				boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.1)`,
 			}}
 			className="chroma-card w-full h-50 @md:h-42 @xl:h-36 overflow-hidden rounded-xl transition-all duration-300"
 		>
-			<div className="relative flex h-full flex-col overflow-hidden rounded-xl" style={{ color: card.colors.text }}>
+			<div className="relative flex h-full flex-col overflow-hidden rounded-xl text-gray-800">
 				{/* 背景装饰 */}
 				<div
-					className="absolute top-0 right-0 h-24 w-24 rounded-full opacity-20"
+					className="absolute top-0 right-0 h-24 w-24 rounded-full opacity-10"
 					style={{
 							background: `radial-gradient(circle, ${card.colors.secondary} 0%, transparent 70%)`,
 						transform: 'translate(20%, -20%)'
@@ -79,13 +79,13 @@ export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardP
 
 				{/* 卡片头部 */}
 				<div className="flex items-center justify-between p-3">
-					<Joystick className="w-5 h-5 text-white/60" />
+					<Joystick className="w-5 h-5 text-blue-600/60" />
 					<button
 						onClick={(e) => {
 							e.stopPropagation()
 							onClick()
 						}}
-						className="p-1 rounded-full text-white/60 hover:bg-white/20 hover:text-white transition-colors z-10"
+						className="p-1 rounded-full text-blue-600/60 hover:bg-blue-100 hover:text-blue-600 transition-colors z-10"
 					>
 						<Info className="h-5 w-5" />
 					</button>
@@ -98,7 +98,7 @@ export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardP
 
 				{/* 卡片内容 */}
 				<div className="flex-1 px-3 py-1 min-h-0 flex flex-col">
-					<p className="text-md leading-relaxed line-clamp-none opacity-90 flex-1 min-h-0 py-2">
+					<p className="text-md leading-relaxed line-clamp-none text-gray-600 flex-1 min-h-0 py-2">
 						{card.description}
 					</p>
 				</div>
@@ -106,10 +106,7 @@ export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardP
 				{/* 卡片底部 */}
 				<div className="p-3">
 					<div
-						className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs backdrop-blur-sm"
-						style={{
-							backgroundColor: `${card.colors.text}20`,
-						}}
+						className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs bg-blue-50 text-blue-600"
 					>
 						{getIconComponent(card.type)}
 						<span>{card.subtitle}</span>
@@ -119,8 +116,7 @@ export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardP
 				{/* 交互提示 */}
 				<div className="absolute bottom-1 left-1/2 flex -translate-x-1/2 flex-col items-center opacity-0 transition-opacity duration-300 hover:opacity-100">
 					<motion.div
-						className="h-0.5 w-8 rounded-full"
-						style={{ backgroundColor: `${card.colors.text}40` }}
+						className="h-0.5 w-8 rounded-full bg-blue-200"
 						animate={{ y: [0, 2, 0] }}
 						transition={{ repeat: Number.POSITIVE_INFINITY, duration: 1.5 }}
 					/>

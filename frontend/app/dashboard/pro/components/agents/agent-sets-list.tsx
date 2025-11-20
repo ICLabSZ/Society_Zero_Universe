@@ -293,16 +293,8 @@ export function AgentSetsList({
 	}
 
 	return (
-		<div className="h-full flex flex-col p-6 space-y-6">
-			{/* Header */}
-			<div className="flex items-center justify-between gap-4">
-				<div>
-					<h2 className="text-2xl font-bold">智能体</h2>
-					<p className="text-muted-foreground text-sm">
-						配置实验所需的智能体
-					</p>
-				</div>
-			</div>
+		<div className="h-full flex flex-col p-6 pt-4 space-y-6">
+			{/* Header - 移除重复标题，父组件已包含 */}
 
 			{highlightMessage && (
 				<div className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-xs text-primary">
@@ -359,7 +351,7 @@ export function AgentSetsList({
 														(type.archetype === "llm"
 															? "LLM 智能体类型"
 															: "规则智能体类型"),
-													handle: `共 ${relatedAgents.length} 个智能体`,
+													handle: <span className="text-sm font-medium" style={{ fontFamily: '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif' }}>共 {relatedAgents.length} 个智能体</span>,
 													onClick: () =>
 														setActiveSelection({
 															setId: set.version.id,

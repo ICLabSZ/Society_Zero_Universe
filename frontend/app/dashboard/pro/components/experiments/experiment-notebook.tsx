@@ -442,10 +442,10 @@ function NotebookSummaryCard({
           </CardTitle>
           <CardDescription>
             {summary.description ? (
-              <span className="block text-sm text-muted-foreground">{summary.description}</span>
+              <span className="block text-base text-muted-foreground">{summary.description}</span>
             ) : null}
             {summary.createdAtDisplay ? (
-              <span className="mt-1 block text-xs text-muted-foreground">
+              <span className="mt-1 block text-sm text-muted-foreground">
                 创建于 {summary.createdAtDisplay}
               </span>
             ) : null}
@@ -453,7 +453,7 @@ function NotebookSummaryCard({
         </div>
       </CardHeader>
       {trailRun ? (
-        <CardContent className={cn("rounded-md border bg-muted/30 px-4 py-3 text-sm", compact && "text-xs")}>
+        <CardContent className={cn("rounded-md border bg-muted/30 px-4 py-3 text-base", compact && "text-sm")}>
           <div className="font-medium">🧪 试运行信息</div>
           <div className="mt-2 grid gap-1 sm:grid-cols-2">
             <span>
@@ -463,7 +463,7 @@ function NotebookSummaryCard({
             {trailRun.exceedLimit ? <span>⚠️ 超过试运行人数上限</span> : null}
           </div>
           {trailRun.requiredAgentIds.length ? (
-            <div className="mt-2 text-xs text-muted-foreground">
+            <div className="mt-2 text-sm text-muted-foreground">
               强制保留：{trailRun.requiredAgentIds.join(", ")}
             </div>
           ) : null}
@@ -478,22 +478,22 @@ function ParticipantsSection({ view }: { view: ExperimentNotebookViewModel }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm">参与智能体列表</CardTitle>
-        <CardDescription className="text-xs">共 {participants.totalCount} 人</CardDescription>
+        <CardTitle className="text-lg">参与智能体列表</CardTitle>
+        <CardDescription className="text-base">共 {participants.totalCount} 人</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-2 md:grid-cols-2">
+      <CardContent className="grid gap-3 md:grid-cols-2">
         {participants.groups.map((group) => (
-          <div key={group.type} className="rounded-lg border px-3 py-2">
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <Users className="h-3 w-3" />
+          <div key={group.type} className="rounded-lg border px-4 py-3">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Users className="h-4 w-4" />
               <span>{group.label}</span>
-              <Badge variant="secondary" className="text-xs">{group.count}</Badge>
+              <Badge variant="secondary" className="text-sm">{group.count}</Badge>
             </div>
             {group.description ? (
-              <p className="mt-1 text-xs text-muted-foreground">{group.description}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{group.description}</p>
             ) : null}
             {group.persona ? (
-              <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{group.persona}</p>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{group.persona}</p>
             ) : null}
           </div>
         ))}
@@ -507,36 +507,36 @@ function EnvironmentSection({ view }: { view: ExperimentNotebookViewModel }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm">模拟空间设置</CardTitle>
-        <CardDescription className="text-xs">{environment.name}</CardDescription>
+        <CardTitle className="text-lg">模拟空间设置</CardTitle>
+        <CardDescription className="text-base">{environment.name}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3 text-xs">
+      <CardContent className="space-y-4 text-sm">
         {environment.description ? (
           <p className="break-words text-muted-foreground">{environment.description}</p>
         ) : null}
         <div className="space-y-2">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             关键配置
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             {environment.keyConfig.map((item) => (
               <div key={item.name} className="flex items-center justify-between gap-2">
-                <span className="break-words text-xs">{item.name}</span>
-                <span className="font-mono text-[10px] text-muted-foreground break-all">{item.value || "—"}</span>
+                <span className="break-words text-sm">{item.name}</span>
+                <span className="font-mono text-xs text-muted-foreground break-all">{item.value || "—"}</span>
               </div>
             ))}
             {!environment.keyConfig.length ? (
-              <span className="text-xs text-muted-foreground">无显式配置</span>
+              <span className="text-sm text-muted-foreground">无显式配置</span>
             ) : null}
           </div>
         </div>
         {Object.keys(environment.initialState ?? {}).length ? (
-          <div className="space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="space-y-2">
+            <div className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               初始状态
             </div>
             <ScrollArea className="max-h-32 rounded-md bg-muted">
-              <pre className="whitespace-pre-wrap break-words px-2 py-1 text-[10px]">
+              <pre className="whitespace-pre-wrap break-words px-2 py-1 text-xs">
                 {JSON.stringify(environment.initialState, null, 2)}
               </pre>
             </ScrollArea>
@@ -552,18 +552,18 @@ function WorkflowSection({ view }: { view: ExperimentNotebookViewModel }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm">实验流程</CardTitle>
-        <CardDescription className="text-xs">
+        <CardTitle className="text-lg">实验流程</CardTitle>
+        <CardDescription className="text-base">
           {workflow.summary ? `每轮包括：${workflow.summary.join(" → ")}` : "根据 Schedule 节点排序"}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-4">
         {workflow.steps.map((step) => (
-          <div key={step.stepNumber} className="rounded-lg border px-3 py-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <div key={step.stepNumber} className="rounded-lg border px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
               <span>第 {step.stepNumber} 步：{step.title}</span>
             </div>
-            <div className="mt-1 flex flex-col gap-0.5 text-[10px] text-muted-foreground">
+            <div className="mt-2 flex flex-col gap-1 text-xs text-muted-foreground">
               <span>参与对象：{step.participants}</span>
               <span>执行动作：{step.action}</span>
               {step.detail ? <span>详情：{step.detail}</span> : null}
@@ -590,24 +590,24 @@ function TechnicalSection({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm">技术细节</CardTitle>
-        <CardDescription className="text-xs">点击加载原始配置，按需查看</CardDescription>
+        <CardTitle className="text-lg">技术细节</CardTitle>
+        <CardDescription className="text-base">点击加载原始配置，按需查看</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="space-y-3">
         {assets.map((asset) => {
           const state = assetStates[asset.key] ?? { status: "idle" }
           return (
-            <div key={asset.key} className="rounded-lg border px-3 py-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div key={asset.key} className="rounded-lg border px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium">{asset.label}</span>
-                <Badge variant="outline" className="text-[10px]">{asset.format.toUpperCase()}</Badge>
-                <span className="text-[10px] text-muted-foreground truncate max-w-[200px]">{asset.path}</span>
+                <Badge variant="outline" className="text-xs">{asset.format.toUpperCase()}</Badge>
+                <span className="text-xs text-muted-foreground truncate max-w-[200px]">{asset.path}</span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => onToggleAsset(asset.key)}
                   disabled={state.status === "loading" || !enableRemote}
-                  className="h-6 text-[10px]"
+                  className="h-6 text-xs"
                 >
                   {!enableRemote
                     ? "仅支持实际实验查看"
@@ -621,7 +621,7 @@ function TechnicalSection({
                 </Button>
               </div>
               {state.status === "error" ? (
-                <p className="mt-2 text-[10px] text-destructive">{state.message}</p>
+                <p className="mt-2 text-xs text-destructive">{state.message}</p>
               ) : null}
               {state.status === "loaded" && state.expanded ? (
                 <AssetContent asset={state.asset} />
@@ -629,7 +629,7 @@ function TechnicalSection({
             </div>
           )
         })}
-        {!assets.length ? <span className="text-xs text-muted-foreground">未找到可用资产</span> : null}
+        {!assets.length ? <span className="text-sm text-muted-foreground">未找到可用资产</span> : null}
       </CardContent>
     </Card>
   )
@@ -646,12 +646,12 @@ function AssetContent({ asset }: { asset: ExperimentNotebookAsset }) {
           : "text"
   return (
     <div className="mt-2 overflow-hidden rounded-md border">
-      <div className="flex items-center justify-between border-b bg-muted px-2 py-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center justify-between border-b bg-muted px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground">
         <span className="truncate">{asset.path}</span>
         <span>{syntaxLabel}</span>
       </div>
       <ScrollArea className="max-h-[240px]">
-        <pre className="whitespace-pre-wrap px-2 py-2 text-[10px] leading-relaxed">
+        <pre className="whitespace-pre-wrap px-3 py-2 text-xs leading-relaxed">
           {asset.content}
         </pre>
       </ScrollArea>

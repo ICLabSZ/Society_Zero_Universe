@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useEventBus } from "@/app/dashboard/pro/components/core/event-bus"
 import { LogicsList } from "@/app/dashboard/pro/components/logics/logics-list"
 import { LogicEditor } from "@/app/dashboard/pro/components/logics/logic-editor"
+import { LogicsProcessingOverlay } from "@/app/dashboard/pro/components/logics/processing-overlay"
 import { useLogicsState } from "@/hooks/use-logics-state"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -343,25 +344,35 @@ export function LogicsView() {
 
 
 	return (
-		<div className="relative h-full overflow-hidden">
+		<div className="h-full flex flex-col bg-background">
+			<div className="px-6 pt-6 pb-2 flex-shrink-0">
+				<div>
+					<h2 className="text-2xl font-bold">控制逻辑</h2>
+					<p className="text-muted-foreground text-sm">项目的逻辑模块列表</p>
+				</div>
+			</div>
+
 			<LogicsProcessingOverlay />
 			{error && (
-				<Alert variant="destructive" className="mb-4">
-					<AlertTitle>操作失败</AlertTitle>
-					<AlertDescription>{error.message}</AlertDescription>
-				</Alert>
+				<div className="px-6 pt-2 pb-4 flex-shrink-0">
+					<Alert variant="destructive">
+						<AlertTitle>操作失败</AlertTitle>
+						<AlertDescription>{error.message}</AlertDescription>
+					</Alert>
+				</div>
 			)}
 
-			{view === "list" && (
-				<>
-					<LogicsList
-						modules={modules}
-						isLoading={isLoading}
-						onCreate={openCreateDialog}
-						onOpen={handleSelectModule}
-					/>
+			<div className="flex-1 min-h-0 overflow-hidden">
+				{view === "list" && (
+					<>
+						<LogicsList
+							modules={modules}
+							isLoading={isLoading}
+							onCreate={openCreateDialog}
+							onOpen={handleSelectModule}
+						/>
 
-					<Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+						<Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
 						<DialogContent className="max-w-2xl">
 							<DialogHeader>
 								<DialogTitle>新建 Logic 模块</DialogTitle>
@@ -546,36 +557,36 @@ export function LogicsView() {
 				</>
 			)}
 
-		{view === "editor" && currentModule && (
-			<>
-				{highlightInfo && (
-					<Alert className="mb-2">
-						<AlertTitle>已更新</AlertTitle>
-						<AlertDescription>{highlightInfo.message}</AlertDescription>
-					</Alert>
-				)}
-				<LogicEditor
-					module={currentModule}
-					modules={modules}
-					isLoading={isLoading}
-					onSelectModule={openModule}
-					onSaveInfo={async (payload) => {
-						await updateModuleMetadata(currentModule.moduleName, payload)
-					}}
-					onSaveSource={async (nextCode) => {
-						await updateModuleSource(currentModule.moduleName, currentModule.code, nextCode)
-					}}
-					onCreateFunction={(payload) =>
-						createFunction({
-							moduleName: currentModule.moduleName,
-							...payload,
-						})
-					}
-					onInjectMagicContext={injectMagicContext}
-				/>
-			</>
-		)}
+			{view === "editor" && currentModule && (
+				<div className="h-full overflow-auto">
+					{highlightInfo && (
+						<Alert className="mx-6 mb-2">
+							<AlertTitle>已更新</AlertTitle>
+							<AlertDescription>{highlightInfo.message}</AlertDescription>
+						</Alert>
+					)}
+					<LogicEditor
+						module={currentModule}
+						modules={modules}
+						isLoading={isLoading}
+						onSelectModule={openModule}
+						onSaveInfo={async (payload) => {
+							await updateModuleMetadata(currentModule.moduleName, payload)
+						}}
+						onSaveSource={async (nextCode) => {
+							await updateModuleSource(currentModule.moduleName, currentModule.code, nextCode)
+						}}
+						onCreateFunction={(payload) =>
+							createFunction({
+								moduleName: currentModule.moduleName,
+								...payload,
+							})
+						}
+						onInjectMagicContext={injectMagicContext}
+					/>
+				</div>
+			)}
+			</div>
 		</div>
 	)
 }
-import { LogicsProcessingOverlay } from "@/app/dashboard/pro/components/logics/processing-overlay"

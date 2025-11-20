@@ -4,36 +4,13 @@ import { motion } from "framer-motion"
 import { Info, Code2, Zap } from "lucide-react"
 import type { LogicModuleSummary } from "@/app/dashboard/pro/types/logics"
 
-// 预设的颜色方案 (Copied from modern-agent-card.tsx)
+// 浅色主题颜色方案
 const colorSchemes = [
 	{
-		primary: "#1a1a1a",
-		secondary: "#333333",
-		text: "#ffffff",
-		shadow: "rgba(0, 0, 0, 0.5)",
-	},
-	{
-		primary: "#0f2b46",
-		secondary: "#1e4976",		text: "#ffffff",
-		shadow: "rgba(15, 43, 70, 0.6)",
-	},
-	{
-		primary: "#2d4a22",
-		secondary: "#4a7a38",
-		text: "#ffffff",
-		shadow: "rgba(45, 74, 34, 0.6)",
-	},
-	{
-		primary: "#5a3a31",
-		secondary: "#8c5b4a",
-		text: "#ffffff",
-		shadow: "rgba(90, 58, 49, 0.6)",
-	},
-	{
-		primary: "#1a3a5f",
-		secondary: "#2d5f8a",
-		text: "#ffffff",
-		shadow: "rgba(26, 58, 95, 0.6)",
+		primary: "#3B82F6",
+		secondary: "#93C5FD",
+		text: "#1F2937",
+		shadow: "rgba(59, 130, 246, 0.2)",
 	},
 ]
 
@@ -85,15 +62,16 @@ export function LogicModuleCard({
 				boxShadow: `0 20px 40px ${card.colors.shadow}`
 			}}
 			style={{
-				background: "linear-gradient(145deg, #0D0D0D, #333333)",
-				boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.37)`,
+				background: "linear-gradient(145deg, #F8FAFC, #F1F5F9)",
+				boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.1)`,
+				border: `2px solid rgba(59, 130, 246, 0.3)`,
 			}}
 			className="chroma-card w-full h-50 @md:h-42 @xl:h-36 overflow-hidden rounded-xl transition-all duration-300"
 		>
-			<div className="relative flex h-full flex-col overflow-hidden rounded-xl" style={{ color: card.colors.text }}>
+			<div className="relative flex h-full flex-col overflow-hidden rounded-xl text-gray-800">
 				{/* 背景装饰 */}
 				<div
-					className="absolute top-0 right-0 h-24 w-24 rounded-full opacity-20"
+					className="absolute top-0 right-0 h-24 w-24 rounded-full opacity-10"
 					style={{
 						background: `radial-gradient(circle, ${card.colors.secondary} 0%, transparent 70%)`,
 						transform: 'translate(20%, -20%)'
@@ -103,8 +81,7 @@ export function LogicModuleCard({
 				{/* 卡片头部 */}
 				<div className="flex items-center justify-between p-3">
 					<div
-						className="rounded-lg p-1.5 backdrop-blur-sm transition-all duration-300 hover:scale-110"
-						style={{ backgroundColor: `${card.colors.text}20` }}
+						className="rounded-lg p-1.5 backdrop-blur-sm transition-all duration-300 hover:scale-110 bg-blue-50 text-blue-600"
 					>
 						{getIconComponent(card.type)}
 					</div>
@@ -113,8 +90,7 @@ export function LogicModuleCard({
 							e.stopPropagation()
 							onOpen()
 						}}
-						className="rounded-lg p-1.5 backdrop-blur-sm transition-all duration-300 hover:scale-110"
-						style={{ backgroundColor: `${card.colors.text}20` }}
+						className="rounded-lg p-1.5 backdrop-blur-sm transition-all duration-300 hover:scale-110 bg-blue-50 text-blue-600"
 					>
 						<Info className="h-4 w-4" />
 					</button>
@@ -124,7 +100,7 @@ export function LogicModuleCard({
 				<div className="px-3 py-2">
 					<h2 className="text-base font-semibold leading-tight truncate">{card.title}</h2>
 					<h3
-						className="text-xs font-normal mt-1 opacity-80 truncate"
+						className="text-xs font-normal mt-1 text-gray-600 truncate"
 					>
 						{card.subtitle}
 					</h3>
@@ -132,7 +108,7 @@ export function LogicModuleCard({
 
 				{/* 卡片内容 */}
 				<div className="flex-1 px-3 py-1 min-h-0 flex flex-col">
-					<p className="text-xs leading-relaxed line-clamp-none opacity-90 flex-1 min-h-0 py-2">
+					<p className="text-xs leading-relaxed line-clamp-none text-gray-600 flex-1 min-h-0 py-2">
 						{card.description}
 					</p>
 				</div>
@@ -140,10 +116,7 @@ export function LogicModuleCard({
 				{/* 卡片底部 */}
 				<div className="p-3">
 					<div
-						className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs backdrop-blur-sm"
-						style={{
-							backgroundColor: `${card.colors.text}20`,
-						}}
+						className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs bg-blue-50 text-blue-600"
 					>
 						{getIconComponent(card.type)}
 						<span>{card.subtitle}</span>
@@ -153,8 +126,7 @@ export function LogicModuleCard({
 				{/* 交互提示 */}
 				<div className="absolute bottom-1 left-1/2 flex -translate-x-1/2 flex-col items-center opacity-0 transition-opacity duration-300 hover:opacity-100">
 					<motion.div
-						className="h-0.5 w-8 rounded-full"
-						style={{ backgroundColor: `${card.colors.text}40` }}
+						className="h-0.5 w-8 rounded-full bg-blue-200"
 						animate={{ y: [0, 2, 0] }}
 						transition={{ repeat: Number.POSITIVE_INFINITY, duration: 1.5 }}
 					/>

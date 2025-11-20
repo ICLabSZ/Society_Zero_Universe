@@ -23,19 +23,8 @@ export function LogicsList({
 	const hasModules = Array.isArray(modules) && modules.length > 0
 
 	return (
-		<div className="h-full flex flex-col p-6 space-y-6">
-			<div className="flex items-center justify-between">
-				<div>
-					<h2 className="text-2xl font-bold">控制逻辑</h2>
-					<p className="text-sm text-muted-foreground">
-						配置所需的规则与智能体的行为
-					</p>
-				</div>
-				{/* <Button onClick={onCreate} disabled={isLoading}>
-					<Plus className="mr-2 h-4 w-4" />
-					新建控制逻辑
-				</Button> */}
-			</div>
+		<div className="h-full flex flex-col p-6 pt-4 space-y-6">
+			{/* Header - 移除重复标题，父组件已包含 */}
 
 			{!hasModules && isLoading ? (
 				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

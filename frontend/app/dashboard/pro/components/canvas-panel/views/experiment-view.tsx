@@ -21,6 +21,7 @@ import { getVisualizer } from "@/app/dashboard/pro/components/experiments/visual
 import { ObservationView } from "@/app/dashboard/pro/components/experiments/observation-view"
 import { graphReducer, initialGraphState, type GraphAction } from "@/app/dashboard/pro/lib/graph-state"
 import { useCurrentProject } from "@/app/dashboard/pro/components/contexts/app-state-context"
+import { useEventBus } from "@/app/dashboard/pro/components/core/event-bus"
 import { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
 
 interface ExperimentViewProps {
@@ -83,7 +84,9 @@ export function ExperimentView({
 }: ExperimentViewProps) {
 	const { projectId: currentProjectId } = useCurrentProject()
 	const resolvedProjectId = projectId ?? currentProjectId ?? null
+	const eventBus = useEventBus()
 
+	
 	// 监控数据
 	const {
 		status,
@@ -859,7 +862,7 @@ export function ExperimentView({
 						<p className='text-base font-medium text-foreground'>
 							正在连接实时事件流
 						</p>
-						<p className='text-sm text-muted-foreground max-w-sm'>
+						<p className='text-base text-muted-foreground max-w-sm'>
 							{connectionMessage ?? "实验进程正在准备通信通道，请稍候..."}
 						</p>
 					</div>
@@ -872,44 +875,42 @@ export function ExperimentView({
 			{/* 顶部区域：视图标题 + 视图切换 */}
 			<div className='flex items-center justify-between gap-4'>
 				{/* 左侧：视图标题和描述 */}
-				<div className='flex items-center gap-4'>
-					<div>
-						{viewMode === "monitor" ? (
-							<div>
-								<div className='flex items-center gap-3'>
-									<h1 className='text-lg font-semibold tracking-tight'>实验监督</h1>
-									<CompactExperimentHeader
-										experimentId={experimentId}
-										experimentName={experimentName}
-										status={status}
-										connectionState={connectionState}
-										snapshot={activeSnapshot}
-									/>
-								</div>
-								<p className='text-sm text-muted-foreground mt-1'>实时监控实验运行状态和智能体交互</p>
+				<div>
+					{viewMode === "monitor" ? (
+						<div>
+							<div className='flex items-center gap-3'>
+								<h1 className='text-2xl font-semibold tracking-tight'>实验监督</h1>
+								<CompactExperimentHeader
+									experimentId={experimentId}
+									experimentName={experimentName}
+									status={status}
+									connectionState={connectionState}
+									snapshot={activeSnapshot}
+								/>
 							</div>
-						) : viewMode === "data" ? (
-							<div>
-								<h1 className='text-lg font-semibold tracking-tight'>分步数据</h1>
-								<p className='text-sm text-muted-foreground mt-1'>查看步骤指标并导出实验数据</p>
-							</div>
-						) : viewMode === "execution_flow" ? (
-							<div>
-								<h1 className='text-lg font-semibold tracking-tight'>执行流</h1>
-								<p className='text-sm text-muted-foreground mt-1'>查看实验执行的详细流程和智能体交互</p>
-							</div>
-						) : viewMode === "observation" ? (
-							<div>
-								<h1 className='text-lg font-semibold tracking-tight'>观察</h1>
-								<p className='text-sm text-muted-foreground mt-1'>查看实验快照和智能体详细状态</p>
-							</div>
-						) : (
-							<div>
-								<h1 className='text-lg font-semibold tracking-tight'>实验记录本</h1>
-								<p className='text-sm text-muted-foreground mt-1'>实验配置详情和完整记录</p>
-							</div>
-						)}
-					</div>
+							<p className='text-base text-muted-foreground mt-1'>实时监控实验运行状态和智能体交互</p>
+						</div>
+					) : viewMode === "data" ? (
+						<div>
+							<h1 className='text-2xl font-semibold tracking-tight'>分步数据</h1>
+							<p className='text-base text-muted-foreground mt-1'>查看步骤指标并导出实验数据</p>
+						</div>
+					) : viewMode === "execution_flow" ? (
+						<div>
+							<h1 className='text-2xl font-semibold tracking-tight'>执行流</h1>
+							<p className='text-base text-muted-foreground mt-1'>查看实验执行的详细流程和智能体交互</p>
+						</div>
+					) : viewMode === "observation" ? (
+						<div>
+							<h1 className='text-2xl font-semibold tracking-tight'>观察</h1>
+							<p className='text-base text-muted-foreground mt-1'>查看实验快照和智能体详细状态</p>
+						</div>
+					) : (
+						<div>
+							<h1 className='text-2xl font-semibold tracking-tight'>实验记录本</h1>
+							<p className='text-base text-muted-foreground mt-1'>实验配置详情和完整记录</p>
+						</div>
+					)}
 				</div>
 
 				{/* 右侧：视图切换 */}
@@ -947,7 +948,7 @@ export function ExperimentView({
 									<Loader2 className='h-8 w-8 animate-spin text-primary mx-auto' />
 									<div className='space-y-2'>
 										<p className='text-lg font-medium'>加载实验数据中...</p>
-										<p className='text-sm text-muted-foreground'>
+										<p className='text-base text-muted-foreground'>
 											正在获取实验环境信息
 										</p>
 									</div>

@@ -225,7 +225,7 @@ export function MetricsPanel({
 				<div className='sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-border/50'>
 					<div className='flex items-center gap-4 rounded-lg border bg-muted/30 mx-2 my-2 px-4 py-3'>
 						{/* 步骤信息 */}
-						<div className='text-sm text-muted-foreground whitespace-nowrap'>
+						<div className='text-base text-muted-foreground whitespace-nowrap'>
 							步骤 {resolvedCurrentStep}/{maxStep}
 						</div>
 
@@ -268,47 +268,47 @@ export function MetricsPanel({
 								<div className='rounded-lg border bg-card p-4'>
 									<div className='flex items-center gap-2 mb-4'>
 										<div className='w-2 h-2 rounded-full bg-blue-500'></div>
-										<h3 className='text-sm font-semibold'>执行统计</h3>
+										<h3 className='text-lg font-semibold'>执行统计</h3>
 									</div>
-									<div className='grid grid-cols-2 md:grid-cols-3 gap-4 text-sm'>
+									<div className='grid grid-cols-2 md:grid-cols-3 gap-4 text-base'>
 										{totalNodes !== undefined && (
 											<div className='flex flex-col space-y-1'>
-												<span className='text-muted-foreground text-xs'>环节总数</span>
-												<span className='font-semibold text-base'>{totalNodes}</span>
+												<span className='text-muted-foreground text-sm'>环节总数</span>
+												<span className='font-semibold text-lg'>{totalNodes}</span>
 											</div>
 										)}
 										{nodesExecuted !== undefined && (
 											<div className='flex flex-col space-y-1'>
-												<span className='text-muted-foreground text-xs'>已执行环节</span>
-												<span className='font-semibold text-base'>{nodesExecuted}</span>
+												<span className='text-muted-foreground text-sm'>已执行环节</span>
+												<span className='font-semibold text-lg'>{nodesExecuted}</span>
 											</div>
 										)}
 										{successfulNodes !== undefined && (
 											<div className='flex flex-col space-y-1'>
-												<span className='text-muted-foreground text-xs'>成功执行环节</span>
-												<span className='font-semibold text-base text-green-600'>
+												<span className='text-muted-foreground text-sm'>成功执行环节</span>
+												<span className='font-semibold text-lg text-green-600'>
 													{successfulNodes}
 												</span>
 											</div>
 										)}
 										{successRate && (
 											<div className='flex flex-col space-y-1'>
-												<span className='text-muted-foreground text-xs'>成功率</span>
-												<span className='font-semibold text-base text-green-600'>
+												<span className='text-muted-foreground text-sm'>成功率</span>
+												<span className='font-semibold text-lg text-green-600'>
 													{successRate}%
 												</span>
 											</div>
 										)}
 										{duration && (
 											<div className='flex flex-col space-y-1'>
-												<span className='text-muted-foreground text-xs'>执行耗时</span>
-												<span className='font-semibold text-base'>{duration}s</span>
+												<span className='text-muted-foreground text-sm'>执行耗时</span>
+												<span className='font-semibold text-lg'>{duration}s</span>
 											</div>
 										)}
 										{worldStep !== undefined && (
 											<div className='flex flex-col space-y-1'>
-												<span className='text-muted-foreground text-xs'>世界步数</span>
-												<span className='font-semibold text-base'>{worldStep}</span>
+												<span className='text-muted-foreground text-sm'>世界步数</span>
+												<span className='font-semibold text-lg'>{worldStep}</span>
 											</div>
 										)}
 									</div>
@@ -318,12 +318,12 @@ export function MetricsPanel({
 									<div className='rounded-lg border bg-card p-4'>
 										<div className='flex items-center gap-2 mb-4'>
 											<div className='w-2 h-2 rounded-full bg-purple-500'></div>
-											<h3 className='text-sm font-semibold'>分环节详情</h3>
+											<h3 className='text-lg font-semibold'>分环节详情</h3>
 										</div>
 										<Accordion type='multiple' className='w-full'>
 											{Object.entries(stepContext).map(([nodeId, data]) => (
 												<AccordionItem key={nodeId} value={nodeId} className='border-b'>
-													<AccordionTrigger className='text-sm py-3 px-2 hover:bg-muted/50'>
+													<AccordionTrigger className='text-base py-3 px-2 hover:bg-muted/50'>
 														<span className='font-mono'>{nodeId}</span>
 													</AccordionTrigger>
 													<AccordionContent className='px-2 pb-3'>
@@ -346,7 +346,7 @@ export function MetricsPanel({
 										<Accordion type='multiple' className='w-full'>
 											{analysisSections.map(({ key, label, value }) => (
 												<AccordionItem key={key} value={key} className='border-b'>
-													<AccordionTrigger className='text-sm py-3 px-2 hover:bg-muted/50'>
+													<AccordionTrigger className='text-base py-3 px-2 hover:bg-muted/50'>
 														<span className='font-mono'>{label}</span>
 													</AccordionTrigger>
 													<AccordionContent className='px-2 pb-3'>
@@ -369,7 +369,7 @@ export function MetricsPanel({
 										<Accordion type='multiple' className='w-full'>
 											{Object.entries(aggregateMetrics).map(([key, value]) => (
 												<AccordionItem key={key} value={key} className='border-b'>
-													<AccordionTrigger className='text-sm py-3 px-2 hover:bg-muted/50'>
+													<AccordionTrigger className='text-base py-3 px-2 hover:bg-muted/50'>
 														<span className='font-mono'>{key}</span>
 													</AccordionTrigger>
 													<AccordionContent className='px-2 pb-3'>

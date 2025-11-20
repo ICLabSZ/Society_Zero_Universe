@@ -114,7 +114,7 @@ export function ScheduleCanvas({ schedule, onNodeClick }: ScheduleCanvasProps) {
 
   
   return (
-    <div className="w-full h-full">
+    <div className="w-full h-full bg-slate-50/50" style={{ height: '600px', width: '100%', minHeight: '400px' }}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -123,8 +123,9 @@ export function ScheduleCanvas({ schedule, onNodeClick }: ScheduleCanvasProps) {
         minZoom={0.1}
         maxZoom={2}
         defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
+        style={{ width: '100%', height: '100%', background: '#f8fafc' }}
       >
-        <Background />
+        <Background color="#e2e8f0" gap={20} />
         <Controls />
         <MiniMap
           nodeColor={(node) => {
@@ -134,7 +135,7 @@ export function ScheduleCanvas({ schedule, onNodeClick }: ScheduleCanvasProps) {
           }}
           maskColor="rgb(240, 240, 240, 0.6)"
         />
-        <Panel position="top-left" className="bg-background/95 p-3 rounded-md shadow-md">
+        <Panel position="top-left" className="bg-white/90 backdrop-blur p-3 rounded-md shadow-md border">
           <div className="text-sm font-semibold">{schedule.name || 'Schedule 可视化'}</div>
           <div className="text-xs text-muted-foreground mt-1">
             {schedule.nodes.length} 个环节

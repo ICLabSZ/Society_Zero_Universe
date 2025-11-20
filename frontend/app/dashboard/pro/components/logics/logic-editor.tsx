@@ -322,17 +322,9 @@ export function LogicEditor({
 	}, [eventBus, module, onInjectMagicContext, isInjectingMagic])
 
 	return (
-		<div className="h-full flex flex-col p-6 space-y-6">
-			{/* Header */}
-			<div className="flex items-center justify-between gap-4">
-				<div>
-					<h2 className="text-2xl font-bold">控制逻辑</h2>
-					<p className="text-muted-foreground text-sm">
-						控制模拟空间的规则及智能体的行为等
-					</p>
-				</div>
-			</div>
-				<div className="flex flex-col md:flex-row md:items-center gap-4 pt-2 mb-2">
+		<div className="h-full flex flex-col p-6 pt-4 space-y-6">
+			{/* Header - 移除重复标题，父组件已包含 */}
+			<div className="flex flex-col md:flex-row md:items-center gap-4 mb-2">
 					<div className="flex items-center gap-2">
 						<Label htmlFor="logic-module-selector">当前控制逻辑模块:</Label>
 						<Select

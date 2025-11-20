@@ -700,11 +700,11 @@ export function EnhancedInputController() {
 
 			{/* Input Area */}
 			<div
-				className={`relative transition-all duration-300 rounded-3xl bg-background/80 transition-shadow ${
+				className={`relative transition-all duration-300 rounded-3xl bg-background/90 transition-shadow border-2 p-2.5 md:p-3.5 lg:p-4 ${
 					isFocused
-						? "ring-2 ring-primary/60 shadow-2xl shadow-primary/20"
-						: "shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_4px_10px_-6px_rgba(0,0,0,0.05)]"
-				} ${isDragging ? "ring-2 ring-primary/60" : ""}`}
+						? "border-primary ring-2 ring-primary/40 shadow-2xl shadow-primary/20"
+						: "border-border shadow-[0_10px_25px_-5px_rgba(0,0,0,0.05),0_4px_10px_-6px_rgba(0,0,0,0.05)] hover:border-border/80"
+					} ${isDragging ? "border-primary/60 ring-2 ring-primary/40" : ""}`}
 				onDragOver={(e) => {
 					e.preventDefault()
 					setIsDragging(true)
@@ -725,7 +725,7 @@ export function EnhancedInputController() {
 				{/* 在 textarea 之前添加高亮层 */}
 				<div className='absolute inset-0 pointer-events-none overflow-hidden rounded-3xl'>
 					<div
-						className='absolute inset-0 px-6 py-6 pr-32 text-base leading-relaxed whitespace-pre-wrap break-words font-sans'
+						className='absolute inset-0 px-8 py-7 pr-32 text-base leading-relaxed whitespace-pre-wrap break-words font-sans'
 						style={{ color: "transparent" }}
 					>
 						{renderHighlightedText(input)}
@@ -739,11 +739,11 @@ export function EnhancedInputController() {
 					onFocus={() => setIsFocused(true)}
 					onBlur={() => setIsFocused(false)}
 					placeholder='和 Society Zero Universe 一起创建模拟实验吧'
-					className='relative z-10 w-full resize-none bg-transparent text-foreground placeholder-muted-foreground px-6 pr-32 py-6 text-base leading-relaxed outline-none focus:outline-none'
+					className='relative z-10 w-full resize-none bg-transparent text-foreground placeholder-muted-foreground px-8 pr-32 py-7 text-base leading-relaxed outline-none focus:outline-none'
 					style={{ minHeight: "96px" }}
 				/>
 
-				<div className='pointer-events-none absolute bottom-3 right-3 z-20 flex items-center gap-2'>
+				<div className='pointer-events-none absolute bottom-4 right-4 md:bottom-5 md:right-5 z-20 flex items-center gap-2'>
 					<Button
 						variant='ghost'
 						size='icon'

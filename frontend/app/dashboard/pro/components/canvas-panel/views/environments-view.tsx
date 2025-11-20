@@ -312,10 +312,17 @@ export function EnvironmentsView() {
   )
 
   return (
-    <div className="h-full flex flex-col relative">
+    <div className="h-full flex flex-col bg-background">
+      <div className="px-6 pt-6 pb-2 flex-shrink-0">
+        <div>
+          <h2 className="text-2xl font-bold">模拟空间</h2>
+          <p className="text-muted-foreground text-sm">项目的环境配置列表</p>
+        </div>
+      </div>
+
       <EnvironmentsProcessingOverlay />
       {highlightInfo && (
-        <div className="p-2 flex-shrink-0">
+        <div className="px-6 pt-2 pb-4 flex-shrink-0">
           <Alert>
             <AlertTitle>Environment</AlertTitle>
             <AlertDescription>{highlightInfo.message}</AlertDescription>
@@ -323,20 +330,20 @@ export function EnvironmentsView() {
         </div>
       )}
 
-
-      {view === "list" ? (
-        <div className="flex-1 overflow-auto">
-          <EnvironmentsList
-            envs={state.envs}
-            typeInfos={typeInfos}
-            schemasByType={schemasByType}
-            savingStatus={state.savingStatus}
-            isLoading={state.isLoading}
-            envDetailsMap={state.envsCache}
-            onEnsureDetail={selectEnv}
-            onSelect={handleOpen}
-            onChangeType={(name: string, nextType: string) => changeType(name, nextType)}
-            onUpdateMeta={(name: string, field: string, value: unknown) =>
+      <div className="flex-1 min-h-0 overflow-hidden">
+        {view === "list" ? (
+          <div className="h-full overflow-auto">
+            <EnvironmentsList
+              envs={state.envs}
+              typeInfos={typeInfos}
+              schemasByType={schemasByType}
+              savingStatus={state.savingStatus}
+              isLoading={state.isLoading}
+              envDetailsMap={state.envsCache}
+              onEnsureDetail={selectEnv}
+              onSelect={handleOpen}
+              onChangeType={(name: string, nextType: string) => changeType(name, nextType)}
+              onUpdateMeta={(name: string, field: string, value: unknown) =>
               handleUpdateMetaField(name, field, value)
             }
             onUpdateConfig={(name: string, propertyPath: string, value: unknown) =>
@@ -348,34 +355,35 @@ export function EnvironmentsView() {
           />
         </div>
       ) : state.isLoading && !selectedEnv ? (
-        <div className="flex-1 overflow-auto">
-          {renderEditorSkeleton()}
-        </div>
-      ) : (
-        <div className="flex-1 overflow-auto">
-          <EnvironmentEditor
-          env={selectedEnv}
-          schemasByType={schemasByType}
-          typeInfos={typeInfos}
-          onBack={() => setView("list")}
-          onChangeType={(name: string, nextType: string) => changeType(name, nextType)}
-          onUpdateMeta={(name: string, field: string, value: unknown) =>
-            handleUpdateMetaField(name, field, value)
-          }
-          onUpdateConfig={(name: string, propertyPath: string, value: unknown) =>
-            handleUpdateConfigProperty(name, propertyPath, value)
-          }
-          onUpdateStateSchema={(name: string, updates) =>
-            handleUpdateStateSchema(name, updates)
-          }
-          canUndo={canUndo}
-          canRedo={canRedo}
-          onUndo={undo}
-          onRedo={redo}
-          savingStatus={state.savingStatus}
-        />
-        </div>
-      )}
+          <div className="h-full overflow-auto">
+            {renderEditorSkeleton()}
+          </div>
+        ) : (
+          <div className="h-full overflow-auto">
+            <EnvironmentEditor
+              env={selectedEnv}
+              schemasByType={schemasByType}
+              typeInfos={typeInfos}
+              onBack={() => setView("list")}
+              onChangeType={(name: string, nextType: string) => changeType(name, nextType)}
+              onUpdateMeta={(name: string, field: string, value: unknown) =>
+                handleUpdateMetaField(name, field, value)
+              }
+              onUpdateConfig={(name: string, propertyPath: string, value: unknown) =>
+                handleUpdateConfigProperty(name, propertyPath, value)
+              }
+              onUpdateStateSchema={(name: string, updates) =>
+                handleUpdateStateSchema(name, updates)
+              }
+              canUndo={canUndo}
+              canRedo={canRedo}
+              onUndo={undo}
+              onRedo={redo}
+              savingStatus={state.savingStatus}
+            />
+          </div>
+        )}
+      </div>
 
       {/* 新建 Environment 对话框 */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>

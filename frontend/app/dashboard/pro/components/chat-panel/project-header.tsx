@@ -186,7 +186,7 @@ export function ProjectHeader({ onToggleCockpit }: { onToggleCockpit?: () => voi
 	})()
 
 	return (
-		<div className='w-full max-w-[50vw] mx-auto bg-background/50 backdrop-blur-sm border-b border-border/30'>
+		<div className='w-full bg-background/50 backdrop-blur-sm'>
 			<div className='flex items-center justify-between px-6 py-4'>
 				{/* 左侧：返回按钮、项目信息和对话标题 */}
 				<div className='flex items-center gap-4'>

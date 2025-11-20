@@ -823,34 +823,9 @@ export function ExecutionFlowView({
 				<div className="flex-1 min-h-0 overflow-y-auto">
 					<div className="p-6 pt-0">
 						<div className="flex items-center justify-between mb-6">
-							<h2 className="text-lg font-semibold">
+							<h2 className="text-xl font-semibold">
 								步骤 {currentStep} 执行流
 							</h2>
-							<div className="flex items-center gap-2">
-								{/* 错误统计徽章 */}
-								{errorStats.errorCount > 0 && (
-									<Badge variant="destructive" className="gap-1">
-										<XCircle className="h-3 w-3" />
-										{errorStats.errorCount} 个错误
-									</Badge>
-								)}
-								{/* 成功统计徽章 */}
-								{errorStats.successCount > 0 && (
-									<Badge variant="default" className="gap-1 bg-green-100 text-green-700 border-green-200 hover:bg-green-200">
-										<CheckCircle2 className="h-3 w-3" />
-										{errorStats.successCount} 成功
-									</Badge>
-								)}
-								<Badge variant="outline">
-									{nodeKeys.length} 个环节
-								</Badge>
-								{/* 错误率 */}
-								{errorStats.totalExecutions > 0 && (
-									<Badge variant={errorStats.errorCount > 0 ? "secondary" : "outline"} className="gap-1">
-										错误率 {errorStats.errorRate}%
-									</Badge>
-								)}
-							</div>
 						</div>
 
 						{/* 垂直流程图 - 糖葫芦式 */}
@@ -889,7 +864,7 @@ export function ExecutionFlowView({
 								{/* 环节背景框（第一层） */}
 								<div className="bg-slate-50/80 dark:bg-slate-900/30 rounded-xl p-6 border border-slate-200 dark:border-slate-800 relative">
 									{/* 环节标注 */}
-									<div className="absolute top-3 left-3 px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded text-xs font-semibold text-slate-700 dark:text-slate-300">
+									<div className="absolute top-3 left-3 px-3 py-1 bg-slate-200 dark:bg-slate-700 rounded text-sm font-semibold text-slate-700 dark:text-slate-300">
 										环节: {nodeDisplayName}
 									</div>
 
@@ -921,12 +896,12 @@ export function ExecutionFlowView({
 													{/* 操作背景框（第二层） */}
 													<div className="bg-white/60 dark:bg-slate-800/40 rounded-lg p-5 border border-slate-300 dark:border-slate-700 relative">
 														{/* 操作标注（左上角） */}
-														<div className="absolute top-3 left-3 px-2 py-1 bg-blue-100 dark:bg-blue-900/50 rounded text-xs font-semibold text-blue-700 dark:text-blue-300">
+														<div className="absolute top-3 left-3 px-3 py-1 bg-blue-100 dark:bg-blue-900/50 rounded text-sm font-semibold text-blue-700 dark:text-blue-300">
 															操作: {operatorDisplayName}
 														</div>
 
 														{/* 类型标注（左上角，操作标注下方） */}
-														<div className="absolute top-9 left-3 px-2 py-0.5 bg-purple-100 dark:bg-purple-900/50 rounded text-[10px] text-purple-700 dark:text-purple-300">
+														<div className="absolute top-9 left-3 px-2 py-0.5 bg-purple-100 dark:bg-purple-900/50 rounded text-xs text-purple-700 dark:text-purple-300">
 															{operator.type}
 														</div>
 
@@ -953,7 +928,7 @@ export function ExecutionFlowView({
 																			<div className="flex-1 max-w-[200px]">
 																				<div className="relative">
 																					<div
-																						className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-xs cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-950/50 transition-colors"
+																						className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-sm cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-950/50 transition-colors"
 																						onClick={() => openDialog('input', getExecutionData(execution).inputs, execution.agent_id)}
 																					>
 																						<div className="flex items-center justify-between mb-1">
@@ -970,7 +945,7 @@ export function ExecutionFlowView({
 																								<Copy className="h-2.5 w-2.5" />
 																							</Button>
 																						</div>
-																						<div className="text-[10px] text-muted-foreground">
+																						<div className="text-xs text-muted-foreground">
 																							点击查看详情
 																						</div>
 																					</div>
@@ -1235,7 +1210,7 @@ export function ExecutionFlowView({
 			<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
 				<DialogContent className="min-w-[20vw] max-w-[45vw] sm:max-w-[45vw] md:max-w-[45vw] lg:max-w-[45vw] xl:max-w-[45vw] max-h-[90vh] overflow-hidden flex flex-col bg-white dark:bg-slate-800">
 					<DialogHeader>
-						<DialogTitle className="text-lg flex items-center gap-2">
+						<DialogTitle className="text-xl flex items-center gap-2">
 							{dialogContent?.type === 'input' ? '收到指示' :
 							 dialogContent?.type === 'error' ? (
 								<>
@@ -1251,7 +1226,7 @@ export function ExecutionFlowView({
 					<div className="flex-1 overflow-auto mt-4">
 						<div className="bg-muted/30 rounded-lg p-3 h-full flex flex-col">
 							<div className="flex items-center justify-between mb-2">
-								<span className="text-sm font-semibold">
+								<span className="text-base font-semibold">
 									{dialogContent?.type === 'input' ? '输入数据' :
 									 dialogContent?.type === 'error' ? '错误信息' : '输出数据'}
 								</span>
@@ -1266,7 +1241,7 @@ export function ExecutionFlowView({
 							</div>
 							{/* 添加双向滚动支持 */}
 							<div className="flex-1 min-h-0 max-h-[60vh] overflow-auto rounded border bg-background">
-								<pre className="text-xs p-3 min-w-max">
+								<pre className="text-sm p-3 min-w-max">
 									{dialogContent && JSON.stringify(dialogContent.data, null, 2)}
 								</pre>
 							</div>

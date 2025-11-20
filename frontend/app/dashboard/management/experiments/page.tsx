@@ -699,13 +699,7 @@ export default function ExpStatusManage() {
     setIsDeletingProject(true)
     try {
       const projectId = experiment.pro_metadata.project_id
-      const response = await fetch(`${apiPrefix}/projects/${projectId}`, { method: 'DELETE' })
-
-      if (!response.ok) {
-        const errorText = await response.text()
-        console.error('删除项目失败:', response.status, errorText)
-        throw new Error(`删除项目失败: ${response.status} - ${errorText}`)
-      }
+      await apiClient.delete(`${apiPrefix}/projects/${projectId}`)
 
       toast({
         title: "删除成功",

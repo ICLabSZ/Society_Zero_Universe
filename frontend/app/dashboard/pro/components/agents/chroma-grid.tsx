@@ -66,23 +66,23 @@ export function ChromaGrid({ items }: ChromaGridProps) {
 			{items.map((item, i) => (
 					<div
 						key={i}
-						className="chroma-card w-full h-72 rounded-xl p-4 flex flex-col text-white shadow-lg backdrop-blur-md transition-transform"
+						className="chroma-card w-full h-72 rounded-xl p-4 flex flex-col text-gray-800 shadow-lg backdrop-blur-md transition-transform"
 						style={{
-							border: `2px solid rgba(255, 255, 255, 0.8)`,
+							border: `2px solid rgba(59, 130, 246, 0.3)`,
 							background:
-								"linear-gradient(145deg, #0D0D0D, #333333)",
-							boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.37)`,
+								"linear-gradient(145deg, #F8FAFC, #F1F5F9)",
+							boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.1)`,
 						}}
 					>
 						{/* Header for icons */}
 						<div className="flex justify-between items-center shrink-0">
-							<Users className="w-5 h-5 text-white/60" />
+							<Users className="w-5 h-5 text-blue-600/60" />
 							<button
 								onClick={(e) => {
 									e.stopPropagation()
 									item.onClick?.()
 								}}
-								className="p-1 rounded-full text-white/60 hover:bg-white/20 hover:text-white transition-colors z-10"
+								className="p-1 rounded-full text-blue-600/60 hover:bg-blue-100 hover:text-blue-600 transition-colors z-10"
 							>
 								<Info className="w-5 h-5" />
 							</button>
@@ -97,13 +97,13 @@ export function ChromaGrid({ items }: ChromaGridProps) {
 
 						{/* Description Body */}
 						<div className="flex-grow my-2 py-2 overflow-y-auto">
-							<p className="text-sm opacity-80 text-center">{item.subtitle}</p>
+							<p className="text-sm text-gray-600 text-center">{item.subtitle}</p>
 						</div>
 
 						{/* Footer */}
 						<div className="shrink-0">
-							<div className="border-t border-white/20 pt-2 text-center">
-								<span className="text-xs opacity-60 font-mono">
+							<div className="border-t border-gray-200 pt-2 text-center">
+								<span className="text-xs text-gray-500 font-mono">
 									{item.handle}
 								</span>
 							</div>

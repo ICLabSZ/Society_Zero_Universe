@@ -435,16 +435,8 @@ export function EnvironmentsList({
   )
 
   return (
-    <div className="h-full flex flex-col p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">模拟空间</h2>
-          <p className="text-muted-foreground text-sm">
-            配置实验所在模拟空间
-          </p>
-        </div>
-      </div>
+    <div className="h-full flex flex-col p-6 pt-4 space-y-6">
+      {/* Header - 移除重复标题，父组件已包含 */}
 
       {/* Environment Selector */}
       {hasItems && (

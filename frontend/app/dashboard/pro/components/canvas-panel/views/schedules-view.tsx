@@ -185,7 +185,7 @@ export function SchedulesView() {
 
   return (
     <div className='relative h-full overflow-hidden flex flex-col'>
-      <div className="px-6 pt-6 pb-2">
+      <div className="px-6 pt-6 pb-2 flex-shrink-0">
         <div>
           <h2 className="text-2xl font-bold">实验流程</h2>
           <p className="text-muted-foreground text-sm">实验进程的详情设计</p>
@@ -194,96 +194,100 @@ export function SchedulesView() {
 
       <SchedulesProcessingOverlay />
       {highlightInfo && (
-        <div className='px-6 pt-2 pb-4'>
+        <div className='px-6 pt-2 pb-4 flex-shrink-0'>
           <div className='rounded-md border bg-muted/20 px-3 py-2 text-sm text-muted-foreground'>
             {highlightInfo.message}
           </div>
         </div>
       )}
 
-      {view === "list" ? (
-        <SchedulesList
-          schedules={state.schedules}
-          isLoading={state.isLoading}
-          onCreate={() => setShowCreateDialog(true)}
-          onOpen={handleOpen}
-          onEditMetadata={openEditMetadata}
-          onDuplicate={openDuplicate}
-          onDelete={confirmDelete}
-          hideHeader
-        />
-      ) : (
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Schedule 选择器 */}
-          {state.schedules.length > 0 && (
-            <div className="px-6">
-              <div className="flex flex-col md:flex-row md:items-center gap-4 pt-2 pb-4">
-                <div className="flex items-center gap-2">
-                  <Label htmlFor="schedule-selector">当前实验流程:</Label>
-                  <Select
-                    value={selectedName || ""}
-                    onValueChange={(value) => {
-                      if (value) {
-                        setSelectedName(value)
-                        void actions.selectSchedule(projectId, value)
-                      }
-                    }}
-                  >
-                    <SelectTrigger id="schedule-selector" className="w-64">
-                      <SelectValue placeholder="选择实验流程" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {state.schedules.map((schedule) => (
-                        <SelectItem key={schedule.id} value={schedule.name}>
-                          {schedule.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="text-sm text-muted-foreground flex-1">
-                  {selectedSchedule?.desc || "暂无描述"}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="flex-1 overflow-auto">
-            <ScheduleEditor
-              projectId={projectId}
-              schedule={selectedSchedule}
-              scheduleContext={state.scheduleContext}
-              onBack={() => {
-                // 可以循环切换到下一个 schedule
-                if (state.schedules.length > 1) {
-                  const currentIndex = state.schedules.findIndex(s => s.name === selectedName)
-                  const nextIndex = (currentIndex + 1) % state.schedules.length
-                  const nextSchedule = state.schedules[nextIndex]
-                  if (nextSchedule) {
-                    setSelectedName(nextSchedule.name)
-                    void actions.selectSchedule(projectId, nextSchedule.name)
-                  }
-                }
-              }}
-              onSave={async (updated) => {
-                if (!projectId || !updated || !updated.name) return
-                try {
-                  await actions.updateSchedule(projectId, updated.name, updated)
-                  toast({ description: "Schedule 已保存" })
-                } catch (error: any) {
-                  toast({ variant: "destructive", description: error?.message || "保存失败" })
-                }
-              }}
-              onRequestRefresh={async () => {
-                if (!projectId || !selectedName) return
-                await actions.selectSchedule(projectId, selectedName)
-              }}
-              setSelectedNodeId={actions.selectNode}
-              selectedNodeId={state.selectedNodeId}
+      <div className="flex-1 min-h-0 overflow-hidden">
+        {view === "list" ? (
+          <div className="h-full overflow-auto">
+            <SchedulesList
+              schedules={state.schedules}
+              isLoading={state.isLoading}
+              onCreate={() => setShowCreateDialog(true)}
+              onOpen={handleOpen}
+              onEditMetadata={openEditMetadata}
+              onDuplicate={openDuplicate}
+              onDelete={confirmDelete}
+              hideHeader
             />
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="h-full flex flex-col overflow-hidden">
+            {/* Schedule 选择器 */}
+            {state.schedules.length > 0 && (
+              <div className="px-6 flex-shrink-0">
+                <div className="flex flex-col md:flex-row md:items-center gap-4 pt-2 pb-4">
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="schedule-selector">当前实验流程:</Label>
+                    <Select
+                      value={selectedName || ""}
+                      onValueChange={(value) => {
+                        if (value) {
+                          setSelectedName(value)
+                          void actions.selectSchedule(projectId, value)
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="schedule-selector" className="w-64">
+                        <SelectValue placeholder="选择实验流程" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {state.schedules.map((schedule) => (
+                          <SelectItem key={schedule.id} value={schedule.name}>
+                            {schedule.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="text-sm text-muted-foreground flex-1">
+                    {selectedSchedule?.desc || "暂无描述"}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex-1 min-h-0 overflow-auto">
+              <ScheduleEditor
+                projectId={projectId}
+                schedule={selectedSchedule}
+                scheduleContext={state.scheduleContext}
+                onBack={() => {
+                  // 可以循环切换到下一个 schedule
+                  if (state.schedules.length > 1) {
+                    const currentIndex = state.schedules.findIndex(s => s.name === selectedName)
+                    const nextIndex = (currentIndex + 1) % state.schedules.length
+                    const nextSchedule = state.schedules[nextIndex]
+                    if (nextSchedule) {
+                      setSelectedName(nextSchedule.name)
+                      void actions.selectSchedule(projectId, nextSchedule.name)
+                    }
+                  }
+                }}
+                onSave={async (updated) => {
+                  if (!projectId || !updated || !updated.name) return
+                  try {
+                    await actions.updateSchedule(projectId, updated.name, updated)
+                    toast({ description: "Schedule 已保存" })
+                  } catch (error: any) {
+                    toast({ variant: "destructive", description: error?.message || "保存失败" })
+                  }
+                }}
+                onRequestRefresh={async () => {
+                  if (!projectId || !selectedName) return
+                  await actions.selectSchedule(projectId, selectedName)
+                }}
+                setSelectedNodeId={actions.selectNode}
+                selectedNodeId={state.selectedNodeId}
+              />
+            </div>
+          </div>
+        )}
+      </div>
 
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
         <DialogContent>

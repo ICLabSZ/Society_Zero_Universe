@@ -12,6 +12,7 @@ import {
 import type { ImperativePanelHandle } from "react-resizable-panels"
 import { ChatPanel } from "./chat-panel/chat-panel"
 import { CanvasPanel } from "./canvas-panel/canvas-panel"
+import { GlobalHeader } from "./chat-panel/global-header"
 import { useAppStateContext } from "@/app/dashboard/pro/components/contexts/app-state-context"
 import { useEventBus } from "./core/event-bus"
 import { createExperimentsAPI } from "@/app/dashboard/pro/lib/api/experiments"
@@ -821,51 +822,17 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 		}
 
 		return (
-			<div className='h-screen bg-background text-foreground font-sans flex flex-col'>
-				{/* 正常的项目界面 - 项目配置现在在项目管理页面处理 */}
-				<ResizablePanelGroup
-					direction='horizontal'
-					className='h-full flex-1'
-				>
-					{/* 左侧对话面板 */}
-					<ResizablePanel
-						defaultSize={50}
-						minSize={30}
-					>
-						<ChatPanel onToggleCockpit={handleToggleCockpit} />
-					</ResizablePanel>
+			<div className='h-screen bg-background text-foreground font-sans flex flex-col' style={{ height: '100dvh' }}>
+				{/* 全局头部 */}
+				<div className='flex-shrink-0'>
+					<GlobalHeader />
+				</div>
 
-					{/* 中间分割线 */}
-					<ResizableHandle className='w-2 bg-slate-200 hover:bg-slate-400 transition-colors border-l-2 border-r-2 border-transparent hover:border-slate-500' withHandle />
-
-					{/* 右侧驾驶舱面板 */}
-					<ResizablePanel
-						ref={cockpitPanelRef}
-						defaultSize={
-							state.isCockpitVisible
-								? state.cockpitPreviousSize ?? 60
-								: 0
-						}
-						minSize={0}
-						maxSize={70}
-						collapsible={true}
-						collapsedSize={0}
-						onResize={(size, prevSize) => {
-							// 只在未折叠状态下记录宽度（size > 5 避免折叠过程中的极小值）
-							if (size > 5 && prevSize !== undefined) {
-								actions.setCockpitPreviousSize(size)
-							}
-							// 拖动到 0 宽时视为折叠
-							actions.setCockpitVisible(size > 0)
-						}}
-						onCollapse={() => actions.setCockpitVisible(false)}
-						onExpand={() => actions.setCockpitVisible(true)}
-						className="overflow-y-auto"
-					>
-						<CanvasPanel />
-					</ResizablePanel>
-				</ResizablePanelGroup>
-
+				{/* 主内容区域 */}
+				<div className='flex-1 min-h-0 overflow-y-auto'>
+					{/* 默认只显示对话界面，不显示驾驶舱 */}
+					<ChatPanel />
+				</div>
 
 				{state.currentProjectId && (
 					<ExperimentWorkflowModal
