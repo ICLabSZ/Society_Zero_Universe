@@ -258,8 +258,8 @@ export function ExperimentWorkflowModal({
 			<Card className={cn("transition-all", withinGrid ? "h-full" : undefined)}>
 				<CardHeader className='flex flex-row items-start justify-between space-y-0'>
 					<div>
-						<CardTitle>使用的静态资产</CardTitle>
-						<CardDescription>以下资产将在实验创建时被冻结为快照。</CardDescription>
+						<CardTitle className="text-base font-semibold">使用的静态资产</CardTitle>
+						<CardDescription className="text-sm">以下资产将在实验创建时被冻结为快照。</CardDescription>
 					</div>
 					<CollapsibleTrigger asChild>
 						<Button variant='ghost' size='sm' className='h-8 px-2'>
@@ -314,10 +314,6 @@ export function ExperimentWorkflowModal({
 
 	const renderStepSelect = () => (
 		<div className='space-y-6'>
-			<div className='space-y-1'>
-				<h3 className='text-base font-medium'>选择 Schedule</h3>
-				<p className='text-sm text-muted-foreground'>请选择要运行的实验 Schedule。</p>
-			</div>
 			{isLoadingOptions ? (
 				<div className='flex h-72 items-center justify-center text-muted-foreground'>
 					<Loader2 className='h-5 w-5 animate-spin' />
@@ -383,7 +379,7 @@ export function ExperimentWorkflowModal({
 	}, [reviewData, selections.schedule])
 
 	const renderStepReview = () => (
-		<div className='space-y-4'>
+		<div className='space-y-6'>
 			{notebookPreview ? (
 				<div className='max-h-[480px] overflow-hidden rounded-lg border'>
 					<ScrollArea className='h-[480px] p-4'>
@@ -391,25 +387,33 @@ export function ExperimentWorkflowModal({
 							initialNotebook={notebookPreview}
 							compact
 							showTechnicalDetails={false}
+							showExportButton={false}
+							fixedHeight={false}
 						/>
 					</ScrollArea>
 				</div>
 			) : null}
-			{/* {renderStaticAssetsSection(false)} */}
-			<div className='space-y-2'>
-				<Label htmlFor='experiment-steps-review'>步数</Label>
-				<Input
-					id='experiment-steps-review'
-					type='number'
-					min={1}
-					value={Number.isFinite(selections.steps) ? selections.steps : ""}
-					onChange={(event) =>
-						onSelectionChange(
-							"steps",
-							Number.parseInt(event.target.value, 10) || 0
-						)
-					}
-				/>
+
+			<div className='grid gap-6 md:grid-cols-2'>
+				{renderStaticAssetsSection(true)}
+				<div className='space-y-2'>
+					<Label htmlFor='experiment-steps-review'>实验步数</Label>
+					<Input
+						id='experiment-steps-review'
+						type='number'
+						min={1}
+						value={Number.isFinite(selections.steps) ? selections.steps : ""}
+						onChange={(event) =>
+							onSelectionChange(
+								"steps",
+								Number.parseInt(event.target.value, 10) || 0
+							)
+						}
+					/>
+					<p className='text-xs text-muted-foreground'>
+						请输入实验要运行的步数
+					</p>
+				</div>
 			</div>
 		</div>
 	)
@@ -423,7 +427,7 @@ export function ExperimentWorkflowModal({
 				}
 			}}
 		>
-			<DialogContent className='sm:max-w-4xl bg-white dark:bg-gray-800'>
+			<DialogContent className='sm:max-w-4xl bg-background text-foreground'>
 				<DialogHeader>
 					<p className='text-xs uppercase text-muted-foreground'>
 						实验创建 · 第 {step === "select" ? "1" : "2"} 步
@@ -432,7 +436,7 @@ export function ExperimentWorkflowModal({
 					<DialogDescription>
 						{step === "select"
 							? "请选择要运行的 Schedule。"
-							: "确认关联资产与配置，无需再手动选择 Agent Set 与 Environment。"}
+							: "确认关联资产与配置，无需再手动选择智能体与模拟空间。"}
 					</DialogDescription>
 				</DialogHeader>
 

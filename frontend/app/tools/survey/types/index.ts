@@ -100,12 +100,13 @@ export interface ExperimentConfig {
   name: string; // 实验名称
   models: string[];
   agents: string[]; // 选择的智能体ID列表
-  surveyType: 'acs2019' | 'anes' | 'opinions';
+  surveyType: 'acs2019' | 'anes' | 'opinions' | 'custom';
   experimentType: 'naive' | 'adjusted' | 'sequential';
   batchSize: number;
   maxPermutations: number;
   apiKeys: Record<string, string>;
   sleepTime: number;
+  customSurveyData?: CustomSurveyData; // 自定义问卷数据
 }
 
 export interface Question {
@@ -158,7 +159,7 @@ export interface ExperimentResult {
 
 export interface ModelAPIConfig {
   name: string;
-  provider: 'openai' | 'huggingface' | 'anthropic';
+  provider: 'openai' | 'anthropic';
   apiKey: string;
   modelId: string;
   baseUrl?: string;
@@ -214,4 +215,86 @@ export interface MultiExperimentState {
   experiments: Map<string, RunningExperiment>;
   completed: ExperimentResult[];
   maxConcurrent: number;
+}
+
+// 自定义问卷相关类型
+export interface CustomSurveyData {
+  name: string;
+  description?: string;
+  questions: CustomQuestion[];
+  uploadedAt?: string;
+  uploadedBy?: string;
+}
+
+export interface CustomQuestion {
+  key: string;
+  text: string;
+  type: 'multiple_choice' | 'yes_no' | 'text_input' | 'rating_scale';
+  choices?: CustomChoice[];
+  condition?: string;
+  description?: string;
+  required?: boolean;
+  order?: number;
+}
+
+export interface CustomChoice {
+  text: string;
+  code: number;
+  description?: string;
+}
+
+// 简化的问卷上传格式
+export interface SimpleSurveyUpload {
+  title: string; // 问卷标题
+  description?: string; // 问卷描述（可选）
+  questions: Array<{
+    id?: string; // 问题ID，可选，自动生成
+    question: string; // 问题内容
+    type?: 'choice' | 'yes_no' | 'text' | 'rating'; // 问题类型，默认choice
+    options?: string[]; // 选择题选项，选择类型时必需
+    required?: boolean; // 是否必填，默认true
+  }>;
+}
+
+// 保持原有格式兼容性
+export interface CustomSurveyUpload {
+  survey: {
+    name: string;
+    description?: string;
+    questions: Array<{
+      key: string;
+      text: string;
+      type: 'multiple_choice' | 'yes_no' | 'text_input' | 'rating_scale';
+      choices?: Array<{
+        text: string;
+        code: number;
+        description?: string;
+      }>;
+      condition?: string;
+      description?: string;
+      required?: boolean;
+    }>;
+  };
+}
+
+// 问卷验证结果
+export interface SurveyValidationResult {
+  isValid: boolean;
+  errors: ValidationError[];
+  warnings: ValidationWarning[];
+  questionCount: number;
+}
+
+export interface ValidationError {
+  questionKey?: string;
+  field: string;
+  message: string;
+  severity: 'error';
+}
+
+export interface ValidationWarning {
+  questionKey?: string;
+  field: string;
+  message: string;
+  severity: 'warning';
 } 

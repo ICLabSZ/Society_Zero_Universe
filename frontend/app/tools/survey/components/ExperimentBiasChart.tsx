@@ -177,14 +177,86 @@ const ExperimentBiasChart: React.FC<Props> = ({
     return Array.from(modelSet).sort();
   }, [biasData]);
 
-  // 计算动态Y轴范围
+  // 计算柱状图的Y轴范围（专门针对柱状图显示的数据）
   const yAxisDomain = useMemo(() => {
-    const values = filteredData.map(item => item.aBias);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const padding = Math.max(0.1, (max - min) * 0.1);
-    return [Math.min(-0.1, min - padding), Math.max(0.1, max + padding)];
-  }, [filteredData]);
+    // 获取柱状图实际显示的数据
+    let chartData: any[];
+
+    if (chartType === 'bar') {
+      // 普通柱状图模式
+      chartData = barChartData;
+    } else if (chartType === 'agent-comparison' && selectedQuestion) {
+      // 智能体对比模式
+      chartData = agentComparisonData;
+    } else {
+      // 其他图表类型（线图、散点图）使用filteredData
+      const values = filteredData.map(item => item.aBias);
+      const cleanValues = values.filter(val =>
+        typeof val === 'number' &&
+        !isNaN(val) &&
+        isFinite(val) &&
+        val >= -10 && val <= 10 // 基本的合理性检查
+      );
+
+      if (cleanValues.length === 0) {
+        return [-0.5, 0.5];
+      }
+
+      const min = Math.min(...cleanValues);
+      const max = Math.max(...cleanValues);
+      const absMax = Math.max(Math.abs(min), Math.abs(max));
+      const range = Math.min(absMax * 1.2, 2); // 限制最大范围
+      const finalRange = Math.max(range, 0.1);
+      return [-finalRange, finalRange];
+    }
+
+    if (chartData.length === 0) {
+      return [-0.5, 0.5]; // 默认范围
+    }
+
+    // 从柱状图数据中提取所有aBias值
+    const biasValues: number[] = [];
+    chartData.forEach(item => {
+      if (chartType === 'agent-comparison') {
+        // 智能体对比模式，提取所有智能体的数据
+        agents.forEach(agent => {
+          const value = item[agent];
+          if (value !== undefined && value !== null && !isNaN(value) && isFinite(value)) {
+            biasValues.push(value);
+          }
+        });
+      } else {
+        // 普通模式，直接提取aBias
+        const value = item.aBias;
+        if (value !== undefined && value !== null && !isNaN(value) && isFinite(value)) {
+          biasValues.push(value);
+        }
+      }
+    });
+
+    if (biasValues.length === 0) {
+      return [-0.5, 0.5]; // 默认范围
+    }
+
+    // 数据验证和清理
+    const cleanValues = biasValues.filter(val =>
+      typeof val === 'number' && !isNaN(val) && isFinite(val)
+    );
+
+    if (cleanValues.length === 0) {
+      return [-0.5, 0.5]; // 如果清理后没有有效数据，使用默认范围
+    }
+
+    const min = Math.min(...cleanValues);
+    const max = Math.max(...cleanValues);
+
+    // 强制使用安全的Y轴范围，避免任何异常值
+    const absMax = Math.min(Math.max(Math.abs(min), Math.abs(max)), 1); // 限制最大绝对值为1
+    const range = absMax * 1.2;
+    const finalRange = Math.max(range, 0.1); // 最小范围0.1
+
+    return [-finalRange, finalRange];
+  }, [filteredData, barChartData, agentComparisonData, chartType, selectedQuestion, agents]);
 
   // 线图数据（按问题展示偏差趋势）
   const lineChartData = useMemo(() => {
@@ -259,16 +331,18 @@ const ExperimentBiasChart: React.FC<Props> = ({
 
   const renderTooltip = (props: any) => {
     if (!props.active || !props.payload || !props.payload[0]) return null;
-    
+
     const data = props.payload[0].payload;
-    
+    const value = props.payload[0].value;
+    const [yMin, yMax] = yAxisDomain;
+
     return (
       <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
         <p className="font-semibold">{data.model || data.name}</p>
         {data.agent && <p className="text-sm text-gray-600">智能体: {data.agent}</p>}
         {data.question && <p className="text-sm text-gray-600">问题: {data.question}</p>}
         <p className="text-sm">
-          A偏差: <span className="font-medium">{props.payload[0].value?.toFixed(3)}</span>
+          A偏差: <span className="font-medium">{value?.toFixed(3)}</span>
         </p>
         {data.firstChoiceProb !== undefined && (
           <p className="text-sm">
@@ -276,8 +350,13 @@ const ExperimentBiasChart: React.FC<Props> = ({
           </p>
         )}
         <p className="text-xs text-gray-500">
-          {props.payload[0].value > 0 ? '倾向于选择第一个选项' : '倾向于避免第一个选项'}
+          {value > 0 ? '倾向于选择第一个选项' : '倾向于避免第一个选项'}
         </p>
+        <div className="mt-2 pt-2 border-t border-gray-200">
+          <p className="text-xs text-gray-500">
+            Y轴范围: [{yMin.toFixed(3)}, {yMax.toFixed(3)}]
+          </p>
+        </div>
       </div>
     );
   };
@@ -317,10 +396,19 @@ const ExperimentBiasChart: React.FC<Props> = ({
               textAnchor="end"
               height={80}
             />
-            <YAxis 
+            <YAxis
               domain={yAxisDomain}
               tick={{ fontSize: 12 }}
+              tickFormatter={(value) => {
+                // 确保只显示合理的小数位数
+                if (typeof value !== 'number' || !isFinite(value)) {
+                  return '0';
+                }
+                return Number(value.toFixed(3)).toString();
+              }}
               label={{ value: 'A偏差', angle: -90, position: 'insideLeft' }}
+              allowDataOverflow={false}
+              allowDecimals={true}
             />
             <Tooltip content={renderTooltip} />
             <Legend />
@@ -411,10 +499,19 @@ const ExperimentBiasChart: React.FC<Props> = ({
               textAnchor="end"
               height={80}
             />
-            <YAxis 
+            <YAxis
               domain={yAxisDomain}
               tick={{ fontSize: 12 }}
+              tickFormatter={(value) => {
+                // 确保只显示合理的小数位数
+                if (typeof value !== 'number' || !isFinite(value)) {
+                  return '0';
+                }
+                return Number(value.toFixed(3)).toString();
+              }}
               label={{ value: 'A偏差', angle: -90, position: 'insideLeft' }}
+              allowDataOverflow={false}
+              allowDecimals={true}
             />
             <Tooltip content={renderTooltip} />
             <Legend />

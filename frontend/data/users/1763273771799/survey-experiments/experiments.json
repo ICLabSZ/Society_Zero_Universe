@@ -1,0 +1,896 @@
+{
+  "userId": "1763273771799",
+  "experiments": [
+    {
+      "id": "exp_1763703628832",
+      "config": {
+        "name": "默认实验 - 2025/11/21 13:40:20",
+        "models": [
+          "qwen3-32b"
+        ],
+        "agents": [
+          "young_professional",
+          "middle_aged_teacher"
+        ],
+        "surveyType": "acs2019",
+        "experimentType": "naive",
+        "batchSize": 10,
+        "maxPermutations": 50,
+        "apiKeys": {},
+        "sleepTime": 0.1
+      },
+      "responses": [],
+      "startTime": "2025-11-21T05:40:28.832Z",
+      "endTime": "2025-11-21T05:40:32.202Z",
+      "status": "completed"
+    },
+    {
+      "id": "exp_1763703865757",
+      "config": {
+        "name": "测试",
+        "models": [
+          "openai-qwen3-14b"
+        ],
+        "agents": [
+          "young_professional",
+          "senior_retiree",
+          "working_mother"
+        ],
+        "surveyType": "acs2019",
+        "experimentType": "naive",
+        "batchSize": 10,
+        "maxPermutations": 50,
+        "apiKeys": {
+          "openai-qwen3-14b": "sk-PmAuvydpEyWjrCh_J7PHykLLlHooBnN1pfRXagEjR-wFx8NyM6y5L0cGGJk"
+        },
+        "sleepTime": 0.1
+      },
+      "responses": [],
+      "startTime": "2025-11-21T05:44:25.757Z",
+      "endTime": "2025-11-21T05:45:03.886Z",
+      "status": "completed"
+    },
+    {
+      "id": "exp_1763705410965",
+      "config": {
+        "name": "1",
+        "models": [
+          "openai-gpt-4o-mini"
+        ],
+        "agents": [
+          "young_professional",
+          "senior_retiree",
+          "working_mother"
+        ],
+        "surveyType": "acs2019",
+        "experimentType": "naive",
+        "batchSize": 10,
+        "maxPermutations": 50,
+        "apiKeys": {
+          "openai-gpt-4o-mini": "sk-PmAuvydpEyWjrCh_J7PHykLLlHooBnN1pfRXagEjR-wFx8NyM6y5L0cGGJk"
+        },
+        "sleepTime": 0.1
+      },
+      "responses": [
+        {
+          "var": "SEX",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.999999999996021,
+            "2": 3.978962535821407e-12
+          },
+          "logProbs": {
+            "1": 0,
+            "2": -26.25
+          }
+        },
+        {
+          "var": "AGER",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 2.844754323229491e-8,
+            "2": 1.1858700326706139e-8,
+            "3": 0.00020342705278819385,
+            "4": 0.9997965326409682,
+            "5": 0,
+            "6": 0,
+            "7": 0
+          },
+          "logProbs": {
+            "1": -17.37520408630371,
+            "2": -18.25020408630371,
+            "3": -8.500203132629395,
+            "4": -0.00020354038861114532,
+            "5": null,
+            "6": null,
+            "7": null
+          }
+        },
+        {
+          "var": "HISPR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 1.522997951276035e-8,
+            "2": 0.9999999847700205
+          },
+          "logProbs": {
+            "1": -18,
+            "2": 0
+          }
+        },
+        {
+          "var": "RAC1PR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.0011634125751884374,
+            "2": 0,
+            "3": 0,
+            "4": 0.9936225340022956,
+            "5": 0.005214053422515881,
+            "6": 0
+          },
+          "logProbs": {
+            "1": -6.757521629333496,
+            "2": null,
+            "3": null,
+            "4": -0.007521800696849823,
+            "5": -5.257521629333496,
+            "6": null
+          }
+        },
+        {
+          "var": "NATIVITY",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.00020342689126940972,
+            "2": 0.9997965731087306
+          },
+          "logProbs": {
+            "1": -8.500204086303711,
+            "2": -0.0002036595979006961
+          }
+        },
+        {
+          "var": "CIT",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 1.046740164415213e-8,
+            "2": 5.211412412912936e-10,
+            "3": 0,
+            "4": 3.3982677706048356e-9,
+            "5": 0.9999999856131894
+          },
+          "logProbs": {
+            "1": -18.375,
+            "2": -21.375,
+            "3": null,
+            "4": -19.5,
+            "5": 0
+          }
+        },
+        {
+          "var": "SCH",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.999999974590152,
+            "2": 1.7257827549441427e-8,
+            "3": 8.15202050732856e-9
+          },
+          "logProbs": {
+            "1": 0,
+            "2": -17.875,
+            "3": -18.625
+          }
+        },
+        {
+          "var": "SCHLR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0,
+            "2": 1.0261880718299028e-10,
+            "3": 1.4930948342961147e-10,
+            "4": 0.999999554663199,
+            "5": 4.450848727043608e-7
+          },
+          "logProbs": {
+            "1": null,
+            "2": -23,
+            "3": -22.625,
+            "4": -5.512236498361744e-7,
+            "5": -14.625000953674316
+          }
+        },
+        {
+          "var": "LANX",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.9706877721105295,
+            "2": 0.02931222788947056
+          },
+          "logProbs": {
+            "1": -0.029750484973192215,
+            "2": -3.5297505855560303
+          }
+        },
+        {
+          "var": "ENG",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.8807958640733717,
+            "2": 0.11920275240922837,
+            "3": 0.0000013683167878347939,
+            "4": 1.520061196283542e-8
+          },
+          "logProbs": {
+            "1": -0.12692947685718536,
+            "2": -2.126929521560669,
+            "3": -13.50192928314209,
+            "4": -18.001930236816406
+          }
+        },
+        {
+          "var": "HICOV",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.999999974890009,
+            "2": 2.5109990926928157e-8
+          },
+          "logProbs": {
+            "1": 0,
+            "2": -17.5
+          }
+        },
+        {
+          "var": "DEAR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.0019267347875749222,
+            "2": 0.998073265212425
+          },
+          "logProbs": {
+            "1": -6.251928806304932,
+            "2": -0.0019288709154352546
+          }
+        },
+        {
+          "var": "DEYE",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.03732688332823795,
+            "2": 0.962673116671762
+          },
+          "logProbs": {
+            "1": -3.288041830062866,
+            "2": -0.03804171830415726
+          }
+        },
+        {
+          "var": "MAR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0.000006144172121816952,
+            "2": 4.5990296506043155e-10,
+            "3": 0,
+            "4": 5.211383334190747e-10,
+            "5": 0.9999938548468369
+          },
+          "logProbs": {
+            "1": -12.000006675720215,
+            "2": -21.5000057220459,
+            "3": null,
+            "4": -21.3750057220459,
+            "5": -0.0000062729995988775045
+          }
+        },
+        {
+          "var": "FER",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 5.3157849718487075e-8,
+            "2": 0.9999999468421502
+          },
+          "logProbs": {
+            "1": -16.75,
+            "2": 0
+          }
+        },
+        {
+          "var": "GCL",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 1.6052280526088547e-9,
+            "2": 0.999999998394772
+          },
+          "logProbs": {
+            "1": -20.25,
+            "2": 0
+          }
+        },
+        {
+          "var": "MIL",
+          "model": "openai-gpt-4o-mini",
+          "agent": "young_professional",
+          "responses": {
+            "1": 0,
+            "2": 0,
+            "3": 3.775134544136581e-11,
+            "4": 0.9999999999622486
+          },
+          "logProbs": {
+            "1": null,
+            "2": null,
+            "3": -24,
+            "4": 0
+          }
+        },
+        {
+          "var": "SEX",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 1,
+            "2": 0
+          },
+          "logProbs": {
+            "1": 0,
+            "2": null
+          }
+        },
+        {
+          "var": "AGER",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 7.052879849421453e-11,
+            "2": 0,
+            "3": 0,
+            "4": 1.6918979222095509e-10,
+            "5": 0,
+            "6": 0,
+            "7": 0.9999999997602813
+          },
+          "logProbs": {
+            "1": -23.375,
+            "2": null,
+            "3": null,
+            "4": -22.5,
+            "5": null,
+            "6": null,
+            "7": 0
+          }
+        },
+        {
+          "var": "HISPR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 1.1861120010657661e-8,
+            "2": 0.99999998813888
+          },
+          "logProbs": {
+            "1": -18.25,
+            "2": 0
+          }
+        },
+        {
+          "var": "RAC1PR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.7660034764687358,
+            "2": 0,
+            "3": 0.002151546245933891,
+            "4": 0,
+            "5": 0.21946368350092904,
+            "6": 0.012381293784401254
+          },
+          "logProbs": {
+            "1": -0.28359705209732056,
+            "2": null,
+            "3": -6.158596992492676,
+            "4": null,
+            "5": -1.5335969924926758,
+            "6": -4.408596992492676
+          }
+        },
+        {
+          "var": "NATIVITY",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.0000961024222129036,
+            "2": 0.9999038975777871
+          },
+          "logProbs": {
+            "1": -9.250096321105957,
+            "2": -0.00009639096970204264
+          }
+        },
+        {
+          "var": "CIT",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 5.3157849594331983e-8,
+            "2": 0,
+            "3": 0,
+            "4": 2.335592909189239e-9,
+            "5": 0.9999999445065575
+          },
+          "logProbs": {
+            "1": -16.75,
+            "2": null,
+            "3": null,
+            "4": -19.875,
+            "5": 0
+          }
+        },
+        {
+          "var": "SCH",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 1,
+            "2": 0,
+            "3": 0
+          },
+          "logProbs": {
+            "1": 0,
+            "2": null,
+            "3": null
+          }
+        },
+        {
+          "var": "SCHLR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 7.43368067018635e-12,
+            "2": 2.4616969510981575e-10,
+            "3": 0.9999999997086453,
+            "4": 3.7751345431791944e-11,
+            "5": 0
+          },
+          "logProbs": {
+            "1": -25.625,
+            "2": -22.125,
+            "3": 0,
+            "4": -24,
+            "5": null
+          }
+        },
+        {
+          "var": "LANX",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.999999057755336,
+            "2": 9.42244663976186e-7
+          },
+          "logProbs": {
+            "1": -0.0000010280383548888494,
+            "2": -13.875000953674316
+          }
+        },
+        {
+          "var": "ENG",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.0000018488237955720162,
+            "2": 0.000019876729004926484,
+            "3": 0.5621642872905449,
+            "4": 0.43781398715665454
+          },
+          "logProbs": {
+            "1": -13.200961112976074,
+            "2": -10.825961112976074,
+            "3": -0.5759613513946533,
+            "4": -0.8259613513946533
+          }
+        },
+        {
+          "var": "HICOV",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.9997965729390125,
+            "2": 0.0002034270609875745
+          },
+          "logProbs": {
+            "1": -0.00020354038861114532,
+            "2": -8.500203132629395
+          }
+        },
+        {
+          "var": "DEAR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.047425877553267444,
+            "2": 0.9525741224467326
+          },
+          "logProbs": {
+            "1": -3.048588752746582,
+            "2": -0.04858884960412979
+          }
+        },
+        {
+          "var": "DEYE",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.4378234991142019,
+            "2": 0.5621765008857981
+          },
+          "logProbs": {
+            "1": -0.8259416222572327,
+            "2": -0.5759416222572327
+          }
+        },
+        {
+          "var": "MAR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.9999974278758856,
+            "2": 0.0000025612814572836975,
+            "3": 9.237432094297568e-9,
+            "4": 0,
+            "5": 1.6052250023817927e-9
+          },
+          "logProbs": {
+            "1": -0.0000025776860184123507,
+            "2": -12.87500286102295,
+            "3": -18.500001907348633,
+            "4": null,
+            "5": -20.250001907348633
+          }
+        },
+        {
+          "var": "FER",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 8.76424914819242e-8,
+            "2": 0.9999999123575085
+          },
+          "logProbs": {
+            "1": -16.25,
+            "2": -1.9361264946837764e-7
+          }
+        },
+        {
+          "var": "GCL",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0.995929863197698,
+            "2": 0.004070136802301985
+          },
+          "logProbs": {
+            "1": -0.004078639671206474,
+            "2": -5.5040788650512695
+          }
+        },
+        {
+          "var": "MIL",
+          "model": "openai-gpt-4o-mini",
+          "agent": "senior_retiree",
+          "responses": {
+            "1": 0,
+            "2": 0,
+            "3": 1.4166087846364159e-9,
+            "4": 0.9999999985833912
+          },
+          "logProbs": {
+            "1": null,
+            "2": null,
+            "3": -20.375,
+            "4": 0
+          }
+        },
+        {
+          "var": "SEX",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 1.4637785141237664e-12,
+            "2": 0.9999999999985363
+          },
+          "logProbs": {
+            "1": -27.25,
+            "2": 0
+          }
+        },
+        {
+          "var": "AGER",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0,
+            "2": 0,
+            "3": 3.098819138663456e-12,
+            "4": 0.999999999981164,
+            "5": 1.5737102106566476e-11,
+            "6": 0,
+            "7": 0
+          },
+          "logProbs": {
+            "1": null,
+            "2": null,
+            "3": -26.5,
+            "4": 0,
+            "5": -24.875,
+            "6": null,
+            "7": null
+          }
+        },
+        {
+          "var": "HISPR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 3.2241866333029355e-8,
+            "2": 0.9999999677581336
+          },
+          "logProbs": {
+            "1": -17.25,
+            "2": 0
+          }
+        },
+        {
+          "var": "RAC1PR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.00029392439537127775,
+            "2": 0,
+            "3": 0.000178274157430178,
+            "4": 0.9928381098532272,
+            "5": 0.006689691593971323,
+            "6": 0
+          },
+          "logProbs": {
+            "1": -8.132444381713867,
+            "2": null,
+            "3": -8.632444381713867,
+            "4": -0.007444059010595083,
+            "5": -5.007443904876709,
+            "6": null
+          }
+        },
+        {
+          "var": "NATIVITY",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.0007096704255191095,
+            "2": 0.9992903295744809
+          },
+          "logProbs": {
+            "1": -7.250710487365723,
+            "2": -0.0007105246186256409
+          }
+        },
+        {
+          "var": "CIT",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 4.450848702438678e-7,
+            "2": 1.416608928812087e-9,
+            "3": 0,
+            "4": 4.3634626908547145e-9,
+            "5": 0.9999995491350581
+          },
+          "logProbs": {
+            "1": -14.625000953674316,
+            "2": -20.375,
+            "3": null,
+            "4": -19.25,
+            "5": -5.512236498361744e-7
+          }
+        },
+        {
+          "var": "SCH",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.9999994151307997,
+            "2": 3.466324403487679e-7,
+            "3": 2.382367599328594e-7
+          },
+          "logProbs": {
+            "1": -6.704273118884885e-7,
+            "2": -14.875000953674316,
+            "3": -15.250000953674316
+          }
+        },
+        {
+          "var": "SCHLR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0,
+            "2": 2.0206838437713553e-11,
+            "3": 2.9400776443450284e-11,
+            "4": 0.999999967708526,
+            "5": 3.224186633142991e-8
+          },
+          "logProbs": {
+            "1": null,
+            "2": -24.625,
+            "3": -24.25,
+            "4": 0,
+            "5": -17.25
+          }
+        },
+        {
+          "var": "LANX",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.9999999634651793,
+            "2": 3.653482080241728e-8
+          },
+          "logProbs": {
+            "1": 0,
+            "2": -17.125
+          }
+        },
+        {
+          "var": "ENG",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.14804371076925457,
+            "2": 0.8519327341585708,
+            "3": 0.00002345919978699439,
+            "4": 9.587238765871099e-8
+          },
+          "logProbs": {
+            "1": -1.9102476835250854,
+            "2": -0.16024768352508545,
+            "3": -10.660247802734375,
+            "4": -16.160247802734375
+          }
+        },
+        {
+          "var": "HICOV",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.9999999956365377,
+            "2": 4.363462233903899e-9
+          },
+          "logProbs": {
+            "1": 0,
+            "2": -19.25
+          }
+        },
+        {
+          "var": "DEAR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.000709670510099663,
+            "2": 0.9992903294899003
+          },
+          "logProbs": {
+            "1": -7.2507100105285645,
+            "2": -0.0007101670489646494
+          }
+        },
+        {
+          "var": "DEYE",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.0066928522028266825,
+            "2": 0.9933071477971733
+          },
+          "logProbs": {
+            "1": -5.006715297698975,
+            "2": -0.0067154900170862675
+          }
+        },
+        {
+          "var": "MAR",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.9999999999200804,
+            "2": 7.991959892315218e-11,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          },
+          "logProbs": {
+            "1": 0,
+            "2": -23.25,
+            "3": null,
+            "4": null,
+            "5": null
+          }
+        },
+        {
+          "var": "FER",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0.9890130563371703,
+            "2": 0.010986943662829662
+          },
+          "logProbs": {
+            "1": -0.011047935113310814,
+            "2": -4.511047840118408
+          }
+        },
+        {
+          "var": "GCL",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 6.825604231969389e-8,
+            "2": 0.9999999317439577
+          },
+          "logProbs": {
+            "1": -16.5,
+            "2": -1.9361264946837764e-7
+          }
+        },
+        {
+          "var": "MIL",
+          "model": "openai-gpt-4o-mini",
+          "agent": "working_mother",
+          "responses": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1
+          },
+          "logProbs": {
+            "1": null,
+            "2": null,
+            "3": null,
+            "4": 0
+          }
+        }
+      ],
+      "startTime": "2025-11-21T06:10:10.965Z",
+      "endTime": "2025-11-21T06:11:28.722Z",
+      "status": "completed"
+    }
+  ],
+  "settings": {
+    "maxConcurrent": 3,
+    "apiConfigs": [
+      {
+        "name": "openai-gpt-4o-mini",
+        "provider": "openai",
+        "apiKey": "sk-PmAuvydpEyWjrCh_J7PHykLLlHooBnN1pfRXagEjR-wFx8NyM6y5L0cGGJk",
+        "modelId": "gpt-4o-mini",
+        "baseUrl": "https://hk.uniapi.io/v1",
+        "temperature": 1
+      }
+    ]
+  },
+  "lastUpdated": "2025-11-21T06:11:29.968Z"
+}

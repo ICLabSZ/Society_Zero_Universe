@@ -17,8 +17,18 @@ export function EventBusProvider({ children }: { children: ReactNode }) {
   const eventsRef = useRef<EventMap>({})
 
   const emit = useCallback((event: string, data?: any) => {
-    const callbacks = eventsRef.current[event] || []
-    callbacks.forEach((callback) => callback(data))
+    try {
+      const callbacks = eventsRef.current[event] || []
+      callbacks.forEach((callback) => {
+        try {
+          callback(data)
+        } catch (error) {
+          console.error(`EventBus: Error in callback for event "${event}":`, error)
+        }
+      })
+    } catch (error) {
+      console.error(`EventBus: Error emitting event "${event}":`, error)
+    }
   }, [])
 
   const on = useCallback((event: string, callback: EventCallback) => {

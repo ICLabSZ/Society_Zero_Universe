@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { Card, CardContent } from "@/components/ui/card"
 
 import { Button } from "@/components/ui/button"
-import { Loader2, Download, FolderOutput } from "lucide-react"
+import { Loader2, Download, FolderOutput, ArrowLeft } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 import { useExperimentMonitor } from "@/hooks/use-experiment-monitor"
 import type { DiffPayload, MonitorEventEntry, MonitorSnapshotState } from "@/app/dashboard/pro/types/experiment-monitor"
@@ -85,6 +86,7 @@ export function ExperimentView({
 	const { projectId: currentProjectId } = useCurrentProject()
 	const resolvedProjectId = projectId ?? currentProjectId ?? null
 	const eventBus = useEventBus()
+	const router = useRouter()
 
 	
 	// 监控数据
@@ -570,6 +572,10 @@ export function ExperimentView({
 		setFilters(DEFAULT_FILTERS)
 	}, [])
 
+	const handleGoBack = useCallback(() => {
+		router.push('/dashboard/management/experiments')
+	}, [router])
+
 	const handleReconnect = useCallback(() => {
 		reconnect()
 		resetHistoryState()
@@ -872,45 +878,60 @@ export function ExperimentView({
 				</div>
 			) : null}
 
-			{/* 顶部区域：视图标题 + 视图切换 */}
+			{/* 顶部区域：返回按钮 + 视图标题 + 视图切换 */}
 			<div className='flex items-center justify-between gap-4'>
-				{/* 左侧：视图标题和描述 */}
-				<div>
-					{viewMode === "monitor" ? (
-						<div>
-							<div className='flex items-center gap-3'>
-								<h1 className='text-2xl font-semibold tracking-tight'>实验监督</h1>
-								<CompactExperimentHeader
-									experimentId={experimentId}
-									experimentName={experimentName}
-									status={status}
-									connectionState={connectionState}
-									snapshot={activeSnapshot}
-								/>
+				{/* 左侧：返回按钮 + 视图标题和描述 */}
+				<div className='flex items-center gap-4'>
+					{/* 返回按钮 */}
+					<Button
+						variant='ghost'
+						size='sm'
+						onClick={handleGoBack}
+						className='flex items-center gap-2 text-muted-foreground hover:text-foreground'
+						title='返回实验管理'
+					>
+						<ArrowLeft className='w-4 h-4' />
+						返回
+					</Button>
+
+					{/* 视图标题和描述 */}
+					<div>
+						{viewMode === "monitor" ? (
+							<div>
+								<div className='flex items-center gap-3'>
+									<h1 className='text-2xl font-semibold tracking-tight'>实验监督</h1>
+									<CompactExperimentHeader
+										experimentId={experimentId}
+										experimentName={experimentName}
+										status={status}
+										connectionState={connectionState}
+										snapshot={activeSnapshot}
+									/>
+								</div>
+								<p className='text-base text-muted-foreground mt-1'>实时监控实验运行状态和智能体交互</p>
+								</div>
+						) : viewMode === "data" ? (
+							<div>
+								<h1 className='text-2xl font-semibold tracking-tight'>分步数据</h1>
+								<p className='text-base text-muted-foreground mt-1'>查看步骤指标并导出实验数据</p>
 							</div>
-							<p className='text-base text-muted-foreground mt-1'>实时监控实验运行状态和智能体交互</p>
-						</div>
-					) : viewMode === "data" ? (
-						<div>
-							<h1 className='text-2xl font-semibold tracking-tight'>分步数据</h1>
-							<p className='text-base text-muted-foreground mt-1'>查看步骤指标并导出实验数据</p>
-						</div>
-					) : viewMode === "execution_flow" ? (
-						<div>
-							<h1 className='text-2xl font-semibold tracking-tight'>执行流</h1>
-							<p className='text-base text-muted-foreground mt-1'>查看实验执行的详细流程和智能体交互</p>
-						</div>
-					) : viewMode === "observation" ? (
-						<div>
-							<h1 className='text-2xl font-semibold tracking-tight'>观察</h1>
-							<p className='text-base text-muted-foreground mt-1'>查看实验快照和智能体详细状态</p>
-						</div>
-					) : (
-						<div>
-							<h1 className='text-2xl font-semibold tracking-tight'>实验记录本</h1>
-							<p className='text-base text-muted-foreground mt-1'>实验配置详情和完整记录</p>
-						</div>
-					)}
+						) : viewMode === "execution_flow" ? (
+							<div>
+								<h1 className='text-2xl font-semibold tracking-tight'>执行流</h1>
+								<p className='text-base text-muted-foreground mt-1'>查看实验执行的详细流程和智能体交互</p>
+							</div>
+						) : viewMode === "observation" ? (
+							<div>
+								<h1 className='text-2xl font-semibold tracking-tight'>观察</h1>
+								<p className='text-base text-muted-foreground mt-1'>查看实验快照和智能体详细状态</p>
+							</div>
+						) : (
+							<div>
+								<h1 className='text-2xl font-semibold tracking-tight'>实验记录本</h1>
+								<p className='text-base text-muted-foreground mt-1'>实验配置详情和完整记录</p>
+							</div>
+						)}
+					</div>
 				</div>
 
 				{/* 右侧：视图切换 */}

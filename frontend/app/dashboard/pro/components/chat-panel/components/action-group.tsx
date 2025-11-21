@@ -55,11 +55,21 @@ export function ActionGroup({ actions }: ActionGroupProps) {
 		[actions]
 	)
 
-	const shouldShowActive = hasActiveAction || hasStreamingStatus
-
-	const [displayState, setDisplayState] = useState<"active" | "complete">(
-		() => (shouldShowActive ? "active" : "complete")
+	const isTurnStreaming = useMemo(
+		() => actions.some((action) => action.props?.isStreaming),
+		[actions]
 	)
+
+	const shouldShowActive = hasActiveAction || hasStreamingStatus
+	const shouldShowAwaiting = !shouldShowActive && isTurnStreaming
+
+	const [displayState, setDisplayState] = useState<
+		"active" | "awaiting" | "complete"
+	>(() => {
+		if (shouldShowActive) return "active"
+		if (shouldShowAwaiting) return "awaiting"
+		return "complete"
+	})
 	const completeTimerRef = useRef<number | null>(null)
 
 	useEffect(() => {
@@ -70,6 +80,17 @@ export function ActionGroup({ actions }: ActionGroupProps) {
 			}
 			if (displayState !== "active") {
 				setDisplayState("active")
+			}
+			return
+		}
+
+		if (shouldShowAwaiting) {
+			if (completeTimerRef.current) {
+				window.clearTimeout(completeTimerRef.current)
+				completeTimerRef.current = null
+			}
+			if (displayState !== "awaiting") {
+				setDisplayState("awaiting")
 			}
 			return
 		}
@@ -93,7 +114,7 @@ export function ActionGroup({ actions }: ActionGroupProps) {
 				completeTimerRef.current = null
 			}
 		}
-	}, [shouldShowActive, displayState])
+	}, [shouldShowActive, shouldShowAwaiting, displayState])
 
 	useEffect(() => {
 		return () => {
@@ -116,6 +137,12 @@ export function ActionGroup({ actions }: ActionGroupProps) {
 						生成中
 					</span>
 				</>
+			)}
+			{displayState === "awaiting" && (
+				<span className='text-muted-foreground text-sm flex items-center gap-1'>
+					<span className='w-1.5 h-1.5 rounded-full bg-muted-foreground animate-pulse' />
+					工具操作完成，AI 正在继续生成
+				</span>
 			)}
 			{/* 对已完成的 Action 显示静态内容 */}
 			{displayState === "complete" && (

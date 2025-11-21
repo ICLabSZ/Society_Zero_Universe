@@ -127,7 +127,7 @@ export default function HomePage() {
         {/* 页面标题 */}
         <div className="mb-8">
           <h1 className="text-3xl font-semibold mb-2">
-            问卷调查智能体
+            问卷调查
           </h1>
           <p className="text-gray-500">
             探索不同语言模型在人口统计学调查中的表现，分析模型响应的熵值、偏差和对齐性。

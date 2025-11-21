@@ -21,6 +21,8 @@ interface ExperimentNotebookProps {
   initialNotebook?: NotebookData
   compact?: boolean
   showTechnicalDetails?: boolean
+  showExportButton?: boolean
+  fixedHeight?: boolean
 }
 
 type AssetState =
@@ -35,6 +37,8 @@ export function ExperimentNotebook({
   initialNotebook,
   compact = false,
   showTechnicalDetails = true,
+  showExportButton = true,
+  fixedHeight = true,
 }: ExperimentNotebookProps) {
   const enableRemote = Boolean(projectId && experimentId)
   const [viewModel, setViewModel] = useState<ExperimentNotebookViewModel | null>(
@@ -355,30 +359,25 @@ export function ExperimentNotebook({
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)]">
+    <div className={`flex flex-col ${fixedHeight ? 'h-[calc(100vh-8rem)]' : 'h-auto min-h-0'}`}>
       <div className="flex-1 min-h-0">
         {compact ? (
-          <Card className="h-full">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">实验记录本</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <div className={cn("flex flex-col gap-4")}>
-                <NotebookSummaryCard view={viewModel} compact={compact} />
-                <ParticipantsSection view={viewModel} />
-                <EnvironmentSection view={viewModel} />
-                <WorkflowSection view={viewModel} />
-                {showTechnicalDetails ? (
-                  <TechnicalSection
-                    view={viewModel}
-                    assetStates={assetStates}
-                    onToggleAsset={handleToggleAsset}
-                    enableRemote={enableRemote}
-                  />
-                ) : null}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="h-full">
+            <div className={cn("flex flex-col gap-4 p-1")}>
+              <NotebookSummaryCard view={viewModel} compact={compact} />
+              <ParticipantsSection view={viewModel} />
+              <EnvironmentSection view={viewModel} />
+              <WorkflowSection view={viewModel} />
+              {showTechnicalDetails ? (
+                <TechnicalSection
+                  view={viewModel}
+                  assetStates={assetStates}
+                  onToggleAsset={handleToggleAsset}
+                  enableRemote={enableRemote}
+                />
+              ) : null}
+            </div>
+          </div>
         ) : (
           <ScrollArea className="h-full">
             <div className={cn("flex flex-col gap-6 pr-4 pb-4")}>
@@ -402,20 +401,22 @@ export function ExperimentNotebook({
       </div>
 
       {/* 底部操作按钮区域 */}
-      <div className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 p-4">
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleDownload}
-            disabled={isExporting}
-            className="gap-2"
-          >
-            <Download className="h-4 w-4" />
-            {isExporting ? "正在导出..." : "导出"}
-          </Button>
+      {showExportButton && (
+        <div className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 p-4">
+          <div className="flex justify-center">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDownload}
+              disabled={isExporting}
+              className="gap-2"
+            >
+              <Download className="h-4 w-4" />
+              {isExporting ? "正在导出..." : "导出"}
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
@@ -436,13 +437,13 @@ function NotebookSummaryCard({
     <Card>
       <CardHeader>
         <div className="flex-1 min-w-0">
-          <CardTitle className="flex flex-wrap items-center gap-2 text-xl">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold">
             {summary.title}
             {summary.isTrailRun ? <Badge variant="outline">试运行</Badge> : null}
           </CardTitle>
           <CardDescription>
             {summary.description ? (
-              <span className="block text-base text-muted-foreground">{summary.description}</span>
+              <span className="block text-sm text-muted-foreground">{summary.description}</span>
             ) : null}
             {summary.createdAtDisplay ? (
               <span className="mt-1 block text-sm text-muted-foreground">
@@ -478,8 +479,8 @@ function ParticipantsSection({ view }: { view: ExperimentNotebookViewModel }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">参与智能体列表</CardTitle>
-        <CardDescription className="text-base">共 {participants.totalCount} 人</CardDescription>
+        <CardTitle className="text-base font-semibold">参与智能体列表</CardTitle>
+        <CardDescription className="text-sm">共 {participants.totalCount} 人</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 md:grid-cols-2">
         {participants.groups.map((group) => (
@@ -507,8 +508,8 @@ function EnvironmentSection({ view }: { view: ExperimentNotebookViewModel }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">模拟空间设置</CardTitle>
-        <CardDescription className="text-base">{environment.name}</CardDescription>
+        <CardTitle className="text-base font-semibold">模拟空间设置</CardTitle>
+        <CardDescription className="text-sm">{environment.name}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         {environment.description ? (
@@ -552,8 +553,8 @@ function WorkflowSection({ view }: { view: ExperimentNotebookViewModel }) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">实验流程</CardTitle>
-        <CardDescription className="text-base">
+        <CardTitle className="text-base font-semibold">实验流程</CardTitle>
+        <CardDescription className="text-sm">
           {workflow.summary ? `每轮包括：${workflow.summary.join(" → ")}` : "根据 Schedule 节点排序"}
         </CardDescription>
       </CardHeader>
@@ -590,8 +591,8 @@ function TechnicalSection({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">技术细节</CardTitle>
-        <CardDescription className="text-base">点击加载原始配置，按需查看</CardDescription>
+        <CardTitle className="text-base font-semibold">技术细节</CardTitle>
+        <CardDescription className="text-sm">点击加载原始配置，按需查看</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {assets.map((asset) => {

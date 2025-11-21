@@ -14,6 +14,7 @@ import { WorkflowStatus } from "../chat-panel/workflow-status"
 import { TokenUsageComponent } from "../chat-panel/components/token-usage-component"
 import { SystemMessage } from "../chat-panel/components/system-message"
 import { LongContentComponent } from "../chat-panel/components/long-content-component"
+import { StreamingPlaceholder } from "../chat-panel/components/streaming-placeholder"
 
 export interface RenderableComponent {
 	type: string
@@ -47,6 +48,7 @@ export function ComponentRegistryProvider({
 	registry.set("TokenUsage", TokenUsageComponent)
 	registry.set("SystemMessage", SystemMessage)
 	registry.set("LongContent", LongContentComponent)
+	registry.set("StreamingPlaceholder", StreamingPlaceholder)
 
 	// Register Agent Component types with proper props
 	registry.set("thought", (props) => (

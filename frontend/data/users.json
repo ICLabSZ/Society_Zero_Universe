@@ -342,7 +342,8 @@
     "email": "2350273005@email.szu.edu.cn",
     "password": "$2b$10$5juyoZ/W3MFjZQA4Vnuobu9cnTlDg1/COarHQc6iv0K6/.uQC3sc6",
     "name": "lapsel",
-    "role": "user"
+    "role": "user",
+    "avatar": "/default/Player 1.png"
   },
   {
     "id": "1763305219026",

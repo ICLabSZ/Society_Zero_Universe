@@ -42,6 +42,7 @@ import { toast } from "@/components/ui/use-toast"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import apiClient from "@/app/dashboard/basic/lib/api/client"
+import proApiClient from "@/app/dashboard/pro/lib/api-client"
 import { createExperimentsAPI, type ExperimentSummary } from "@/app/dashboard/pro/lib/api/experiments"
 import { ProjectService } from "@/app/dashboard/pro/lib/project-service"
 import { apiPrefix } from "@/app/dashboard/pro/lib/api-client"
@@ -163,15 +164,11 @@ export default function ExpStatusManage() {
     return 10
   })
 
-  const [isManagementMode, setIsManagementMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('experiment-management-mode') === 'true'
-    }
-    return false
-  })
+  const [isManagementMode, setIsManagementMode] = useState(true) // 管理模式常驻
   const [experiments, setExperiments] = useState<UnifiedExperiment[]>([])
   const [basicExperiments, setBasicExperiments] = useState<Experiment[]>([])
   const [proExperiments, setProExperiments] = useState<ProExperimentSummary[]>([])
+  const [emptyProjects, setEmptyProjects] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
@@ -229,14 +226,15 @@ export default function ExpStatusManage() {
     }
   }
 
-  // 加载Pro版本实验数据
-  const loadProExperiments = async (): Promise<ProExperimentSummary[]> => {
+  // 加载Pro版本实验数据和项目数据
+  const loadProExperiments = async (): Promise<{ experiments: ProExperimentSummary[], emptyProjects: any[] }> => {
     try {
       // 使用Pro版本的项目服务
       const projectService = new ProjectService()
       const projects = await projectService.getProjects()
 
       const allProExperiments: ProExperimentSummary[] = []
+      const emptyProjects: any[] = []
 
       // 遍历每个项目，获取其中的实验
       for (const project of projects) {
@@ -245,59 +243,78 @@ export default function ExpStatusManage() {
           const experimentsAPI = createExperimentsAPI(project.id)
           const projectExperiments = await experimentsAPI.listExperiments()
 
-          // 为每个实验获取真实状态
-          const experimentsWithStatus = await Promise.all(
-            projectExperiments.map(async (exp: any) => {
-              let realStatus = 'draft' // 默认状态
-
-              try {
-                // 使用与驾驶舱相同的API端点获取监控状态
-                const statusInfo = await experimentsAPI.getMonitoringStatus(exp.experiment_id)
-                realStatus = statusInfo.status || 'draft'
-                console.log(`Pro实验 ${exp.experiment_id} 状态详情 (使用监控API):`, {
-                  原始状态: statusInfo.status,
-                  转换后状态: realStatus,
-                  完整响应: statusInfo
-                })
-              } catch (statusErr) {
-                console.warn(`获取实验 ${exp.experiment_id} 监控状态失败:`, statusErr)
-                console.warn(`错误详情:`, statusErr.response?.data || statusErr.message)
-
-                // 如果监控状态失败，尝试使用基本状态作为后备
-                try {
-                  const fallbackStatusInfo = await experimentsAPI.getExperimentStatus(exp.experiment_id)
-                  realStatus = fallbackStatusInfo.status || 'draft'
-                  console.log(`Pro实验 ${exp.experiment_id} 后备状态 (使用基本API):`, {
-                    原始状态: fallbackStatusInfo.status,
-                    转换后状态: realStatus
-                  })
-                } catch (fallbackErr) {
-                  console.warn(`获取实验 ${exp.experiment_id} 后备状态也失败:`, fallbackErr)
-                  // 保持默认状态
-                }
-              }
-
-              return {
-                ...exp,
-                real_status: realStatus, // 存储真实状态
-                project_id: project.id,
-                project_name: project.name
-              }
+          if (projectExperiments.length === 0) {
+            // 如果项目没有实验，添加到空项目列表
+            emptyProjects.push({
+              id: project.id,
+              name: project.name,
+              created_at: project.created_at || new Date().toISOString(),
+              description: project.description || '暂无描述'
             })
-          )
+            console.log(`发现空项目: ${project.name} (${project.id})`)
+          } else {
+            // 为每个实验获取真实状态
+            const experimentsWithStatus = await Promise.all(
+              projectExperiments.map(async (exp: any) => {
+                let realStatus = 'draft' // 默认状态
 
-          allProExperiments.push(...experimentsWithStatus)
+                try {
+                  // 使用与驾驶舱相同的API端点获取监控状态
+                  const statusInfo = await experimentsAPI.getMonitoringStatus(exp.experiment_id)
+                  realStatus = statusInfo.status || 'draft'
+                  console.log(`Pro实验 ${exp.experiment_id} 状态详情 (使用监控API):`, {
+                    原始状态: statusInfo.status,
+                    转换后状态: realStatus,
+                    完整响应: statusInfo
+                  })
+                } catch (statusErr) {
+                  console.warn(`获取实验 ${exp.experiment_id} 监控状态失败:`, statusErr)
+                  console.warn(`错误详情:`, statusErr.response?.data || statusErr.message)
+
+                  // 如果监控状态失败，尝试使用基本状态作为后备
+                  try {
+                    const fallbackStatusInfo = await experimentsAPI.getExperimentStatus(exp.experiment_id)
+                    realStatus = fallbackStatusInfo.status || 'draft'
+                    console.log(`Pro实验 ${exp.experiment_id} 后备状态 (使用基本API):`, {
+                      原始状态: fallbackStatusInfo.status,
+                      转换后状态: realStatus
+                    })
+                  } catch (fallbackErr) {
+                    console.warn(`获取实验 ${exp.experiment_id} 后备状态也失败:`, fallbackErr)
+                    // 保持默认状态
+                  }
+                }
+
+                return {
+                  ...exp,
+                  real_status: realStatus, // 存储真实状态
+                  project_id: project.id,
+                  project_name: project.name
+                }
+              })
+            )
+
+            allProExperiments.push(...experimentsWithStatus)
+          }
         } catch (projectErr) {
           console.warn(`加载项目 ${project.id} 的实验失败:`, projectErr)
-          // 继续处理其他项目
+          // 即使加载实验失败，也将项目添加到空项目列表，以便管理
+          emptyProjects.push({
+            id: project.id,
+            name: project.name,
+            created_at: project.created_at || new Date().toISOString(),
+            description: project.description || '暂无描述',
+            load_error: true
+          })
         }
       }
 
       console.log('Loaded pro experiments with real status:', allProExperiments)
-      return allProExperiments
+      console.log('Found empty projects:', emptyProjects)
+      return { experiments: allProExperiments, emptyProjects }
     } catch (err) {
       console.error('加载Pro实验列表失败:', err)
-      return []
+      return { experiments: [], emptyProjects: [] }
     }
   }
 
@@ -359,17 +376,19 @@ export default function ExpStatusManage() {
 
       // 串行加载两种版本的实验，确保都完成
       const basicData = await loadBasicExperiments()
-      const proData = await loadProExperiments()
+      const proResult = await loadProExperiments()
 
       console.log('Basic experiments loaded:', basicData.length)
-      console.log('Pro experiments loaded:', proData.length)
+      console.log('Pro experiments loaded:', proResult.experiments.length)
+      console.log('Empty projects found:', proResult.emptyProjects.length)
 
       // 同时更新状态和合并数据
       setBasicExperiments(basicData)
-      setProExperiments(proData)
+      setProExperiments(proResult.experiments)
+      setEmptyProjects(proResult.emptyProjects)
 
       // 合并实验数据 - 直接使用返回的数据，而不是依赖状态
-      const merged = mergeExperiments(basicData, proData)
+      const merged = mergeExperiments(basicData, proResult.experiments)
 
       // 根据选择的版本过滤
       const filtered = merged.filter(exp => exp.version === version)
@@ -380,6 +399,7 @@ export default function ExpStatusManage() {
       console.error('加载实验列表失败:', err)
       setError(err instanceof Error ? err.message : '加载实验列表失败')
       setExperiments([]) // 确保设置空数组而不是 undefined
+      setEmptyProjects([]) // 确保设置空数组
     } finally {
       setLoading(false)
     }
@@ -392,8 +412,18 @@ export default function ExpStatusManage() {
     }
 
     try {
-      // 从当前实验列表中找到要删除的实验
-      const experimentToDelete = experiments.find(exp => exp.id === experimentId)
+      // 在所有实验数据中查找（包括Basic和Pro版本）
+      const allExperiments = [...basicExperiments, ...proExperiments.map(exp => ({
+        ...exp,
+        id: exp.experiment_id,
+        version: 'pro' as const,
+        pro_metadata: {
+          project_id: exp.project_id,
+          project_name: exp.project_name
+        }
+      }))]
+
+      const experimentToDelete = allExperiments.find(exp => exp.id === experimentId)
 
       if (!experimentToDelete) {
         setError('找不到要删除的实验')
@@ -419,10 +449,28 @@ export default function ExpStatusManage() {
 
       // 从本地状态中移除已删除的实验，以立即更新UI
       setExperiments(prev => Array.isArray(prev) ? prev.filter(exp => exp.id !== experimentId) : [])
+
+      // 重新加载实验数据以确保状态同步
+      await loadExperiments()
+
+      // 清除选中状态并退出管理模式
+      setSelectedProjects([])
+      setIsManagementMode(false)
+
+      // 显示成功提示
+      toast({
+        title: "删除成功",
+        description: "实验已成功删除",
+      })
     } catch (err) {
       console.error('删除实验失败:', err)
-      // 在这里可以设置一个错误状态，并在UI中显示提示
-      setError(err instanceof Error ? `删除失败: ${err.message}` : '删除实验失败')
+      const errorMessage = err instanceof Error ? err.message : '删除实验失败'
+      setError(errorMessage)
+      toast({
+        variant: "destructive",
+        title: "删除失败",
+        description: errorMessage,
+      })
     }
   }
 
@@ -439,22 +487,50 @@ export default function ExpStatusManage() {
     setSelectedProjects(checked ? filteredExperiments.map(exp => exp.id) : [])
   }
 
-  const handleManagementModeToggle = () => {
-    setIsManagementMode(!isManagementMode)
-    setSelectedProjects([])
-    setCurrentPage(1)
-  }
+  // 移除管理模式切换功能，管理状态常驻
+  // const handleManagementModeToggle = () => {
+  //   setIsManagementMode(!isManagementMode)
+  //   setSelectedProjects([])
+  //   setCurrentPage(1)
+  // }
 
   const handleDeleteSelected = async () => {
     try {
       let totalDeleted = 0
       const deletePromises = selectedProjects.map(async (experimentId) => {
-        const experiment = allFlatExperiments.find(exp => exp.id === experimentId)
-        if (experiment && experiment.pro_metadata?.project_id) {
-          const experimentsAPI = createExperimentsAPI(experiment.pro_metadata.project_id)
-          await experimentsAPI.deleteExperiment(experimentId)
-          totalDeleted += 1
+        // 在所有实验数据中查找（包括Basic和Pro版本）
+        const allExperiments = [...basicExperiments, ...proExperiments.map(exp => ({
+          ...exp,
+          id: exp.experiment_id,
+          version: 'pro' as const,
+          pro_metadata: {
+            project_id: exp.project_id,
+            project_name: exp.project_name
+          }
+        }))]
+
+        const experiment = allExperiments.find(exp => exp.id === experimentId)
+
+        if (!experiment) {
+          console.warn(`未找到实验: ${experimentId}`)
+          return Promise.resolve()
         }
+
+        if (experiment.version === 'pro') {
+          // Pro版本实验删除
+          if (experiment.pro_metadata?.project_id) {
+            const experimentsAPI = createExperimentsAPI(experiment.pro_metadata.project_id)
+            await experimentsAPI.deleteExperiment(experimentId)
+            totalDeleted += 1
+            console.log(`成功删除Pro版本实验: ${experimentId}`)
+          }
+        } else {
+          // Basic版本实验删除
+          await apiClient.delete(`/experiments/${experimentId}`)
+          totalDeleted += 1
+          console.log(`成功删除Basic版本实验: ${experimentId}`)
+        }
+
         return Promise.resolve()
       })
 
@@ -538,10 +614,36 @@ export default function ExpStatusManage() {
     if (!projectToDelete) return
 
     try {
-      const experiment = experiments.find(exp => exp.id === projectToDelete)
-      if (experiment && experiment.pro_metadata?.project_id) {
-        const experimentsAPI = createExperimentsAPI(experiment.pro_metadata.project_id)
-        await experimentsAPI.deleteExperiment(projectToDelete)
+      // 在所有实验数据中查找（包括Basic和Pro版本）
+      const allExperiments = [...basicExperiments, ...proExperiments.map(exp => ({
+        ...exp,
+        id: exp.experiment_id,
+        version: 'pro' as const,
+        pro_metadata: {
+          project_id: exp.project_id,
+          project_name: exp.project_name
+        }
+      }))]
+
+      const experiment = allExperiments.find(exp => exp.id === projectToDelete)
+
+      if (!experiment) {
+        throw new Error(`未找到实验: ${projectToDelete}`)
+      }
+
+      if (experiment.version === 'pro') {
+        // Pro版本实验删除
+        if (experiment.pro_metadata?.project_id) {
+          const experimentsAPI = createExperimentsAPI(experiment.pro_metadata.project_id)
+          await experimentsAPI.deleteExperiment(projectToDelete)
+          console.log(`成功删除Pro版本实验: ${projectToDelete}`)
+        } else {
+          throw new Error('Pro实验缺少项目ID')
+        }
+      } else {
+        // Basic版本实验删除
+        await apiClient.delete(`/experiments/${projectToDelete}`)
+        console.log(`成功删除Basic版本实验: ${projectToDelete}`)
       }
 
       toast({
@@ -552,6 +654,11 @@ export default function ExpStatusManage() {
       await loadExperiments()
     } catch (err) {
       console.error('删除实验失败:', err)
+      toast({
+        variant: "destructive",
+        title: "删除失败",
+        description: err instanceof Error ? err.message : "删除实验时出错，请稍后重试。",
+      })
     } finally {
       setProjectToDelete(null)
       setShowSingleDeleteConfirm(false)
@@ -699,7 +806,11 @@ export default function ExpStatusManage() {
     setIsDeletingProject(true)
     try {
       const projectId = experiment.pro_metadata.project_id
-      await apiClient.delete(`${apiPrefix}/projects/${projectId}`)
+
+      // 使用Pro版本的API客户端删除项目
+      const response = await proApiClient.delete(`${apiPrefix}/projects/${projectId}`)
+
+      console.log(`成功删除Pro项目: ${projectId}`, response)
 
       toast({
         title: "删除成功",
@@ -710,10 +821,80 @@ export default function ExpStatusManage() {
       await loadExperiments()
     } catch (error) {
       console.error('删除项目失败:', error)
+
+      // 更详细的错误处理
+      let errorMessage = "删除项目时出错"
+      if (error instanceof Error) {
+        errorMessage = error.message
+      }
+      if (error && typeof error === 'object' && 'response' in error) {
+        const responseError = error as any
+        if (responseError.response?.status === 404) {
+          errorMessage = `项目不存在或已被删除`
+        } else if (responseError.response?.status === 403) {
+          errorMessage = `没有权限删除此项目`
+        } else if (responseError.response?.data?.detail) {
+          errorMessage = responseError.response.data.detail
+        }
+      }
+
       toast({
         variant: "destructive",
         title: "删除失败",
-        description: error instanceof Error ? error.message : "删除项目时出错",
+        description: errorMessage,
+      })
+    } finally {
+      setIsDeletingProject(false)
+    }
+  }
+
+  // 删除空项目功能
+  const handleDeleteEmptyProject = async (project: any) => {
+    const confirmMessage = `您确定要删除空项目 "${project.name}" 吗？\n\n此操作将永久删除该项目，无法撤销。`
+
+    if (!window.confirm(confirmMessage)) {
+      return
+    }
+
+    setIsDeletingProject(true)
+    try {
+      const projectId = project.projectId || project.id
+
+      // 使用Pro版本的API客户端删除项目
+      const response = await proApiClient.delete(`${apiPrefix}/projects/${projectId}`)
+
+      console.log(`成功删除空项目: ${projectId}`, response)
+
+      toast({
+        title: "删除成功",
+        description: `空项目 "${project.name}" 已删除`,
+      })
+
+      // 重新加载实验列表
+      await loadExperiments()
+    } catch (error) {
+      console.error('删除空项目失败:', error)
+
+      // 更详细的错误处理
+      let errorMessage = "删除空项目时出错"
+      if (error instanceof Error) {
+        errorMessage = error.message
+      }
+      if (error && typeof error === 'object' && 'response' in error) {
+        const responseError = error as any
+        if (responseError.response?.status === 404) {
+          errorMessage = `项目不存在或已被删除`
+        } else if (responseError.response?.status === 403) {
+          errorMessage = `没有权限删除此项目`
+        } else if (responseError.response?.data?.detail) {
+          errorMessage = responseError.response.data.detail
+        }
+      }
+
+      toast({
+        variant: "destructive",
+        title: "删除失败",
+        description: errorMessage,
       })
     } finally {
       setIsDeletingProject(false)
@@ -829,9 +1010,9 @@ export default function ExpStatusManage() {
       localStorage.setItem('experiment-management-search-term', searchTerm)
       localStorage.setItem('experiment-management-current-page', currentPage.toString())
       localStorage.setItem('experiment-management-items-per-page', itemsPerPage.toString())
-      localStorage.setItem('experiment-management-mode', isManagementMode.toString())
+      // 移除管理模式状态的保存，因为现在是常驻的
     }
-  }, [version, searchTerm, currentPage, itemsPerPage, isManagementMode])
+  }, [version, searchTerm, currentPage, itemsPerPage])
 
   // 确保组件挂载时立即加载数据
   useEffect(() => {
@@ -857,6 +1038,25 @@ export default function ExpStatusManage() {
     }
   }
 
+  // 处理项目点击（主要用于空项目）
+  const handleProjectClick = (project: any) => {
+    const projectId = project.projectId || project.id
+    if (projectId) {
+      // 跳转到Pro项目的主页面，用户可以查看对话记录、实验资产等
+      router.push(`/dashboard/pro/project/${projectId}`)
+    } else {
+      setError('无法确定项目ID')
+    }
+  }
+
+  // 处理版本切换
+  const handleVersionChange = (newVersion: 'basic' | 'pro') => {
+    setVersion(newVersion)
+    // 清除选择状态，但保持管理模式
+    setSelectedProjects([])
+    setCurrentPage(1)
+  }
+
   // 按状态过滤实验
   const getFilteredExperiments = (status?: string) => {
     // 确保 experiments 是一个数组，避免 undefined 错误
@@ -876,11 +1076,12 @@ export default function ExpStatusManage() {
     return filtered
   }
 
-  // 按项目组织实验数据
+  // 按项目组织实验数据，包含空项目
   const organizeExperimentsByProject = () => {
     const proExperiments = experiments.filter(exp => exp.version === 'pro')
     const projectMap = new Map<string, UnifiedExperiment[]>()
 
+    // 首先处理有实验的项目
     proExperiments.forEach(experiment => {
       const projectName = experiment.pro_metadata?.project_name || '未知项目'
       const projectId = experiment.pro_metadata?.project_id || 'unknown'
@@ -892,11 +1093,33 @@ export default function ExpStatusManage() {
       projectMap.get(projectId)!.push(experiment)
     })
 
-    return Array.from(projectMap.entries()).map(([projectId, projectExperiments]) => ({
-      projectId,
-      projectName: projectExperiments[0]?.pro_metadata?.project_name || '未知项目',
-      experiments: projectExperiments
-    }))
+    // 添加空项目
+    emptyProjects.forEach(emptyProject => {
+      if (!projectMap.has(emptyProject.id)) {
+        projectMap.set(emptyProject.id, [])
+      }
+    })
+
+    return Array.from(projectMap.entries()).map(([projectId, projectExperiments]) => {
+      // 查找对应的项目信息
+      const projectInfo = emptyProjects.find(p => p.id === projectId) ||
+                        (projectExperiments.length > 0 ? {
+                          name: projectExperiments[0]?.pro_metadata?.project_name || '未知项目',
+                          created_at: projectExperiments[0]?.created_at
+                        } : {
+                          name: '未知项目',
+                          created_at: new Date().toISOString()
+                        })
+
+      return {
+        projectId,
+        projectName: projectInfo.name,
+        projectDescription: projectInfo.description || '',
+        projectCreatedAt: projectInfo.created_at,
+        isEmpty: projectExperiments.length === 0,
+        experiments: projectExperiments
+      }
+    })
   }
 
   const projectsWithExperiments = organizeExperimentsByProject()
@@ -913,13 +1136,16 @@ export default function ExpStatusManage() {
 
   const allFlatExperiments = flattenExperiments()
 
-  // 搜索过滤
+  // 搜索过滤 - 包含空项目
   const filteredProjects = projectsWithExperiments.filter(project => {
-    return project.projectName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           project.experiments.some(exp =>
-             exp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             exp.description.toLowerCase().includes(searchQuery.toLowerCase())
-           )
+    const matchesProjectName = project.projectName.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesProjectDescription = project.projectDescription.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesExperiment = project.experiments.some(exp =>
+      exp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (exp.description && exp.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    )
+
+    return matchesProjectName || matchesProjectDescription || matchesExperiment
   })
 
   // 对扁平化的实验数据进行搜索过滤
@@ -929,14 +1155,55 @@ export default function ExpStatusManage() {
            (experiment.description && experiment.description.toLowerCase().includes(searchQuery.toLowerCase()))
   })
 
-  // 分页逻辑 - 使用扁平化的实验数据
-  const totalPages = Math.ceil(filteredExperiments.length / itemsPerPage)
+  // 生成包含空项目的扁平化显示列表用于表格视图
+  const generateDisplayItems = () => {
+    const displayItems: any[] = []
+
+    filteredProjects.forEach(project => {
+      if (project.isEmpty) {
+        // 为空项目创建一个虚拟的显示项
+        displayItems.push({
+          id: `project-${project.projectId}`,
+          projectId: project.projectId,
+          projectName: project.projectName,
+          projectDescription: project.projectDescription,
+          projectCreatedAt: project.projectCreatedAt,
+          name: project.projectName,
+          description: project.projectDescription || '空项目（可点击进入查看对话记录和资产）',
+          created_at: project.projectCreatedAt,
+          status: 'empty',
+          version: 'pro',
+          isEmpty: true,
+          experimentCount: 0
+        })
+      } else {
+        // 为项目中的每个实验创建显示项
+        project.experiments.forEach(experiment => {
+          displayItems.push({
+            ...experiment,
+            projectName: project.projectName,
+            projectId: project.projectId,
+            isEmpty: false,
+            experimentCount: project.experiments.length
+          })
+        })
+      }
+    })
+
+    return displayItems
+  }
+
+  const displayItems = generateDisplayItems()
+
+  // 分页逻辑 - Pro版本使用显示项分页，Basic版本使用实验分页
+  const totalProItems = version === 'pro' ? displayItems.length : filteredExperiments.length
+  const totalPages = Math.ceil(totalProItems / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
   const paginatedExperiments = filteredExperiments.slice(startIndex, endIndex)
 
-  // 保留原来的项目分页逻辑用于管理模式
-  const paginatedProjects = filteredProjects.slice(startIndex, endIndex)
+  // Pro版本的显示项分页
+  const paginatedDisplayItems = displayItems.slice(startIndex, endIndex)
 
   // 当搜索或每页数量变化时，重置到第一页
   useEffect(() => {
@@ -944,7 +1211,16 @@ export default function ExpStatusManage() {
   }, [searchQuery, itemsPerPage, activeTab, searchTerm])
 
   // 获取状态徽章
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status: string, isEmpty?: boolean) => {
+    if (isEmpty) {
+      return (
+        <Badge variant="outline" className="border-blue-200 text-blue-700 bg-blue-50">
+          <FolderKanban className="w-3 h-3 mr-1" />
+          可进入
+        </Badge>
+      )
+    }
+
     switch (status) {
       case "draft":
         return (
@@ -1105,7 +1381,7 @@ export default function ExpStatusManage() {
                     }}
                   >
                     <Trash2 className="w-4 h-4 mr-2" />
-                    删除
+                    删除实验
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>
@@ -1201,131 +1477,364 @@ export default function ExpStatusManage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {version === 'pro' ? (
-        // Pro版本完全使用项目管理布局
-        <div className="container mx-auto p-8 min-h-screen">
-          <div className="space-y-6 mb-8">
-            <div className="flex items-center justify-between">
-              <div className="space-y-3">
-                <h1 className="text-3xl font-bold bg-black bg-clip-text text-transparent">
-                  实验管理
-                </h1>
-                <p className="text-muted-foreground text-lg ">
-                  管理和监控您的Pro版本实验项目
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                {/* 版本切换按钮 */}
-                <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1 text-muted-foreground">
-                  <button
-                    onClick={() => setVersion('basic')}
-                    disabled={version === 'basic'}
-                    className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-100
-                      ${
-                        version === 'basic'
-                          ? 'bg-background text-foreground shadow-sm'
-                          : 'hover:text-foreground'
-                      }`}
-                  >
-                    Basic版
-                  </button>
-                  <button
-                    onClick={() => setVersion('pro')}
-                    disabled={version === 'pro'}
-                    className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-100
-                      ${
-                        version === 'pro'
-                          ? 'bg-background text-foreground shadow-sm'
-                          : 'hover:text-foreground'
-                      }`}
-                  >
-                    Pro版
-                  </button>
-                </div>
-                {/* <Button
-                  variant="outline"
-                  onClick={loadExperiments}
-                  disabled={loading}
+      <div className="max-w-none mx-auto p-6 space-y-8">
+        {/* 统一的页面头部 */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="space-y-3">
+              <h1 className="text-3xl font-bold bg-black bg-clip-text text-transparent">
+                实验管理
+              </h1>
+              <p className="text-muted-foreground text-lg">
+                管理和监控您的{version === 'pro' ? 'Pro' : 'Basic'}版本实验项目
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              {/* 版本切换按钮 */}
+              <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1 text-muted-foreground">
+                <button
+                  onClick={() => handleVersionChange('basic')}
+                  disabled={version === 'basic'}
+                  className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-100
+                    ${
+                      version === 'basic'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'hover:text-foreground'
+                    }`}
                 >
-                  {loading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Activity className="w-4 h-4 mr-2" />
-                  )}
-                  刷新
-                </Button> */}
-                {/* <Link href="/dashboard">
-                  <Button className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-lg">
-                    <Plus className="w-4 h-4 mr-2" />
-                    新建实验
-                  </Button>
-                </Link> */}
+                  Basic版
+                </button>
+                <button
+                  onClick={() => handleVersionChange('pro')}
+                  disabled={version === 'pro'}
+                  className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-100
+                    ${
+                      version === 'pro'
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'hover:text-foreground'
+                    }`}
+                >
+                  Pro版
+                </button>
               </div>
             </div>
           </div>
 
-          {/* 顶部操作栏 */}
-          <div className="relative mb-8">
-            <div className="flex flex-col gap-4">
-              {/* 第二行：次要操作和搜索 */}
-              {allFlatExperiments.length > 0 && (
-                <div className="flex items-center gap-3">
-                  {/* 管理/退出管理按钮 */}
-                  {isManagementMode ? (
-                    <Button
-                      variant="secondary"
-                      onClick={handleManagementModeToggle}
-                      className="flex items-center gap-2"
-                    >
-                      <Settings className="w-4 h-4" />
-                      退出管理
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      onClick={handleManagementModeToggle}
-                      className="flex items-center gap-2"
-                    >
-                      <Settings className="w-4 h-4" />
-                      管理
-                    </Button>
-                  )}
+          {/* 统一的搜索和操作栏 */}
+          <div className="flex items-center gap-4">
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder={version === 'pro' ? "搜索实验或项目名称..." : "搜索实验..."}
+                value={version === 'pro' ? searchQuery : searchTerm}
+                onChange={(e) => version === 'pro' ? setSearchQuery(e.target.value) : setSearchTerm(e.target.value)}
+                className="pl-10 bg-white/50 backdrop-blur-sm border-gray-200"
+              />
+            </div>
 
-                  {/* 搜索框 */}
-                  <div className="relative max-w-md">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                    <Input
-                      type="text"
-                      placeholder="搜索实验或项目名称..."
-                      withLeftIcon
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10"
-                    />
+              </div>
+        </div>
+
+        {/* 统计面板 */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* 1. 柱状图 - 状态统计 */}
+          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-blue-600" />
+              实验状态统计
+            </h3>
+            <div className="space-y-3">
+              {(() => {
+                const total = version === 'basic'
+                  ? (Array.isArray(experiments) ? experiments.length : 0)
+                  : displayItems.filter(item => !item.isEmpty).length;
+                const stats = [
+                  { label: '草稿', count: version === 'basic' ? draftExperiments.length : displayItems.filter(item => item.status === 'draft').length, color: 'bg-gray-500' },
+                  { label: '运行中', count: version === 'basic' ? runningExperiments.length : displayItems.filter(item => item.status === 'running').length, color: 'bg-purple-500' },
+                  { label: '已暂停', count: version === 'basic' ? pausedExperiments.length : displayItems.filter(item => item.status === 'paused').length, color: 'bg-yellow-500' },
+                  { label: '已完成', count: version === 'basic' ? completedExperiments.length : displayItems.filter(item => item.status === 'completed').length, color: 'bg-green-500' }
+                ];
+
+                return stats.map(stat => (
+                  <div key={stat.label} className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-700">{stat.label}</span>
+                      <span className="font-semibold text-gray-900">{stat.count}</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div
+                        className={`h-2 rounded-full ${stat.color} transition-all duration-500`}
+                        style={{ width: total > 0 ? `${Math.max((stat.count / total) * 100, 2)}%` : '2%' }}
+                      ></div>
+                    </div>
+                  </div>
+                ));
+              })()}
+            </div>
+            <div className="mt-6 pt-4 border-t border-blue-200">
+              <div className="flex justify-between text-sm">
+                <span className="text-sm font-medium text-blue-700">总实验数</span>
+                <span className="text-lg font-bold text-blue-600">
+                  {version === 'basic'
+                    ? (Array.isArray(experiments) ? experiments.length : 0)
+                    : displayItems.filter(item => !item.isEmpty).length}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 2. 径向仪表盘 - 完成率 */}
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-100">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-green-600" />
+              实验完成度
+            </h3>
+            <div className="flex flex-col items-center mt-2">
+              {/* 半圆形仪表盘 */}
+              <div className="relative w-44 h-22 mb-4">
+                <svg className="w-full h-full" viewBox="0 0 180 100">
+                  <path
+                    d="M 20 90 A 70 70 0 0 1 160 90"
+                    fill="none"
+                    stroke="#e5e7eb"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 20 90 A 70 70 0 0 1 160 90"
+                    fill="none"
+                    stroke="url(#gradient)"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(() => {
+                      const total = version === 'basic'
+                        ? (Array.isArray(experiments) ? experiments.length : 0)
+                        : displayItems.filter(item => !item.isEmpty).length;
+                      const completed = version === 'basic'
+                        ? completedExperiments.length
+                        : displayItems.filter(item => item.status === 'completed').length;
+                      const percentage = total > 0 ? (completed / total) * 100 : 0;
+                      // 半圆周长约220，按百分比计算
+                      return (percentage / 100) * 220;
+                    })()} 220`}
+                  />
+                  <defs>
+                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#fbbf24" />
+                      <stop offset="50%" stopColor="#a855f7" />
+                      <stop offset="100%" stopColor="#22c55e" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 mt-2">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-gray-900">
+                      {(() => {
+                        const total = version === 'basic'
+                          ? (Array.isArray(experiments) ? experiments.length : 0)
+                          : displayItems.filter(item => !item.isEmpty).length;
+                        const completed = version === 'basic'
+                          ? completedExperiments.length
+                          : displayItems.filter(item => item.status === 'completed').length;
+                        return total > 0 ? `${Math.round((completed / total) * 100)}%` : '0%';
+                      })()}
+                    </div>
+                    <div className="text-sm text-gray-500">完成率</div>
                   </div>
                 </div>
-              )}
+              </div>
+
+              {/* 状态指标 */}
+              <div className="grid grid-cols-2 gap-3 w-full mt-6">
+                <div className="text-center p-3 bg-white rounded-lg border border-green-200">
+                  <div className="text-lg font-bold text-green-600">
+                    {version === 'basic'
+                      ? runningExperiments.length
+                      : displayItems.filter(item => item.status === 'running').length}
+                  </div>
+                  <div className="text-xs text-gray-600">运行中</div>
+                </div>
+                <div className="text-center p-3 bg-white rounded-lg border border-green-200">
+                  <div className="text-lg font-bold text-blue-600">
+                    {version === 'basic'
+                      ? 0
+                      : displayItems.filter(item => item.isEmpty).length}
+                  </div>
+                  <div className="text-xs text-gray-600">空项目</div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* 实验列表 */}
+          {/* 3. 热力图 - 时间活动 */}
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 border border-purple-100">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-purple-600" />
+              近期活动热力
+            </h3>
+            <div className="space-y-3">
+              {(() => {
+                const activities = [
+                  {
+                    label: '今日',
+                    count: (() => {
+                      const today = new Date().toISOString().split('T')[0];
+                      return version === 'basic'
+                        ? basicExperiments.filter(exp => exp.created_at.startsWith(today)).length
+                        : displayItems.filter(item =>
+                            !item.isEmpty &&
+                            item.created_at &&
+                            item.created_at.startsWith(today)
+                          ).length;
+                    })(),
+                    intensity: 'high'
+                  },
+                  {
+                    label: '昨日',
+                    count: (() => {
+                      const yesterday = new Date();
+                      yesterday.setDate(yesterday.getDate() - 1);
+                      const yesterdayStr = yesterday.toISOString().split('T')[0];
+                      return version === 'basic'
+                        ? basicExperiments.filter(exp => exp.created_at.startsWith(yesterdayStr)).length
+                        : displayItems.filter(item =>
+                            !item.isEmpty &&
+                            item.created_at &&
+                            item.created_at.startsWith(yesterdayStr)
+                          ).length;
+                    })(),
+                    intensity: 'medium'
+                  },
+                  {
+                    label: '本周',
+                    count: (() => {
+                      const weekAgo = new Date();
+                      weekAgo.setDate(weekAgo.getDate() - 7);
+                      return version === 'basic'
+                        ? basicExperiments.filter(exp => {
+                            const expDate = new Date(exp.created_at);
+                            return expDate >= weekAgo;
+                          }).length
+                        : displayItems.filter(item => {
+                            if (item.isEmpty) return false;
+                            const itemDate = new Date(item.created_at);
+                            return itemDate >= weekAgo;
+                          }).length;
+                    })(),
+                    intensity: 'high'
+                  },
+                  {
+                    label: '本月',
+                    count: (() => {
+                      const monthAgo = new Date();
+                      monthAgo.setMonth(monthAgo.getMonth() - 1);
+                      return version === 'basic'
+                        ? basicExperiments.filter(exp => {
+                            const expDate = new Date(exp.created_at);
+                            return expDate >= monthAgo;
+                          }).length
+                        : displayItems.filter(item => {
+                            if (item.isEmpty) return false;
+                            const itemDate = new Date(item.created_at);
+                            return itemDate >= monthAgo;
+                          }).length;
+                    })(),
+                    intensity: 'low'
+                  }
+                ];
+
+                const getIntensityColor = (intensity: string, count: number) => {
+                  if (count === 0) return 'bg-gray-300';
+                  switch (intensity) {
+                    case 'high': return 'bg-gradient-to-r from-purple-500 to-pink-500';
+                    case 'medium': return 'bg-gradient-to-r from-purple-400 to-pink-400';
+                    case 'low': return 'bg-gradient-to-r from-purple-300 to-pink-300';
+                    default: return 'bg-gray-200';
+                  }
+                };
+
+                return activities.map(activity => (
+                  <div key={activity.label} className="flex items-center gap-3">
+                    <span className="text-sm text-gray-700 w-12">{activity.label}</span>
+                    <div className="flex-1 h-6 rounded-full overflow-hidden bg-gray-200">
+                      <div
+                        className={`h-full ${getIntensityColor(activity.intensity, activity.count)} transition-all duration-500`}
+                        style={{ width: `${Math.max(Math.min(activity.count * 20, 100), 8)}%` }}
+                      ></div>
+                    </div>
+                    <span className="text-sm font-semibold text-gray-900 w-8 text-right">{activity.count}</span>
+                  </div>
+                ));
+              })()}
+            </div>
+
+            {/* 健康状态指示器 */}
+            <div className="mt-6 pt-4 border-t border-purple-200">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-purple-700 font-medium">项目健康度</span>
+                <div className="flex items-center gap-2">
+                  <div className={`w-2 h-2 rounded-full ${
+                    (() => {
+                      const total = version === 'basic'
+                        ? (Array.isArray(experiments) ? experiments.length : 0)
+                        : displayItems.filter(item => !item.isEmpty).length;
+                      const completed = version === 'basic'
+                        ? completedExperiments.length
+                        : displayItems.filter(item => item.status === 'completed').length;
+                      const running = version === 'basic'
+                        ? runningExperiments.length
+                        : displayItems.filter(item => item.status === 'running').length;
+
+                      if (total === 0) return 'bg-gray-400';
+                      const activeRate = ((completed + running) / total) * 100;
+                      if (activeRate > 70) return 'bg-green-500 animate-pulse';
+                      if (activeRate > 40) return 'bg-yellow-500';
+                      return 'bg-red-500';
+                    })()
+                  }`}></div>
+                  <span className="text-sm font-medium text-purple-700">
+                    {(() => {
+                      const total = version === 'basic'
+                        ? (Array.isArray(experiments) ? experiments.length : 0)
+                        : displayItems.filter(item => !item.isEmpty).length;
+                      const completed = version === 'basic'
+                        ? completedExperiments.length
+                        : displayItems.filter(item => item.status === 'completed').length;
+                      const running = version === 'basic'
+                        ? runningExperiments.length
+                        : displayItems.filter(item => item.status === 'running').length;
+
+                      if (total === 0) return '无数据';
+                      const activeRate = ((completed + running) / total) * 100;
+                      if (activeRate > 70) return '健康';
+                      if (activeRate > 40) return '正常';
+                      return '需关注';
+                    })()}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 版本特定的内容区域 */}
+        {version === 'pro' ? (
+          // Pro版本：表格视图
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border">
             {/* 表格头部 */}
             <div className="border-b">
               <div className="flex items-center h-16 px-4">
                 <div className="w-10 flex items-center justify-center">
-                  {isManagementMode && (
-                    <Checkbox
-                      checked={selectedProjects.length === filteredExperiments.length && filteredExperiments.length > 0}
-                      onCheckedChange={() => handleSelectAll(selectedProjects.length === filteredExperiments.length && filteredExperiments.length > 0 ? false : true)}
-                      aria-label="选择全部"
-                      className="data-[state=checked]:bg-gray-800 data-[state=checked]:border-gray-800 data-[state=unchecked]:border-gray-800"
-                    />
-                  )}
+                  <Checkbox
+                    checked={selectedProjects.length === displayItems.filter(item => !item.isEmpty).length && displayItems.filter(item => !item.isEmpty).length > 0}
+                    onCheckedChange={() => handleSelectAll(selectedProjects.length === displayItems.filter(item => !item.isEmpty).length && displayItems.filter(item => !item.isEmpty).length > 0 ? false : true)}
+                    aria-label="选择全部"
+                    className="data-[state=checked]:bg-gray-800 data-[state=checked]:border-gray-800 data-[state=unchecked]:border-gray-800"
+                  />
                 </div>
                 <div className="flex-1 grid grid-cols-12 gap-4 items-center">
-                  <div className="col-span-3 text-sm font-medium text-muted-foreground uppercase tracking-wider text-left">实验名称</div>
-                  <div className="col-span-2 text-sm font-medium text-muted-foreground uppercase tracking-wider text-left">所属项目</div>
+                  <div className="col-span-3 text-sm font-medium text-muted-foreground uppercase tracking-wider text-left">{displayItems.some(item => item.isEmpty) ? '项目/实验名称' : '实验名称'}</div>
+                  <div className="col-span-2 text-sm font-medium text-muted-foreground uppercase tracking-wider text-left">{displayItems.some(item => item.isEmpty) ? '类型' : '所属项目'}</div>
                   <div className="col-span-2 text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">状态</div>
                   <div className="col-span-2 text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">最后更新</div>
                   <div className="col-span-3 text-sm font-medium text-muted-foreground uppercase tracking-wider text-center">操作</div>
@@ -1333,14 +1842,24 @@ export default function ExpStatusManage() {
               </div>
             </div>
 
+            {/* 空项目提示条 */}
+            {displayItems.some(item => item.isEmpty) && (
+              <div className="bg-blue-50 border-b border-blue-200 px-4 py-2">
+                <div className="flex items-center text-sm text-blue-700">
+                  <FolderKanban className="w-4 h-4 mr-2" />
+                  💡 空项目虽然没有实验，但可能包含对话记录和实验资产，点击项目名称或蓝色按钮即可进入查看
+                </div>
+              </div>
+            )}
+
             {/* 表格内容或空状态 */}
-            {filteredExperiments.length === 0 ? (
+            {displayItems.length === 0 ? (
               <div className="text-center py-16">
                 <div className="mx-auto w-24 h-24 bg-muted rounded-full flex items-center justify-center mb-6">
                   <FolderKanban className="w-12 h-12 text-muted-foreground" />
                 </div>
                 <h3 className="text-xl font-semibold mb-2">
-                  {searchQuery ? `未找到包含 "${searchQuery}" 的实验或项目` : '还没有任何Pro实验'}
+                  {searchQuery ? `未找到包含 "${searchQuery}" 的实验或项目` : '还没有任何Pro实验或项目'}
                 </h3>
                 <p className="text-muted-foreground mb-6">
                   {searchQuery ? '请尝试其他搜索关键词' : '在Pro项目的聊天中让AI创建实验吧！'}
@@ -1348,122 +1867,179 @@ export default function ExpStatusManage() {
               </div>
             ) : (
               <div className="divide-y">
-                {paginatedExperiments.map((experiment) => (
+                {paginatedDisplayItems.map((item) => (
                   <div
-                    key={experiment.id}
-                    className={`transition-colors ${!selectedProjects.includes(experiment.id) ? 'hover:bg-muted/50' : ''}`}
+                    key={item.id}
+                    className={`transition-colors ${!item.isEmpty && !selectedProjects.includes(item.id) ? 'hover:bg-muted/50' : ''}`}
                   >
                     <div className="flex items-center h-16 px-4">
                       <div className="w-10 flex items-center justify-center">
-                        {isManagementMode && (
+                        {!item.isEmpty ? (
                           <Checkbox
-                            checked={selectedProjects.includes(experiment.id)}
-                            onCheckedChange={(checked) => handleProjectSelect(experiment.id, checked as boolean)}
-                            aria-label={`选择实验 ${experiment.name}`}
+                            checked={selectedProjects.includes(item.id)}
+                            onCheckedChange={(checked) => handleProjectSelect(item.id, checked as boolean)}
+                            aria-label={`选择实验 ${item.name}`}
                             className="data-[state=checked]:bg-gray-800 data-[state=checked]:border-gray-800 data-[state=unchecked]:border-gray-800"
                           />
+                        ) : (
+                          <div className="w-4 h-4" />
                         )}
                       </div>
 
                       <div className="flex-1 grid grid-cols-12 gap-4 items-center">
-                        {/* 实验名称 */}
+                        {/* 项目/实验名称 */}
                         <div className="col-span-3">
-                          <button
-                            onClick={() => handleExperimentClick(experiment)}
-                            className="text-left text-base font-semibold text-foreground transition-colors hover:text-primary hover:underline truncate flex-1 cursor-pointer w-full"
-                            title={experiment.name}
-                          >
-                            <div className="flex items-center gap-2">
-                              {/* <Code className="w-4 h-4 text-muted-foreground" /> */}
-                              {experiment.name}
-                            </div>
-                          </button>
+                          {item.isEmpty ? (
+                            <button
+                              onClick={() => handleProjectClick(item)}
+                              className="text-left text-base font-semibold text-foreground transition-colors hover:text-primary hover:underline truncate flex-1 cursor-pointer w-full"
+                              title={`点击进入项目 "${item.name}"`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <FolderKanban className="w-4 h-4 text-muted-foreground" />
+                                {item.name}
+                                <div className="w-3 h-3 rounded-full bg-blue-500 flex items-center justify-center">
+                                  <svg className="w-2 h-2 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
+                                  </svg>
+                                </div>
+                              </div>
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => handleExperimentClick(item)}
+                              className="text-left text-base font-semibold text-foreground transition-colors hover:text-primary hover:underline truncate flex-1 cursor-pointer w-full"
+                              title={item.name}
+                            >
+                              <div className="flex items-center gap-2">
+                                <Code className="w-4 h-4 text-muted-foreground" />
+                                {item.name}
+                              </div>
+                            </button>
+                          )}
                         </div>
 
-                        {/* 所属项目 */}
+                        {/* 类型/所属项目 */}
                         <div className="col-span-2 text-sm text-muted-foreground text-left">
                           <div className="flex items-center gap-2">
-                            {/* <FolderKanban className="w-4 h-4 flex-shrink-0" /> */}
-                            <span className="truncate" title={experiment.projectName}>
-                              {experiment.projectName}
-                            </span>
+                            {item.isEmpty ? (
+                              <>
+                                <FolderKanban className="w-4 h-4 flex-shrink-0" />
+                                <span>空项目</span>
+                              </>
+                            ) : (
+                              <>
+                                <FolderKanban className="w-4 h-4 flex-shrink-0" />
+                                <span className="truncate" title={item.projectName}>
+                                  {item.projectName}
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
 
                         {/* 状态 */}
                         <div className="col-span-2 flex justify-center">
-                          {getStatusBadge(experiment.status)}
+                          {getStatusBadge(item.status, item.isEmpty)}
                         </div>
 
                         {/* 最后更新时间 */}
                         <div className="col-span-2 text-sm text-muted-foreground flex items-center justify-center gap-2">
-                          {/* <Clock className="w-4 h-4 flex-shrink-0" /> */}
+                          <Clock className="w-4 h-4 flex-shrink-0" />
                           <span className="truncate text-center">
-                            {formatDateTime(experiment.created_at)}
+                            {formatDateTime(item.created_at)}
                           </span>
                         </div>
 
-                        {/* 操作 - 4个按钮 */}
+                        {/* 操作按钮 */}
                         <div className="col-span-3 flex justify-center gap-1">
-                          {/* 导出实验按钮 */}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 hover:bg-gray-100"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleExportExperiment(experiment)
-                            }}
-                            disabled={isExportingExperiment}
-                            title="导出当前实验"
-                          >
-                            {isExportingExperiment ? (
-                              <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
-                            ) : (
-                              <Download className="w-4 h-4 text-gray-600" />
-                            )}
-                          </Button>
-
-                          {/* 导出项目按钮 */}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 hover:bg-gray-100"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleExportProject(experiment)
-                            }}
-                            disabled={isExportingProject}
-                            title="导出项目数据"
-                          >
-                            {isExportingProject ? (
-                              <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
-                            ) : (
-                              <FolderOutput className="w-4 h-4 text-gray-600" />
-                            )}
-                          </Button>
-
-                          {/* 导出实验记录本按钮 */}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 hover:bg-gray-100"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              handleExportNotebook(experiment)
-                            }}
-                            disabled={isExportingNotebook}
-                            title="导出实验记录本"
-                          >
-                            {isExportingNotebook ? (
-                              <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
-                            ) : (
-                              <BookOpen className="w-4 h-4 text-gray-600" />
-                            )}
-                          </Button>
-
-                          {isManagementMode && (
+                          {item.isEmpty ? (
+                            // 空项目有进入项目和删除项目两个按钮
                             <>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 hover:bg-blue-50"
+                                onClick={() => handleProjectClick(item)}
+                                title="进入项目查看对话记录和资产"
+                              >
+                                <FolderKanban className="w-4 h-4 text-blue-600" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 hover:bg-orange-50"
+                                onClick={() => handleDeleteEmptyProject(item)}
+                                disabled={isDeletingProject}
+                                title="删除空项目"
+                              >
+                                {isDeletingProject ? (
+                                  <Loader2 className="w-4 h-4 animate-spin text-orange-600" />
+                                ) : (
+                                  <Trash2 className="w-4 h-4 text-orange-600" />
+                                )}
+                              </Button>
+                            </>
+                          ) : (
+                            // 有实验的项目显示完整操作按钮
+                            <>
+                              {/* 导出实验按钮 */}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 hover:bg-gray-100"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleExportExperiment(item)
+                                }}
+                                disabled={isExportingExperiment}
+                                title="导出当前实验"
+                              >
+                                {isExportingExperiment ? (
+                                  <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
+                                ) : (
+                                  <Download className="w-4 h-4 text-gray-600" />
+                                )}
+                              </Button>
+
+                              {/* 导出项目按钮 */}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 hover:bg-gray-100"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleExportProject(item)
+                                }}
+                                disabled={isExportingProject}
+                                title="导出项目数据"
+                              >
+                                {isExportingProject ? (
+                                  <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
+                                ) : (
+                                  <FolderOutput className="w-4 h-4 text-gray-600" />
+                                )}
+                              </Button>
+
+                              {/* 导出实验记录本按钮 */}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 hover:bg-gray-100"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleExportNotebook(item)
+                                }}
+                                disabled={isExportingNotebook}
+                                title="导出实验记录本"
+                              >
+                                {isExportingNotebook ? (
+                                  <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
+                                ) : (
+                                  <BookOpen className="w-4 h-4 text-gray-600" />
+                                )}
+                              </Button>
+
                               {/* 删除实验按钮 */}
                               <Button
                                 variant="ghost"
@@ -1471,9 +2047,8 @@ export default function ExpStatusManage() {
                                 className="h-8 w-8 hover:bg-red-50"
                                 onClick={(e) => {
                                   e.stopPropagation()
-                                  setSelectedProjects([experiment.id])
                                   setShowSingleDeleteConfirm(true)
-                                  setProjectToDelete(experiment.id)
+                                  setProjectToDelete(item.id)
                                 }}
                                 title="删除当前实验"
                               >
@@ -1487,15 +2062,15 @@ export default function ExpStatusManage() {
                                 className="h-8 w-8 hover:bg-orange-50"
                                 onClick={(e) => {
                                   e.stopPropagation()
-                                  handleDeleteProject(experiment)
+                                  handleDeleteProject(item)
                                 }}
                                 disabled={isDeletingProject}
-                                title="删除当前实验对应的项目"
+                                title="删除整个项目及其所有实验"
                               >
                                 {isDeletingProject ? (
                                   <Loader2 className="w-4 h-4 animate-spin text-orange-600" />
                                 ) : (
-                                  <Trash2 className="w-4 h-4 text-orange-600" />
+                                  <FolderKanban className="w-4 h-4 text-orange-600" />
                                 )}
                               </Button>
                             </>
@@ -1508,33 +2083,33 @@ export default function ExpStatusManage() {
               </div>
             )}
 
-            {/* 管理模式底部操作栏 */}
-            {isManagementMode && selectedProjects.length > 0 && filteredExperiments.length > 0 && (
-                <div className="border-t p-4 bg-muted/30">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">
-                      已选择 {selectedProjects.length} 个实验
-                    </span>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={handleDeleteSelected}
-                      className="flex items-center gap-2"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      删除选中的实验
-                    </Button>
-                  </div>
+            {/* 底部操作栏 - 选择实验时显示 */}
+            {selectedProjects.length > 0 && displayItems.filter(item => !item.isEmpty).length > 0 && (
+              <div className="border-t p-4 bg-muted/30">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">
+                    已选择 {selectedProjects.length} 个实验
+                  </span>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={handleDeleteSelected}
+                    className="flex items-center gap-2"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    删除选中的实验
+                  </Button>
                 </div>
-              )}
+              </div>
+            )}
 
               {/* 分页导航 */}
-              {filteredExperiments.length > 0 && (
+              {displayItems.length > 0 && (
                 <div className="border-t p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-muted-foreground">
-                        显示 {startIndex + 1}-{Math.min(endIndex, filteredExperiments.length)} 共 {filteredExperiments.length} 个实验
+                        显示 {startIndex + 1}-{Math.min(endIndex, displayItems.length)} 共 {displayItems.length} 个项目/实验
                       </span>
 
                       {/* 每页显示数量选择器 */}
@@ -1642,162 +2217,8 @@ export default function ExpStatusManage() {
                 </div>
               )}
           </div>
-        </div>
-      ) : (
-        // Basic版本保持原来的布局
-        <div className="max-w-none mx-auto p-6 space-y-8">
-          {/* Header */}
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="space-y-3">
-                <h1 className="text-3xl font-bold bg-black bg-clip-text text-transparent">
-                  实验管理
-                </h1>
-                <p className="text-muted-foreground text-lg">
-                  管理和监控您的Basic版本实验项目
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                {/* 版本切换按钮 */}
-                <div className="inline-flex h-10 items-center justify-center rounded-full bg-muted p-1 text-muted-foreground">
-                  <button
-                    onClick={() => setVersion('basic')}
-                    disabled={version === 'basic'}
-                    className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-100
-                      ${
-                        version === 'basic'
-                          ? 'bg-background text-foreground shadow-sm'
-                          : 'hover:text-foreground'
-                      }`}
-                  >
-                    Basic版
-                  </button>
-                  <button
-                    onClick={() => setVersion('pro')}
-                    disabled={version === 'pro'}
-                    className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-100
-                      ${
-                        version === 'pro'
-                          ? 'bg-background text-foreground shadow-sm'
-                          : 'hover:text-foreground'
-                      }`}
-                  >
-                    Pro版
-                  </button>
-                </div>
-                {/* <Button
-                  variant="outline"
-                  onClick={loadExperiments}
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Activity className="w-4 h-4 mr-2" />
-                  )}
-                  刷新
-                </Button> */}
-                {/* <Link href="/dashboard">
-                  <Button className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-lg">
-                    <Plus className="w-4 h-4 mr-2" />
-                    新建实验
-                  </Button>
-                </Link> */}
-              </div>
-            </div>
-
-            {/* Search Bar */}
-            <div className="flex items-center gap-4 max-w-md">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
-                  placeholder="搜索实验..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-white/50 backdrop-blur-sm border-gray-200"
-                />
-              </div>
-              {/* <Button variant="outline" size="icon" className="bg-white/50 backdrop-blur-sm">
-                <Filter className="w-4 h-4" />
-              </Button> */}
-            </div>
-          </div>
-
-          {/* Basic版本的统计卡片 */}
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <Card
-              className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-0 cursor-pointer hover:from-blue-600 hover:to-blue-700 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-              onClick={() => setActiveTab("all")}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-blue-100 text-sm">全部实验</p>
-                    <p className="text-2xl font-bold">{Array.isArray(experiments) ? experiments.length : 0}</p>
-                  </div>
-                  <Activity className="w-8 h-8 text-blue-200" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card
-              className="bg-gradient-to-r from-slate-500 to-slate-600 text-white border-0 cursor-pointer hover:from-slate-600 hover:to-slate-700 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-              onClick={() => setActiveTab("draft")}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-slate-100 text-sm">草稿</p>
-                    <p className="text-2xl font-bold">{draftExperiments.length}</p>
-                  </div>
-                  <FileText className="w-8 h-8 text-slate-200" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card
-              className="bg-gradient-to-r from-purple-500 to-purple-600 text-white border-0 cursor-pointer hover:from-purple-600 hover:to-purple-700 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-              onClick={() => setActiveTab("running")}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-purple-100 text-sm">运行中</p>
-                    <p className="text-2xl font-bold">{runningExperiments.length}</p>
-                  </div>
-                  <Play className="w-8 h-8 text-purple-200" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card
-              className="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white border-0 cursor-pointer hover:from-yellow-600 hover:to-yellow-700 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-              onClick={() => setActiveTab("paused")}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-yellow-100 text-sm">已暂停</p>
-                    <p className="text-2xl font-bold">{pausedExperiments.length}</p>
-                  </div>
-                  <Pause className="w-8 h-8 text-yellow-200" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card
-              className="bg-gradient-to-r from-green-500 to-green-600 text-white border-0 cursor-pointer hover:from-green-600 hover:to-green-700 transition-all duration-300 hover:scale-105 hover:shadow-xl"
-              onClick={() => setActiveTab("completed")}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-green-100 text-sm">已完成</p>
-                    <p className="text-2xl font-bold">{completedExperiments.length}</p>
-                  </div>
-                  <CheckCircle className="w-8 h-8 text-green-200" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Tabs */}
+        ) : (
+          // Basic版本：标签页视图
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsContent value="all" className="space-y-6">
               <div className="flex justify-between items-center">
@@ -1909,44 +2330,44 @@ export default function ExpStatusManage() {
               )}
             </TabsContent>
           </Tabs>
-        </div>
-      )}
+        )}
 
-      {/* Pro版本批量删除确认对话框 */}
-      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>确定要删除选中的实验吗？</AlertDialogTitle>
-            <AlertDialogDescription>
-              此操作无法撤销。将永久删除所选 {selectedProjects.length} 个实验及其相关数据。
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteSelected} className="bg-destructive hover:bg-destructive/90">
-              删除
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        {/* Pro版本批量删除确认对话框 */}
+        <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>确定要删除选中的实验吗？</AlertDialogTitle>
+              <AlertDialogDescription>
+                此操作无法撤销。将永久删除所选 {selectedProjects.length} 个实验及其相关数据。
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>取消</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteSelected} className="bg-destructive hover:bg-destructive/90">
+                删除
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
-      {/* 单个实验删除确认对话框 */}
-      <AlertDialog open={showSingleDeleteConfirm} onOpenChange={setShowSingleDeleteConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>确定要删除此实验吗？</AlertDialogTitle>
-            <AlertDialogDescription>
-              此操作无法撤销。将永久删除实验及其所有相关数据。
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmSingleDelete} className="bg-destructive hover:bg-destructive/90">
-              删除
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        {/* 单个实验删除确认对话框 */}
+        <AlertDialog open={showSingleDeleteConfirm} onOpenChange={setShowSingleDeleteConfirm}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>确定要删除此实验吗？</AlertDialogTitle>
+              <AlertDialogDescription>
+                此操作无法撤销。将永久删除实验及其所有相关数据。
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>取消</AlertDialogCancel>
+              <AlertDialogAction onClick={handleConfirmSingleDelete} className="bg-destructive hover:bg-destructive/90">
+                删除
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </div>
   )
 }

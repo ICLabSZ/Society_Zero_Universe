@@ -525,7 +525,7 @@ export class AssistantComponentBuilder {
 			c.type === "Text" && c.props?.className?.includes("text-gray-500 italic")
 		)
 
-		return this.components.map((component) => ({
+		const baseComponents = this.components.map((component) => ({
 			...component,
 			props: component.props
 				? {
@@ -540,6 +540,17 @@ export class AssistantComponentBuilder {
 				  }
 				: { isStreaming, isThought: isThinking },
 		}))
+
+		if (baseComponents.length === 0 && isStreaming) {
+			return [
+				{
+					type: "StreamingPlaceholder",
+					props: { isStreaming: true },
+				},
+			]
+		}
+
+		return baseComponents
 	}
 
 	private createFallbackKey = (tool: string) => `tool-${tool}-${this.autoId++}`

@@ -7,6 +7,7 @@ export class MultiExperimentManager {
   private experiments: Map<string, RunningExperiment> = new Map();
   private completed: ExperimentResult[] = [];
   private maxConcurrent: number = 3; // 最大并发实验数
+  private savedApiConfigs: any[] = []; // 用户保存的API配置
   private progressCallbacks: Set<(experiments: RunningExperiment[]) => void> = new Set();
   private currentUserId: string | null = null; // 当前用户ID
 
@@ -27,16 +28,17 @@ export class MultiExperimentManager {
       
       // 切换用户
       this.currentUserId = userId;
-      
+
       // 清空当前数据
       this.experiments.clear();
       this.completed = [];
-      
+      this.savedApiConfigs = [];
+
       // 加载新用户数据
       if (userId) {
         await this.loadUserExperiments();
       }
-      
+
       // 通知更新
       this.notifyProgressCallbacks();
     }
@@ -54,6 +56,7 @@ export class MultiExperimentManager {
           // 只加载已完成的实验（运行中的实验不持久化）
           this.completed = data.experiments || [];
           this.maxConcurrent = data.settings?.maxConcurrent || 3;
+          this.savedApiConfigs = data.settings?.apiConfigs || [];
         }
       }
     } catch (error) {
@@ -75,7 +78,8 @@ export class MultiExperimentManager {
           userId: this.currentUserId,
           experiments: this.completed,
           settings: {
-            maxConcurrent: this.maxConcurrent
+            maxConcurrent: this.maxConcurrent,
+            apiConfigs: this.savedApiConfigs
           }
         }),
       });
@@ -288,6 +292,30 @@ export class MultiExperimentManager {
       maxConcurrent: this.maxConcurrent,
       canStartNew: this.canStartNewExperiment()
     };
+  }
+
+  // 获取用户保存的API配置
+  getSavedApiConfigs(): any[] {
+    return this.savedApiConfigs;
+  }
+
+  // 保存API配置
+  async saveApiConfigs(apiConfigs: any[]): Promise<void> {
+    this.savedApiConfigs = [...apiConfigs];
+    // 如果有当前用户，立即保存到服务器
+    if (this.currentUserId) {
+      await this.saveUserExperiments();
+    }
+  }
+
+  // 获取默认API配置（用于一键启动）
+  getDefaultApiConfig(): any | null {
+    if (this.savedApiConfigs.length > 0) {
+      // 返回第一个保存的配置作为默认
+      return this.savedApiConfigs[0];
+    }
+    // 如果没有保存的配置，返回null，让前端使用硬编码的演示配置
+    return null;
   }
 }
 

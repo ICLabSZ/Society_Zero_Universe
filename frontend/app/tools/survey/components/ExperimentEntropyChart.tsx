@@ -237,21 +237,73 @@ const ExperimentEntropyChart: React.FC<Props> = ({
     });
   }, [questions, models, agents, entropyData, groupBy, selectedAgent, selectedModel, showNormalized]);
 
-  // 计算动态Y轴范围
+  // 计算柱状图的Y轴范围（专门针对柱状图显示的数据）
   const yAxisDomain = useMemo(() => {
-    const values = filteredData.map(item => showNormalized ? item.normalizedEntropy : item.entropy);
-    if (values.length === 0) return [0, 1];
-    
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    
-    if (showNormalized) {
-      return [Math.max(0, min - 0.1), Math.min(1, max + 0.1)];
+    // 获取柱状图实际显示的数据
+    let chartData: any[];
+
+    if (chartType === 'agent-comparison' && selectedQuestion) {
+      // 智能体对比模式
+      chartData = agentComparisonData;
     } else {
-      const padding = Math.max(0.1, (max - min) * 0.1);
-      return [Math.max(0, min - padding), max + padding];
+      // 普通柱状图模式（按模型或智能体分组）
+      chartData = groupedData;
     }
-  }, [filteredData, showNormalized]);
+
+    if (chartData.length === 0) {
+      return showNormalized ? [0, 1] : [0, 2]; // 默认范围
+    }
+
+    // 从柱状图数据中提取所有entropy值
+    const entropyValues: number[] = [];
+    chartData.forEach(item => {
+      if (chartType === 'agent-comparison') {
+        // 智能体对比模式，提取所有智能体的数据
+        agents.forEach(agent => {
+          const value = item[agent];
+          if (value !== undefined && value !== null && !isNaN(value) && isFinite(value)) {
+            entropyValues.push(value);
+          }
+        });
+      } else {
+        // 普通模式，直接提取entropy
+        const value = item.entropy;
+        if (value !== undefined && value !== null && !isNaN(value) && isFinite(value)) {
+          entropyValues.push(value);
+        }
+      }
+    });
+
+    if (entropyValues.length === 0) {
+      return showNormalized ? [0, 1] : [0, 2]; // 默认范围
+    }
+
+    // 数据验证和清理
+    const cleanValues = entropyValues.filter(val =>
+      typeof val === 'number' && !isNaN(val) && isFinite(val)
+    );
+
+    if (cleanValues.length === 0) {
+      return showNormalized ? [0, 1] : [0, 2]; // 如果清理后没有有效数据，使用默认范围
+    }
+
+    const min = Math.min(...cleanValues);
+    const max = Math.max(...cleanValues);
+
+    // 强制使用安全的Y轴范围，避免任何异常值
+    const safeMax = Math.min(Math.max(max, 0), showNormalized ? 1 : 2);
+    const safeMin = 0;
+
+    // 计算最高值为当前最大值的1.2倍
+    const upperBound = safeMax * 1.2;
+    const lowerBound = safeMin;
+
+    if (showNormalized) {
+      return [lowerBound, Math.min(1, upperBound)];
+    } else {
+      return [lowerBound, Math.min(2, upperBound)];
+    }
+  }, [groupedData, agentComparisonData, chartType, selectedQuestion, agents, showNormalized]);
 
   // 散点图数据（改为按问题排列）
   const scatterData = useMemo(() => {
@@ -267,9 +319,11 @@ const ExperimentEntropyChart: React.FC<Props> = ({
 
   const renderTooltip = (props: any) => {
     if (!props.active || !props.payload || !props.payload[0]) return null;
-    
+
     const data = props.payload[0].payload;
-    
+    const value = props.payload[0].value;
+    const [yMin, yMax] = yAxisDomain;
+
     return (
       <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
         <p className="font-semibold">{data.model || data.name || data.question}</p>
@@ -278,12 +332,22 @@ const ExperimentEntropyChart: React.FC<Props> = ({
           <p className="text-sm text-gray-600">问题: {data.question}</p>
         )}
         <p className="text-sm">
-          {showNormalized ? '标准化熵值' : '熵值'}: 
-          <span className="font-medium ml-1">{props.payload[0].value?.toFixed(3)}</span>
+          {showNormalized ? '标准化熵值' : '熵值'}:
+          <span className="font-medium ml-1">{value?.toFixed(3)}</span>
         </p>
         <p className="text-xs text-gray-500">
           {showNormalized ? '(相对于均匀分布的熵值)' : '(绝对熵值)'}
         </p>
+        <div className="mt-2 pt-2 border-t border-gray-200">
+          <p className="text-xs text-gray-500">
+            Y轴范围: [{yMin.toFixed(3)}, {yMax.toFixed(3)}]
+          </p>
+          {process.env.NODE_ENV === 'development' && (
+            <p className="text-xs text-red-500">
+              原始值: {value?.toString()}
+            </p>
+          )}
+        </div>
       </div>
     );
   };
@@ -340,14 +404,23 @@ const ExperimentEntropyChart: React.FC<Props> = ({
               textAnchor="end"
               height={80}
             />
-            <YAxis 
+            <YAxis
               domain={yAxisDomain}
               tick={{ fontSize: 12 }}
-              label={{ 
-                value: showNormalized ? '标准化熵值' : '熵值', 
-                angle: -90, 
-                position: 'insideLeft' 
+              tickFormatter={(value) => {
+                // 确保只显示合理的小数位数
+                if (typeof value !== 'number' || !isFinite(value)) {
+                  return '0';
+                }
+                return Number(value.toFixed(3)).toString();
               }}
+              label={{
+                value: showNormalized ? '标准化熵值' : '熵值',
+                angle: -90,
+                position: 'insideLeft'
+              }}
+              allowDataOverflow={false}
+              allowDecimals={true}
             />
             <Tooltip content={renderTooltip} />
             <Legend />
@@ -446,14 +519,23 @@ const ExperimentEntropyChart: React.FC<Props> = ({
               textAnchor="end"
               height={80}
             />
-            <YAxis 
+            <YAxis
               domain={yAxisDomain}
               tick={{ fontSize: 12 }}
-              label={{ 
-                value: showNormalized ? '标准化熵值' : '熵值', 
-                angle: -90, 
-                position: 'insideLeft' 
+              tickFormatter={(value) => {
+                // 确保只显示合理的小数位数
+                if (typeof value !== 'number' || !isFinite(value)) {
+                  return '0';
+                }
+                return Number(value.toFixed(3)).toString();
               }}
+              label={{
+                value: showNormalized ? '标准化熵值' : '熵值',
+                angle: -90,
+                position: 'insideLeft'
+              }}
+              allowDataOverflow={false}
+              allowDecimals={true}
             />
             <Tooltip content={renderTooltip} />
             <Legend />
@@ -633,14 +715,23 @@ const ExperimentEntropyChart: React.FC<Props> = ({
             textAnchor="end"
             height={80}
           />
-          <YAxis 
+          <YAxis
             domain={yAxisDomain}
             tick={{ fontSize: 12 }}
-            label={{ 
-              value: showNormalized ? '标准化熵值' : '熵值', 
-              angle: -90, 
-              position: 'insideLeft' 
+            tickFormatter={(value) => {
+              // 确保只显示合理的小数位数
+              if (typeof value !== 'number' || !isFinite(value)) {
+                return '0';
+              }
+              return Number(value.toFixed(3)).toString();
             }}
+            label={{
+              value: showNormalized ? '标准化熵值' : '熵值',
+              angle: -90,
+              position: 'insideLeft'
+            }}
+            allowDataOverflow={false}
+            allowDecimals={true}
           />
           <Tooltip content={renderTooltip} />
           

@@ -30,7 +30,22 @@ export function ProjectAssetsView({ assetType }: ProjectAssetsViewProps) {
 	// 监听资产类型切换事件
 	useEffect(() => {
 		const unsubscribe = eventBus.on("canvas:set-asset-type", (data: { assetType: AssetTabType }) => {
-			setActiveTab(data.assetType)
+			try {
+				if (!data || typeof data !== 'object') {
+					console.warn("ProjectAssetsView: Invalid asset type data received", data)
+					return
+				}
+
+				const validAssetTypes: AssetTabType[] = ["agents", "environments", "logics", "schedules"]
+				if (!validAssetTypes.includes(data.assetType)) {
+					console.warn("ProjectAssetsView: Invalid asset type received", data.assetType)
+					return
+				}
+
+				setActiveTab(data.assetType)
+			} catch (error) {
+				console.error("ProjectAssetsView: Error handling asset type change:", error)
+			}
 		})
 
 		return unsubscribe
@@ -50,17 +65,24 @@ export function ProjectAssetsView({ assetType }: ProjectAssetsViewProps) {
 	}, [eventBus, handleSwitchToAssetTab])
 
 	const renderActiveContent = () => {
-		switch (activeTab) {
-			case "agents":
-				return <AgentsView />
-			case "environments":
-				return <EnvironmentsView />
-			case "logics":
-				return <LogicsView />
-			case "schedules":
-				return <SchedulesView />
-			default:
-				return <AgentsView />
+		try {
+			switch (activeTab) {
+				case "agents":
+					return <AgentsView />
+				case "environments":
+					return <EnvironmentsView />
+				case "logics":
+					return <LogicsView />
+				case "schedules":
+					return <SchedulesView />
+				default:
+					console.warn(`ProjectAssetsView: Unknown asset type "${activeTab}", falling back to agents`)
+					return <AgentsView />
+			}
+		} catch (error) {
+			console.error(`ProjectAssetsView: Error rendering ${activeTab} view:`, error)
+			// 出现错误时回退到agents视图
+			return <AgentsView />
 		}
 	}
 

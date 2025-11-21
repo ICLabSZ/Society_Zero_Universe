@@ -9,6 +9,7 @@ import { EnhancedInputController } from "./enhanced-input-controller"
 import { WorkflowStepper } from "../workflow/workflow-stepper"
 import { CanvasPanel } from "../canvas-panel/canvas-panel"
 import { MobileFloatingMenu } from "./mobile-floating-menu"
+import { ChatControllerProvider } from "./contexts/chat-controller-context"
 import { Button } from "@/components/ui/button"
 import { FlaskConical, FolderOpen, ListTodo, X, ChevronRight, Menu, ArrowLeft } from "lucide-react"
 import { useEventBus } from "../core/event-bus"
@@ -126,35 +127,59 @@ export function ChatPanel() {
 	}, [eventBus, isMobile])
 
 	const handleShowAssets = () => {
-		if (showCockpit && currentView === "assets") {
-			// 如果驾驶舱已打开且当前显示的是资产视图，则隐藏驾驶舱
+		try {
+			if (showCockpit && currentView === "assets") {
+				// 如果驾驶舱已打开且当前显示的是资产视图，则隐藏驾驶舱
+				setShowCockpit(false)
+				setCurrentView(null)
+				// 重置导航模式为默认
+				eventBus.emit("canvas:set-navigation-mode", { mode: "default" })
+			} else {
+				// 否则显示资产视图
+				setShowCockpit(true)
+				setCurrentView("assets")
+
+				// 使用更可靠的时序控制
+				const navigationTimer = setTimeout(() => {
+					try {
+						eventBus.emit("canvas:set-navigation-mode", { mode: "assets" })
+					} catch (error) {
+						console.error("Failed to set navigation mode:", error)
+					}
+				}, 50)
+
+				const assetTypeTimer = setTimeout(() => {
+					try {
+						eventBus.emit("canvas:set-asset-type", { assetType: "agents" })
+					} catch (error) {
+						console.error("Failed to set asset type:", error)
+					}
+				}, 60)
+
+				const viewSwitchTimer = setTimeout(() => {
+					try {
+						eventBus.emit("canvas:switch-view", {
+							tabId: "agents",
+							type: "ProjectAssets",
+							props: { assetType: "agents" },
+						})
+					} catch (error) {
+						console.error("Failed to switch view:", error)
+					}
+				}, 70)
+
+				// 清理函数，防止内存泄漏
+				return () => {
+					clearTimeout(navigationTimer)
+					clearTimeout(assetTypeTimer)
+					clearTimeout(viewSwitchTimer)
+				}
+			}
+		} catch (error) {
+			console.error("Error in handleShowAssets:", error)
+			// 发生错误时重置状态
 			setShowCockpit(false)
 			setCurrentView(null)
-			// 重置导航模式为默认
-			eventBus.emit("canvas:set-navigation-mode", { mode: "default" })
-		} else {
-			// 否则显示资产视图
-			setShowCockpit(true)
-			setCurrentView("assets")
-
-			// 延迟设置导航模式，确保 CanvasPanel 组件已经渲染
-			setTimeout(() => {
-				eventBus.emit("canvas:set-navigation-mode", { mode: "assets" })
-			}, 50)
-
-			// 设置默认资产类型为智能体
-			setTimeout(() => {
-				eventBus.emit("canvas:set-asset-type", { assetType: "agents" })
-			}, 60)
-
-			// 发送视图切换事件
-			setTimeout(() => {
-				eventBus.emit("canvas:switch-view", {
-					tabId: "agents",
-					type: "ProjectAssets",
-					props: { assetType: "agents" },
-				})
-			}, 70)
 		}
 	}
 
@@ -187,6 +212,7 @@ export function ChatPanel() {
 	}
 
 	return (
+		<ChatControllerProvider>
 		<div ref={swipeRef} className='h-full bg-background overflow-hidden'>
 							{showCockpit ? (
 				isMobile ? (
@@ -545,5 +571,6 @@ export function ChatPanel() {
 				/>
 			)}
 		</div>
+	</ChatControllerProvider>
 	)
 }

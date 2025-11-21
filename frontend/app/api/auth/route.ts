@@ -251,10 +251,12 @@ export async function PUT(request: NextRequest) {
 
           await fs.writeFile(avatarPath, buffer)
 
-          // 删除旧头像
-          if (users[userIndex].avatar) {
+          // 删除旧头像（仅删除自定义头像，不删除默认头像）
+          if (users[userIndex].avatar && !users[userIndex].avatar?.startsWith('/default/')) {
             try {
-              await fs.unlink(path.join(process.cwd(), "public", users[userIndex].avatar))
+              const oldAvatarPath = path.join(process.cwd(), "public", users[userIndex].avatar)
+              await fs.unlink(oldAvatarPath)
+              console.log("已删除旧头像:", users[userIndex].avatar)
             } catch (error) {
               console.error("Error deleting old avatar:", error)
             }
@@ -278,7 +280,7 @@ export async function PUT(request: NextRequest) {
       }
     } else {
       const body = await request.json()
-      const { action, userId, email, name, role } = body
+      const { action, userId, email, name, role, avatar } = body
 
       if (action === "update") {
         const users = await getUsers()
@@ -292,6 +294,21 @@ export async function PUT(request: NextRequest) {
         if (email) users[userIndex].email = email
         if (name) users[userIndex].name = name
         if (role) users[userIndex].role = role
+
+        // 处理默认头像路径
+        if (avatar) {
+          // 删除旧头像（仅删除自定义头像，不删除默认头像）
+          if (users[userIndex].avatar && !users[userIndex].avatar?.startsWith('/default/')) {
+            try {
+              const oldAvatarPath = path.join(process.cwd(), "public", users[userIndex].avatar)
+              await fs.unlink(oldAvatarPath)
+              console.log("已删除旧头像:", users[userIndex].avatar)
+            } catch (error) {
+              console.error("Error deleting old avatar:", error)
+            }
+          }
+          users[userIndex].avatar = avatar
+        }
 
         await saveUsers(users)
 

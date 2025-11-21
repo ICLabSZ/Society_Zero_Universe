@@ -5,16 +5,243 @@ import { Download, Eye, ChartBar, Sheet } from 'lucide-react';
 import { ExperimentResult, QuestionResponse } from '@/app/tools/survey/types';
 import ExperimentEntropyChart from './ExperimentEntropyChart';
 import ExperimentBiasChart from './ExperimentBiasChart';
+import { SURVEY_FORMS, AGENT_TEMPLATES } from '@/app/tools/survey/lib/constants';
 
 interface Props {
   result: ExperimentResult;
   onNewExperiment: () => void;
 }
 
+// 获取问题文本
+const getQuestionText = (varKey: string, surveyType: string): string => {
+  const surveyForm = SURVEY_FORMS[surveyType as keyof typeof SURVEY_FORMS];
+  if (!surveyForm) return varKey;
+
+  const question = surveyForm.questions.find(q => q.key === varKey);
+  return question ? question.text : varKey;
+};
+
+// 获取选项文本
+const getChoiceText = (varKey: string, choiceCode: string, surveyType: string): string => {
+  const surveyForm = SURVEY_FORMS[surveyType as keyof typeof SURVEY_FORMS];
+  if (!surveyForm) return choiceCode;
+
+  const question = surveyForm.questions.find(q => q.key === varKey);
+  if (!question) return choiceCode;
+
+  const choice = question.choices.find(c => c.code.toString() === choiceCode);
+  return choice ? choice.text : choiceCode;
+};
+
+// 获取模型显示名称
+const getModelDisplayName = (modelKey: string): string => {
+  // 如果模型key包含provider信息，提取modelId
+  if (modelKey.includes('-')) {
+    return modelKey.split('-')[1];
+  }
+  return modelKey;
+};
+
+// 获取智能体显示名称
+const getAgentDisplayName = (agentKey: string): string => {
+  const agent = AGENT_TEMPLATES.find(template => template.id === agentKey);
+  return agent ? agent.name : agentKey;
+};
+
+// 数据行组件
+const DataRow: React.FC<{ response: any; result: ExperimentResult; groupBy: string }> = ({ response, result, groupBy }) => {
+  const responses = Object.entries(response.responses);
+  const topChoice = responses.reduce((max, curr) =>
+    curr[1] > max[1] ? curr : max, responses[0]);
+  const confidence = topChoice[1];
+  const choiceLetter = topChoice[0];
+  const questionText = getQuestionText(response.var, result.config.surveyType);
+
+  return (
+    <tr>
+      {groupBy !== 'model' && (
+        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+          <div>
+            <div className="font-medium">{getModelDisplayName(response.model)}</div>
+            <div className="text-xs text-gray-500">{response.model}</div>
+          </div>
+        </td>
+      )}
+      {groupBy !== 'agent' && (
+        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+          {response.agent ? <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">{getAgentDisplayName(response.agent)}</span> : '-'}
+        </td>
+      )}
+      {groupBy !== 'question' && (
+        <td className="px-6 py-4 text-sm text-gray-500">
+          <div>
+            <div className="font-medium text-gray-900">{response.var}</div>
+            <div className="text-xs text-gray-500 max-w-xs truncate">{questionText}</div>
+          </div>
+        </td>
+      )}
+      <td className="px-6 py-4 whitespace-nowrap text-sm">
+        <div className="flex items-center">
+          <span className="inline-flex items-center justify-center w-8 h-8 bg-green-100 text-green-800 rounded-full font-medium text-sm">
+            {choiceLetter}
+          </span>
+          <span className="ml-2 text-gray-700">{getChoiceText(response.var, choiceLetter, result.config.surveyType)}</span>
+        </div>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm">
+        <div className="flex items-center">
+          <div className="flex-1 mr-2">
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full"
+                style={{ width: `${confidence * 100}%` }}
+              ></div>
+            </div>
+          </div>
+          <span className="text-gray-700 font-medium">{(confidence * 100).toFixed(1)}%</span>
+        </div>
+      </td>
+      <td className="px-6 py-4 text-sm text-gray-500">
+        <div className="space-y-1">
+          {responses
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .map(([choice, prob]) => (
+              <div key={choice} className="flex justify-between items-center">
+                <span className="text-gray-700">{choice}: {getChoiceText(response.var, choice, result.config.surveyType)}</span>
+                <span className="font-mono text-gray-600">{(prob * 100).toFixed(1)}%</span>
+              </div>
+            ))}
+          {responses.length > 3 && (
+            <div className="text-xs text-gray-400">还有 {responses.length - 3} 个选项...</div>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+};
+
 export const ExperimentResults: React.FC<Props> = ({ result, onNewExperiment }) => {
   const [viewMode, setViewMode] = useState<'overview' | 'entropy' | 'bias' | 'raw'>('overview');
   const [selectedQuestion, setSelectedQuestion] = useState<string>('');
+
+  // 原始数据表格的状态
+  const [groupBy, setGroupBy] = useState<'none' | 'model' | 'agent' | 'question'>('none');
+  const [filterModel, setFilterModel] = useState<string>('all');
+  const [filterAgent, setFilterAgent] = useState<string>('all');
+  const [filterQuestion, setFilterQuestion] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [sortBy, setSortBy] = useState<'confidence' | 'question' | 'choice'>('confidence');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [chartType, setChartType] = useState<'bar' | 'line' | 'scatter'>('bar');
+
+  // 获取可用的筛选选项
+  const filterOptions = useMemo(() => {
+    const models = [...new Set(result.responses.map(r => r.model))];
+    const agents = [...new Set(result.responses.map(r => r.agent).filter(Boolean))];
+    const questions = [...new Set(result.responses.map(r => r.var))];
+
+    return { models, agents, questions };
+  }, [result.responses]);
+
+  // 处理原始数据：筛选、分组、排序
+  const filteredAndGroupedData = useMemo(() => {
+    let filtered = result.responses.filter(response => {
+      // 筛选条件
+      if (filterModel !== 'all' && response.model !== filterModel) return false;
+      if (filterAgent !== 'all' && response.agent !== filterAgent) return false;
+      if (filterQuestion !== 'all' && response.var !== filterQuestion) return false;
+
+      // 搜索条件
+      if (searchTerm) {
+        const questionText = getQuestionText(response.var, result.config.surveyType).toLowerCase();
+        const modelDisplay = getModelDisplayName(response.model).toLowerCase();
+        const agentDisplay = response.agent ? getAgentDisplayName(response.agent).toLowerCase() : '';
+        const searchLower = searchTerm.toLowerCase();
+
+        return questionText.includes(searchLower) ||
+               modelDisplay.includes(searchLower) ||
+               agentDisplay.includes(searchLower) ||
+               response.var.toLowerCase().includes(searchLower);
+      }
+
+      return true;
+    });
+
+    // 为每个响应添加计算字段
+    const enriched = filtered.map(response => {
+      const responses = Object.entries(response.responses);
+      const topChoice = responses.reduce((max, curr) =>
+        curr[1] > max[1] ? curr : max, responses[0]);
+
+      return {
+        ...response,
+        topChoice: topChoice[0],
+        confidence: topChoice[1],
+        choiceText: getChoiceText(response.var, topChoice[0], result.config.surveyType)
+      };
+    });
+
+    // 排序
+    enriched.sort((a, b) => {
+      let aValue: number | string;
+      let bValue: number | string;
+
+      switch (sortBy) {
+        case 'confidence':
+          aValue = a.confidence;
+          bValue = b.confidence;
+          break;
+        case 'question':
+          aValue = a.var;
+          bValue = b.var;
+          break;
+        case 'choice':
+          aValue = a.topChoice;
+          bValue = b.topChoice;
+          break;
+        default:
+          aValue = a.confidence;
+          bValue = b.confidence;
+      }
+
+      if (typeof aValue === 'string' && typeof bValue === 'string') {
+        return sortOrder === 'asc'
+          ? aValue.localeCompare(bValue)
+          : bValue.localeCompare(aValue);
+      }
+
+      return sortOrder === 'asc'
+        ? (aValue as number) - (bValue as number)
+        : (bValue as number) - (aValue as number);
+    });
+
+    // 分组
+    if (groupBy === 'none') {
+      return { grouped: false, data: enriched };
+    }
+
+    const groups = enriched.reduce((acc, item) => {
+      const key = groupBy === 'model' ? item.model :
+                  groupBy === 'agent' ? (item.agent || 'unknown') :
+                  item.var;
+
+      if (!acc[key]) {
+        acc[key] = {
+          key,
+          label: groupBy === 'model' ? getModelDisplayName(key) :
+                 groupBy === 'agent' ? getAgentDisplayName(key) :
+                 getQuestionText(key, result.config.surveyType),
+          items: []
+        };
+      }
+
+      acc[key].items.push(item);
+      return acc;
+    }, {} as Record<string, { key: string; label: string; items: any[] }>);
+
+    return { grouped: true, data: Object.values(groups) };
+  }, [result.responses, filterModel, filterAgent, filterQuestion, searchTerm, sortBy, sortOrder, groupBy, result.config.surveyType]);
 
   // 处理实验结果数据
   const processedData = useMemo(() => {
@@ -336,61 +563,236 @@ export const ExperimentResults: React.FC<Props> = ({ result, onNewExperiment }) 
 
         {viewMode === 'raw' && (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">原始数据</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-medium text-gray-900">原始响应数据</h3>
+              <div className="text-sm text-gray-500">
+                共 {filteredAndGroupedData.grouped
+                  ? filteredAndGroupedData.data.reduce((sum, group) => sum + group.items.length, 0)
+                  : filteredAndGroupedData.data.length} 条记录
+              </div>
+            </div>
+
+            {/* 筛选和分组控件 */}
+            <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-4">
+              {/* 第一行：分组和搜索 */}
+              <div className="flex flex-wrap items-center gap-4">
+                {/* 分组选择 */}
+                <div className="flex items-center space-x-2">
+                  <label className="text-sm font-medium text-gray-700">分组:</label>
+                  <select
+                    value={groupBy}
+                    onChange={(e) => setGroupBy(e.target.value as any)}
+                    className="text-sm border border-gray-300 rounded-md px-3 py-1 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="none">不分组</option>
+                    <option value="model">按模型</option>
+                    <option value="agent">按智能体</option>
+                    <option value="question">按问题</option>
+                  </select>
+                </div>
+
+                {/* 搜索框 */}
+                <div className="flex-1 min-w-64">
+                  <input
+                    type="text"
+                    placeholder="搜索问题、模型或智能体..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full text-sm border border-gray-300 rounded-md px-3 py-1 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                </div>
+
+                {/* 排序选择 */}
+                <div className="flex items-center space-x-2">
+                  <label className="text-sm font-medium text-gray-700">排序:</label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="text-sm border border-gray-300 rounded-md px-3 py-1 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="confidence">置信度</option>
+                    <option value="question">问题</option>
+                    <option value="choice">选择</option>
+                  </select>
+                  <button
+                    onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+                    className="text-sm p-1 border border-gray-300 rounded hover:bg-gray-50"
+                  >
+                    {sortOrder === 'asc' ? '↑' : '↓'}
+                  </button>
+                </div>
+              </div>
+
+              {/* 第二行：筛选选项 */}
+              <div className="flex flex-wrap items-center gap-4">
+                {/* 模型筛选 */}
+                <div className="flex items-center space-x-2">
+                  <label className="text-sm font-medium text-gray-700">模型:</label>
+                  <select
+                    value={filterModel}
+                    onChange={(e) => setFilterModel(e.target.value)}
+                    className="text-sm border border-gray-300 rounded-md px-3 py-1 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="all">全部模型</option>
+                    {filterOptions.models.map(model => (
+                      <option key={model} value={model}>{getModelDisplayName(model)}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 智能体筛选 */}
+                <div className="flex items-center space-x-2">
+                  <label className="text-sm font-medium text-gray-700">智能体:</label>
+                  <select
+                    value={filterAgent}
+                    onChange={(e) => setFilterAgent(e.target.value)}
+                    className="text-sm border border-gray-300 rounded-md px-3 py-1 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="all">全部智能体</option>
+                    {filterOptions.agents.map(agent => (
+                      <option key={agent} value={agent}>{getAgentDisplayName(agent)}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 问题筛选 */}
+                <div className="flex items-center space-x-2">
+                  <label className="text-sm font-medium text-gray-700">问题:</label>
+                  <select
+                    value={filterQuestion}
+                    onChange={(e) => setFilterQuestion(e.target.value)}
+                    className="text-sm border border-gray-300 rounded-md px-3 py-1 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="all">全部问题</option>
+                    {filterOptions.questions.map(question => (
+                      <option key={question} value={question}>{question} - {getQuestionText(question, result.config.surveyType).substring(0, 30)}...</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 清除筛选 */}
+                <button
+                  onClick={() => {
+                    setFilterModel('all');
+                    setFilterAgent('all');
+                    setFilterQuestion('all');
+                    setSearchTerm('');
+                    setGroupBy('none');
+                    setSortBy('confidence');
+                    setSortOrder('desc');
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  清除筛选
+                </button>
+              </div>
+            </div>
+
+            {/* 数据表格 */}
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      模型
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      智能体
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      问题
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      响应概率
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      元数据
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {result.responses.map((response, index) => (
-                    <tr key={index}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {response.model}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {response.agent || '-'}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {response.var}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
-                        <div className="space-y-1">
-                          {Object.entries(response.responses).map(([choice, prob]) => (
-                            <div key={choice} className="flex justify-between">
-                              <span>{choice}:</span>
-                              <span className="font-mono">{prob.toFixed(4)}</span>
-                            </div>
-                          ))}
+              {filteredAndGroupedData.grouped ? (
+                // 分组显示
+                <div className="space-y-6">
+                  {filteredAndGroupedData.data.map((group) => (
+                    <div key={group.key} className="border border-gray-200 rounded-lg overflow-hidden">
+                      {/* 分组标题 */}
+                      <div className="bg-gray-50 px-6 py-3 border-b border-gray-200">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-sm font-medium text-gray-900">
+                            {groupBy === 'model' && '🤖 '}
+                            {groupBy === 'agent' && '👤 '}
+                            {groupBy === 'question' && '❓ '}
+                            {group.label}
+                          </h4>
+                          <span className="text-sm text-gray-500">{group.items.length} 条记录</span>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
-                        {response.metadata && (
-                          <pre className="text-xs">
-                            {JSON.stringify(response.metadata, null, 2)}
-                          </pre>
-                        )}
-                      </td>
-                    </tr>
+                      </div>
+
+                      {/* 分组内的表格 */}
+                      <table className="min-w-full">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            {groupBy !== 'model' && (
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                模型
+                              </th>
+                            )}
+                            {groupBy !== 'agent' && (
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                智能体
+                              </th>
+                            )}
+                            {groupBy !== 'question' && (
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                问题
+                              </th>
+                            )}
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                              最终选择
+                            </th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                              置信度
+                            </th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                              详细分布
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {group.items.map((response, index) => (
+                            <DataRow key={index} response={response} result={result} groupBy={groupBy} />
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+              ) : (
+                // 不分组显示
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        模型
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        智能体
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        问题
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        最终选择
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        置信度
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        详细分布
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {filteredAndGroupedData.data.map((response, index) => (
+                      <DataRow key={index} response={response} result={result} groupBy="none" />
+                    ))}
+                  </tbody>
+                </table>
+              )}
+
+              {/* 空状态 */}
+              {((filteredAndGroupedData.grouped && filteredAndGroupedData.data.length === 0) ||
+                (!filteredAndGroupedData.grouped && filteredAndGroupedData.data.length === 0)) && (
+                <div className="text-center py-12">
+                  <div className="text-gray-400 mb-2">
+                    <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-1">没有找到匹配的数据</h3>
+                  <p className="text-gray-500">请尝试调整筛选条件或清除所有筛选</p>
+                </div>
+              )}
             </div>
           </div>
         )}

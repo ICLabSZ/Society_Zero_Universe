@@ -65,9 +65,30 @@ export function useAgentsState() {
 	const normalizeGroups = useCallback(
 		(next: AgentSet[] | null | undefined, fallback: AgentSet[]) => {
 			if (Array.isArray(next)) {
-				return next
+				// 验证数组中的每个元素是否为有效的AgentSet
+				const validGroups = next.filter(group => {
+					if (!group || typeof group !== 'object') {
+						console.warn("useAgentsState: 发现无效的group对象，已过滤", group)
+						return false
+					}
+					if (!group.version || !group.version.id) {
+						console.warn("useAgentsState: group缺少version或id，已过滤", group)
+						return false
+					}
+					return true
+				})
+
+				if (validGroups.length !== next.length) {
+					console.warn(`useAgentsState: 过滤了 ${next.length - validGroups.length} 个无效group`)
+				}
+
+				return validGroups
 			}
-			console.warn("useAgentsState: 收到非法的 groups 数据，保持现有状态")
+			console.warn("useAgentsState: 收到非法的 groups 数据，保持现有状态", {
+				received: next,
+				type: typeof next,
+				fallbackCount: fallback.length
+			})
 			return fallback
 		},
 		[]

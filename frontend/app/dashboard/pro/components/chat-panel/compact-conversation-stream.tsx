@@ -10,7 +10,6 @@ import {
 	type UIEvent,
 } from "react"
 import { CompactMessageGroup } from "./compact-message-group"
-import { useChat } from "@/hooks/use-chat"
 import { useEventBus } from "../core/event-bus"
 import { ScrollArea } from "@/app/dashboard/pro/components/ui/scroll-area"
 import {
@@ -20,12 +19,12 @@ import {
 } from "@/app/dashboard/pro/components/contexts/app-state-context"
 import { ProjectService } from "@/app/dashboard/pro/lib/project-service"
 import type { UserAttachment } from "@/app/dashboard/pro/lib/chunk-types"
+import { useChatController } from "./contexts/chat-controller-context"
 
 export function CompactConversationStream() {
 	const [isMounted, setIsMounted] = useState(false)
 	const messagesEndRef = useRef<HTMLDivElement>(null)
 	const viewportRef = useRef<HTMLDivElement | null>(null)
-	const skipNextHistoryRef = useRef(false)
 	const eventBus = useEventBus()
 	const [isAutoScroll, setIsAutoScroll] = useState(true)
 	const [customError, setCustomError] = useState<string | null>(null)
@@ -45,54 +44,8 @@ export function CompactConversationStream() {
 		sendMessage,
 		clearMessages,
 		cancelRequest,
-		loadConversationHistory,
-	} = useChat({
-		projectId: currentProject.projectId,
-		conversationId: currentConversation.conversationId,
-		onError: (error) => {
-			console.error("聊天错误:", error)
-		},
-		onProjectChange: (projectId) => {
-			console.log("消息组件：项目切换到", projectId)
-		},
-		onConversationChange: (conversationId) => {
-			console.log("消息组件：对话切换到", conversationId)
-			if (conversationId) {
-				if (skipNextHistoryRef.current) {
-					console.log(
-						"跳过新建对话的历史加载，等待实时流更新",
-						conversationId
-					)
-					skipNextHistoryRef.current = false
-					return
-				}
-				console.log("开始加载对话历史:", conversationId)
-				loadConversationHistory(conversationId)
-			} else {
-				console.log("对话ID为空，清空消息")
-			}
-		},
-		onConversationCreated: (conversationId) => {
-			console.log("消息组件：收到对话创建事件", conversationId)
-			skipNextHistoryRef.current = true
-			// 重要：同步前端状态到后端实际创建的对话ID
-			// 这解决了前端预创建对话与后端实际创建对话不一致的问题
-			console.log("同步对话状态到后端创建的对话:", conversationId)
-
-			// 验证 conversationId 有效性
-			if (conversationId && typeof conversationId === "string") {
-				currentConversation.switchConversation(conversationId)
-				// 重新拉取对话列表，确保历史下拉立即出现新对话
-				projectActions
-					.loadConversations(currentProject.projectId)
-					.catch((error) =>
-						console.error("刷新对话历史失败:", error)
-					)
-			} else {
-				console.error("收到无效的对话ID:", conversationId)
-			}
-		},
-	})
+		skipNextHistoryRef,
+	} = useChatController()
 
 	// 增强的消息发送函数，确保project和session存在
 	const enhancedSendMessage = useCallback(

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useState } from "react"
 import { toast } from "sonner"
+import { AvatarMatrix } from "@/components/ui/avatar-matrix"
 
 export default function UserProfile() {
   const { user, logout, loading, isAdmin, updateUser } = useAuth()
@@ -20,20 +21,101 @@ export default function UserProfile() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false)
   const [newName, setNewName] = useState("")
-  const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [oldPassword, setOldPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
 
-  // 处理头像上传
-  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) { // 5MB限制
-        toast.error("头像文件大小不能超过5MB")
-        return
+  // 压缩图片函数
+  const compressImage = (file: File): Promise<File> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')!
+      const img = new Image()
+
+      img.onload = () => {
+        // 计算压缩后的尺寸
+        const maxWidth = 400
+        const maxHeight = 400
+        let width = img.width
+        let height = img.height
+
+        if (width > height) {
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width)
+            width = maxWidth
+          }
+        } else {
+          if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height)
+            height = maxHeight
+          }
+        }
+
+        canvas.width = width
+        canvas.height = height
+
+        // 绘制压缩后的图片
+        ctx.drawImage(img, 0, 0, width, height)
+
+        // 转换为 blob，质量设为 0.8
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const compressedFile = new File([blob], file.name, {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              })
+              resolve(compressedFile)
+            } else {
+              resolve(file) // 压缩失败，返回原文件
+            }
+          },
+          'image/jpeg',
+          0.8
+        )
       }
-      setAvatarFile(file)
+
+      img.onerror = () => resolve(file) // 加载失败，返回原文件
+      img.src = URL.createObjectURL(file)
+    })
+  }
+
+  // 处理头像选择（默认头像或自定义文件）
+  const handleSelectAvatar = async (avatarSelection: string | File) => {
+    if (!user) return
+
+    try {
+      if (typeof avatarSelection === 'string') {
+        // 默认头像
+        const success = await updateUser({ avatar: avatarSelection })
+        if (success) {
+          toast.success("头像选择成功")
+        } else {
+          toast.error("头像选择失败")
+        }
+      } else {
+        // 自定义文件上传 - 先压缩
+        const compressedFile = await compressImage(avatarSelection)
+
+        // 显示压缩信息（可选）
+        const originalSize = (avatarSelection.size / 1024 / 1024).toFixed(2)
+        const compressedSize = (compressedFile.size / 1024 / 1024).toFixed(2)
+        console.log(`图片压缩: ${originalSize}MB → ${compressedSize}MB`)
+
+        const formData = new FormData()
+        formData.append("action", "update")
+        formData.append("userId", user.id)
+        formData.append("avatar", compressedFile)
+
+        const success = await updateUser(formData as any)
+        if (success) {
+          toast.success("头像上传成功")
+        } else {
+          toast.error("头像上传失败")
+        }
+      }
+    } catch (error) {
+      toast.error("操作失败，请稍后重试")
     }
   }
 
@@ -42,32 +124,19 @@ export default function UserProfile() {
     if (!user) return
 
     try {
-      if (avatarFile) {
-        const formData = new FormData()
-        formData.append("action", "update")
-        formData.append("userId", user.id)
-        if (newName) formData.append("name", newName)
-        formData.append("avatar", avatarFile)
-
-        const success = await updateUser(formData as any)
-        if (success) {
-          toast.success("个人信息更新成功")
-          setIsEditDialogOpen(false)
-          setNewName("")
-          setAvatarFile(null)
-        } else {
-          toast.error("更新失败")
-        }
-      } else if (newName) {
+      if (newName) {
         const success = await updateUser({ name: newName })
         if (success) {
           toast.success("昵称更新成功")
-          setIsEditDialogOpen(false)
           setNewName("")
         } else {
           toast.error("更新失败")
+          return // 如果昵称更新失败，不关闭对话框
         }
       }
+
+      // 关闭对话框
+      setIsEditDialogOpen(false)
     } catch (error) {
       toast.error("更新失败，请稍后重试")
     }
@@ -205,6 +274,11 @@ export default function UserProfile() {
                   <h3 className="font-semibold text-lg">{user.name}</h3>
                   <p className="text-gray-600">{user.email}</p>
                   <Badge className="mt-1">活跃用户</Badge>
+                  {user.avatar?.startsWith('/default/') && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      默认头像: {user.avatar.split('/').pop()}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="pt-4 space-y-2">
@@ -267,7 +341,7 @@ export default function UserProfile() {
             <DialogHeader>
               <DialogTitle>修改个人信息</DialogTitle>
               <DialogDescription>
-                在这里修改您的昵称和头像
+                头像选择即时生效，点击"保存修改"关闭对话框
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -283,22 +357,17 @@ export default function UserProfile() {
                   placeholder={user.name}
                 />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="avatar" className="text-right">
-                  头像
-                </Label>
-                <div className="col-span-3">
-                  <Input
-                    id="avatar"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleAvatarChange}
-                    className="col-span-3"
-                  />
-                  <p className="text-sm text-gray-500 mt-1">
-                    支持jpg、png格式，大小不超过5MB
+              <div className="col-span-4 space-y-4">
+                <div className="text-center">
+                  <h3 className="text-lg font-medium mb-2">选择头像</h3>
+                  <p className="text-sm text-gray-500 mb-4">
+                    点击头像直接选择，或点击右下角 + 上传自定义头像
                   </p>
                 </div>
+                <AvatarMatrix
+                  currentAvatar={user?.avatar}
+                  onSelectAvatar={handleSelectAvatar}
+                />
               </div>
             </div>
             <DialogFooter>

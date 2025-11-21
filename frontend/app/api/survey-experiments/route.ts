@@ -7,6 +7,7 @@ interface ExperimentData {
   experiments: any[];
   settings: {
     maxConcurrent: number;
+    apiConfigs?: any[];
   };
 }
 
@@ -44,17 +45,20 @@ export async function GET(request: NextRequest) {
     try {
       const data = await fs.readFile(filePath, 'utf-8');
       const experimentData = JSON.parse(data);
-      return NextResponse.json({ 
-        success: true, 
+      return NextResponse.json({
+        success: true,
         experiments: experimentData.experiments || [],
-        settings: experimentData.settings || { maxConcurrent: 3 }
+        settings: {
+          maxConcurrent: experimentData.settings?.maxConcurrent || 3,
+          apiConfigs: experimentData.settings?.apiConfigs || []
+        }
       });
     } catch (error) {
       // 文件不存在，返回空数据
-      return NextResponse.json({ 
-        success: true, 
+      return NextResponse.json({
+        success: true,
         experiments: [],
-        settings: { maxConcurrent: 3 }
+        settings: { maxConcurrent: 3, apiConfigs: [] }
       });
     }
   } catch (error) {
@@ -80,7 +84,10 @@ export async function POST(request: NextRequest) {
     const experimentData = {
       userId,
       experiments: experiments || [],
-      settings: settings || { maxConcurrent: 3 },
+      settings: {
+        maxConcurrent: settings?.maxConcurrent || 3,
+        apiConfigs: settings?.apiConfigs || []
+      },
       lastUpdated: new Date().toISOString()
     };
     

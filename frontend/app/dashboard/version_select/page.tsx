@@ -58,7 +58,7 @@ export default function VersionSelector() {
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">问卷调查智能体</span>
+                  <span className="text-sm text-foreground">问卷调查</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="mt-0.5 h-5 w-5 text-primary" />

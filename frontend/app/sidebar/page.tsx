@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import { usePathname } from 'next/navigation'
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { UserAvatar } from "@/components/ui/user-avatar"
 import { useAuth } from "@/app/login/context"
 import { useSidebar } from "@/lib/sidebar-context"
 import Image from "next/image"
@@ -23,8 +23,15 @@ import {
     Menu,
     BookOpen,
     ChevronDown,
-    HelpCircle
-  } from "lucide-react"
+    HelpCircle,
+    Zap,
+    Shield,
+    Database,
+    Brain,
+    FileQuestion,
+    ClipboardList,
+    PocketKnife
+} from "lucide-react"
 import {
     Collapsible,
     CollapsibleContent,
@@ -68,9 +75,9 @@ import {
     }, [pathname]);
 
     const toggleSection = (section: string) => {
-        setOpenSections(prev => 
-            prev.includes(section) 
-                ? prev.filter(s => s !== section) 
+        setOpenSections(prev =>
+            prev.includes(section)
+                ? prev.filter(s => s !== section)
                 : [...prev, section]
         );
     }
@@ -89,125 +96,68 @@ import {
                             </Button>
                         </Link>
 
-                        <Collapsible open={openSections.includes('experiment-space')} onOpenChange={() => toggleSection('experiment-space')}>
-                            <CollapsibleTrigger className="w-full">
-                                <div className="flex items-center justify-center w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                                    <FlaskConical className="h-4 w-4" />
-                                </div>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="space-y-1 pt-1">
-                                {openSections.includes('experiment-space') && (
-                                    <>
-                                        <Link href="/dashboard/management/experiments">
-                                            <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
-                                                <FlaskConical className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                        <Link href="/tools/model_setting?from=basic">
-                                            <Button variant="ghost" className={getButtonClass("/tools/model_setting")} title="我的模型">
-                                                <Component className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                        <Link href="/tools/survey">
-                                            <Button variant="ghost" className={getButtonClass("/tools/survey")} title="问卷调查智能体">
-                                                <FlaskConical className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                    </>
-                                )}
-                            </CollapsibleContent>
-                        </Collapsible>
+                        {/* 直接显示所有可选项 */}
+                        <Link href="/dashboard/management/experiments">
+                            <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
+                                <FlaskConical className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="/tools/model_setting?from=basic">
+                            <Button variant="ghost" className={getButtonClass("/tools/model_setting")} title="我的模型">
+                                <Component className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="/tools/survey">
+                            <Button variant="ghost" className={getButtonClass("/tools/survey")} title="问卷调查">
+                                <ClipboardList className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="/tools/model_lib">
+                            <Button variant="ghost" className={getButtonClass("/tools/model_lib")} title="了解大模型">
+                                <Store className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="/tools/datasets_lib">
+                            <Button variant="ghost" className={getButtonClass("/tools/datasets_lib")} title="数据集">
+                                <LibraryBig className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="http://172.31.226.59:8000/SocialBot/">
+                            <Button variant="ghost" className={getButtonClass("http://172.31.226.59:8000/SocialBot/")} title="InfoPulse">
+                                <Activity className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="/tools/schoolar_navigation">
+                            <Button variant="ghost" className={getButtonClass("/tools/schoolar_navigation")} title="论文助手">
+                                <Search className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="/tools/help_center">
+                            <Button variant="ghost" className={getButtonClass("/tools/help_center")} title="帮助中心">
+                                <BadgeInfo className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
+
+                        <Link href="/tools/faq">
+                            <Button variant="ghost" className={getButtonClass("/tools/faq")} title="常见问题">
+                                <HelpCircle className="h-4 w-4 flex-shrink-0" />
+                            </Button>
+                        </Link>
 
                         {user && isAdmin() && (
-                            <Collapsible open={openSections.includes('admin')} onOpenChange={() => toggleSection('admin')}>
-                                <CollapsibleTrigger className="w-full">
-                                    <div className="flex items-center justify-center w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                                        <Container className="h-4 w-4" />
-                                    </div>
-                                </CollapsibleTrigger>
-                                <CollapsibleContent className="space-y-1 pt-1">
-                                    {openSections.includes('admin') && (
-                                        <Link href="/dashboard/admin/experiments">
-                                            <Button variant="ghost" className={getButtonClass("/dashboard/admin/experiments")} title="实验管理">
-                                                <Container className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                    )}
-                                </CollapsibleContent>
-                            </Collapsible>
+                            <Link href="/dashboard/admin/experiments">
+                                <Button variant="ghost" className={getButtonClass("/dashboard/admin/experiments")} title="实验管理">
+                                    <Container className="h-4 w-4 flex-shrink-0" />
+                                </Button>
+                            </Link>
                         )}
-
-                        <Collapsible open={openSections.includes('resource-center')} onOpenChange={() => toggleSection('resource-center')}>
-                            <CollapsibleTrigger className="w-full">
-                                <div className="flex items-center justify-center w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                                    <Store className="h-4 w-4" />
-                                </div>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="space-y-1 pt-1">
-                                {openSections.includes('resource-center') && (
-                                    <>
-                                        <Link href="/tools/model_lib">
-                                            <Button variant="ghost" className={getButtonClass("/tools/model_lib")} title="了解大模型">
-                                                <Store className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                        <Link href="/tools/datasets_lib">
-                                            <Button variant="ghost" className={getButtonClass("/tools/datasets_lib")} title="数据集">
-                                                <LibraryBig className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                    </>
-                                )}
-                            </CollapsibleContent>
-                        </Collapsible>
-
-                        <Collapsible open={openSections.includes('intelligent-tools')} onOpenChange={() => toggleSection('intelligent-tools')}>
-                            <CollapsibleTrigger className="w-full">
-                                <div className="flex items-center justify-center w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                                    <Activity className="h-4 w-4" />
-                                </div>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="space-y-1 pt-1">
-                                {openSections.includes('intelligent-tools') && (
-                                    <>
-                                        <Link href="http://172.31.226.59:8000/SocialBot/">
-                                            <Button variant="ghost" className={getButtonClass("http://172.31.226.59:8000/SocialBot/")} title="InfoPulse">
-                                                <Activity className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                        <Link href="/tools/schoolar_navigation">
-                                            <Button variant="ghost" className={getButtonClass("/tools/schoolar_navigation")} title="论文助手">
-                                                <Search className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                    </>
-                                )}
-                            </CollapsibleContent>
-                        </Collapsible>
-
-                        <Collapsible open={openSections.includes('help')} onOpenChange={() => toggleSection('help')}>
-                            <CollapsibleTrigger className="w-full">
-                                <div className="flex items-center justify-center w-full h-10 px-2 rounded-md hover:bg-gray-800">
-                                    <BadgeInfo className="h-4 w-4" />
-                                </div>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="space-y-1 pt-1">
-                                {openSections.includes('help') && (
-                                    <>
-                                        <Link href="/tools/help_center">
-                                            <Button variant="ghost" className={getButtonClass("/tools/help_center")} title="帮助中心">
-                                                <BadgeInfo className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                        <Link href="/tools/faq">
-                                            <Button variant="ghost" className={getButtonClass("/tools/faq")} title="常见问题">
-                                                <HelpCircle className="h-4 w-4 flex-shrink-0" />
-                                            </Button>
-                                        </Link>
-                                    </>
-                                )}
-                            </CollapsibleContent>
-                        </Collapsible>
                     </nav>
         )
     }
@@ -222,7 +172,7 @@ import {
                 </Button>
             </Link>
 
-  
+
             <Collapsible open={openSections.includes('experiment-space')} onOpenChange={() => toggleSection('experiment-space')}>
                 <CollapsibleTrigger className="w-full">
                     <div className="flex items-center justify-between w-full h-10 px-2 rounded-md hover:bg-gray-800">
@@ -244,9 +194,9 @@ import {
                         </Button>
                     </Link>
                     <Link href="/tools/survey">
-                        <Button variant="ghost" className={getButtonClass("/tools/survey")} title="问卷调查智能体">
-                            <FlaskConical className="h-4 w-4 flex-shrink-0" />
-                            <SidebarText isCollapsed={isCollapsed}>问卷调查智能体</SidebarText>
+                        <Button variant="ghost" className={getButtonClass("/tools/survey")} title="问卷调查">
+                            <ClipboardList className="h-4 w-4 flex-shrink-0" />
+                            <SidebarText isCollapsed={isCollapsed}>问卷调查</SidebarText>
                         </Button>
                     </Link>
                 </CollapsibleContent>
@@ -411,15 +361,11 @@ import {
           ) : user ? (
             <Link href="/dashboard/user_info">
               <div className="flex items-center hover:bg-gray-800 rounded-lg p-2 cursor-pointer transition-colors" title={user.name}>
-                <Avatar className="h-8 w-8 flex-shrink-0 bg-white">
-                  {user.avatar ? (
-                    <AvatarImage src={user.avatar} alt={user.name} />
-                  ) : (
-                    <AvatarFallback className="bg-blue-700 text-white">
-                      {user.name.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
+                <UserAvatar
+                  user={user}
+                  size="md"
+                  className="flex-shrink-0"
+                />
                 <div className={`overflow-hidden transition-all duration-200 ease-in-out ${isCollapsed ? 'max-w-0 ml-0' : 'max-w-full ml-3'}`}>
                   <p className="text-sm font-medium text-gray-100 truncate">
                     {user.name}

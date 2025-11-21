@@ -51,6 +51,59 @@ interface ActionComponentProps {
 	hint?: string
 }
 
+type AssetType = "agents" | "environments" | "logics" | "schedules"
+
+// 工具类型到资产类型的映射
+const getAssetTypeFromTool = (toolName: string): AssetType | null => {
+	const normalizedToolName = toolName.toLowerCase().replace(/[_-]/g, "")
+
+	// 智能体相关工具
+	if (normalizedToolName.includes("agent") ||
+		normalizedToolName.includes("createagent") ||
+		normalizedToolName.includes("updateagent") ||
+		normalizedToolName.includes("deleteagent") ||
+		normalizedToolName.includes("listagents")) {
+		return "agents"
+	}
+
+	// 环境相关工具
+	if (normalizedToolName.includes("environment") ||
+		normalizedToolName.includes("createenvironment") ||
+		normalizedToolName.includes("updateenvironment") ||
+		normalizedToolName.includes("deleteenvironment") ||
+		normalizedToolName.includes("listenvironments") ||
+		normalizedToolName.includes("simulator") ||
+		normalizedToolName.includes("simulation")) {
+		return "environments"
+	}
+
+	// 逻辑相关工具
+	if (normalizedToolName.includes("logic") ||
+		normalizedToolName.includes("createlogic") ||
+		normalizedToolName.includes("updatelogic") ||
+		normalizedToolName.includes("deletelogic") ||
+		normalizedToolName.includes("listlogics") ||
+		normalizedToolName.includes("condition") ||
+		normalizedToolName.includes("rule") ||
+		normalizedToolName.includes("trigger")) {
+		return "logics"
+	}
+
+	// 调度相关工具
+	if (normalizedToolName.includes("schedule") ||
+		normalizedToolName.includes("createschedule") ||
+		normalizedToolName.includes("updateschedule") ||
+		normalizedToolName.includes("deleteschedule") ||
+		normalizedToolName.includes("listschedules") ||
+		normalizedToolName.includes("workflow") ||
+		normalizedToolName.includes("experiment") ||
+		normalizedToolName.includes("pipeline")) {
+		return "schedules"
+	}
+
+	return null
+}
+
 export function ActionComponent({
 	tool,
 	tool_name,
@@ -94,6 +147,7 @@ export function ActionComponent({
 	// 折叠状态管理
 	const [isCollapsed, setIsCollapsed] = useState(false)
 	const [hasInitialized, setHasInitialized] = useState(false)
+	const autoTriggerRef = useRef(false)
 
 	// 只在组件首次挂载时设置初始折叠状态
 	useEffect(() => {
@@ -120,6 +174,47 @@ export function ActionComponent({
 			return () => clearTimeout(timer)
 		}
 	}, [status, isStreamingAction])
+
+	// 当Action完成时，自动触发相应的资产界面显示
+	useEffect(() => {
+		if (status === "pending" || status === "running" || status === "streaming") {
+			autoTriggerRef.current = false
+			return
+		}
+
+		if ((status === "completed" || status === "success") && !autoTriggerRef.current) {
+			const assetType = getAssetTypeFromTool(displayName)
+			if (assetType) {
+				autoTriggerRef.current = true
+				console.log(`Action完成: ${displayName}, 自动切换到${assetType}界面`)
+
+					const timer = setTimeout(() => {
+						triggerAssetView(assetType)
+					}, 1500)
+
+				return () => clearTimeout(timer)
+			}
+		}
+	}, [status, displayName, eventBus])
+
+	const triggerAssetView = (assetType: AssetType) => {
+		eventBus.emit("canvas:set-navigation-mode", {
+			mode: "assets",
+			assetType,
+		})
+
+		setTimeout(() => {
+			eventBus.emit("canvas:set-asset-type", { assetType })
+
+			setTimeout(() => {
+				eventBus.emit("canvas:switch-view", {
+					tabId: assetType,
+					type: "ProjectAssets",
+					props: { assetType },
+				})
+			}, 50)
+		}, 50)
+	}
 
 	const getStatusIcon = () => {
 		switch (status) {
@@ -171,6 +266,7 @@ export function ActionComponent({
 		executeAction()
 	}
 
+	
 	const executeAction = () => {
 		const finalParams = { ...displayParams, ...formData }
 		eventBus.emit("action:execute", {
@@ -184,6 +280,17 @@ export function ActionComponent({
 				filename: finalParams.filename,
 				content: finalParams.content || "",
 			})
+		}
+
+		// 自动触发资产界面显示
+		const assetType = getAssetTypeFromTool(displayName)
+		if (assetType) {
+			console.log(`检测到资产相关工具: ${displayName}, 自动切换到${assetType}界面`)
+
+			// 延迟触发，确保action执行完成后再切换界面
+			setTimeout(() => {
+				triggerAssetView(assetType)
+			}, 300) // 等待action执行完成
 		}
 
 		setShowConfirmation(false)

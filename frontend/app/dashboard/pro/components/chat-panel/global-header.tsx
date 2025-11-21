@@ -102,7 +102,7 @@ export function GlobalHeader() {
 											handleProjectNameCancel()
 										}
 									}}
-									className={`h-8 w-24 sm:w-40 sm:h-9 border-border/60 bg-background text-sm sm:text-base font-medium focus-visible:ring-2 focus-visible:ring-primary/50 ${
+									className={`h-8 w-24 sm:w-40 sm:h-9 border-border/60 bg-background text-foreground text-sm sm:text-base font-medium focus-visible:ring-2 focus-visible:ring-primary/50 ${
 									projectSaveError ? "border-destructive/60 ring-2 ring-destructive/40" : ""
 								}`}
 									autoFocus

@@ -19,8 +19,8 @@ import TaskInterface, { type Structure, type Model, structures as allStructures,
 const templatesData = [
   {
     id: "communication",
-    name: "传播智能体",
-    description: "信息传播与舆情分析的智能化解决方案",
+    name: "舆情传播",
+    description: "分析社交网络中的观点极化与回音室效应",
     icon: MessageSquare,
     color: "text-rose-500",
     bgColor: "bg-rose-500/10",
@@ -29,8 +29,8 @@ const templatesData = [
   },
   {
     id: "management",
-    name: "管理智能体",
-    description: "组织管理与决策支持的智能化平台",
+    name: "推荐助理",
+    description: "验证大模型驱动的对话式推荐系统效能",
     icon: BarChart3,
     color: "text-cyan-500",
     bgColor: "bg-cyan-500/10",
@@ -39,8 +39,8 @@ const templatesData = [
   },
   {
     id: "city",
-    name: "城市治理智能体",
-    description: "智慧城市建设与公共服务优化系统",
+    name: "台风应急",
+    description: "模拟台风灾害下城市居民行为模式转变",
     icon: Building2,
     color: "text-emerald-500",
     bgColor: "bg-emerald-500/10",
@@ -49,8 +49,8 @@ const templatesData = [
   },
   {
     id: "economy",
-    name: "经济智能体",
-    description: "市场分析与投资决策的智能化工具",
+    name: "宏观经济",
+    description: "研究微观决策如何影响宏观经济指标",
     icon: DollarSign,
     color: "text-amber-500",
     bgColor: "bg-amber-500/10",
@@ -91,67 +91,62 @@ export function BasicExperimentContent() {
   };
 
   return (
-    <div className="relative z-10 w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8">
-      <div className="mb-12">
-        <TaskInterface
-          taskInput={taskInput}
-          onTaskInputChange={setTaskInput}
-          selectedStructure={selectedStructure}
-          onStructureChange={setSelectedStructure}
-          selectedModel={selectedModel}
-          onModelChange={setSelectedModel}
-          uploadedFile={uploadedFile}
-          onFileChange={setUploadedFile}
-          isHighlighting={isHighlighting}
-        />
-      </div>
-
-      <div className="space-y-6">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center justify-center gap-2">
-            <Rocket className="w-6 h-6 text-gray-500" />
-            或者从一个模板开始
-          </h2>
-          <p className="text-gray-500 dark:text-gray-400 mt-2">选择一个预设模板来快速启动您的社会科学实验</p>
+    <div className="relative z-10 w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8 min-h-[80vh] flex flex-col">
+      <div className="flex-1 flex flex-col justify-center">
+        <div className="mb-8 text-center">
+          <div className="inline-flex items-center justify-center mb-3">
+            <img src="/logo/logob.png" alt="Logo" className="w-27 h-27" />
+          </div>
+          <h1 className="text-2xl font-bold mb-2">
+            <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+              欢迎使用 Society Zero Universe
+            </span>
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">
+            在这里您可以创建自定义的社会科学智能体，观察它们在虚拟环境中的交互行为
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {templatesData.map((template, index) => {
-            const IconComponent = template.icon;
-            return (
-              <motion.div
-                key={template.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 * index }}
-              >
-                <Card className={`overflow-hidden transition-all duration-300 h-full flex flex-col ${template.bgColor} ${template.borderColor} ${template.hoverBgColor} hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-600`}>
-                  <CardHeader className="flex-shrink-0">
-                    <div className="flex items-center space-x-4">
-                      <div className={`p-3 rounded-lg ${template.bgColor}`}>
-                        <IconComponent className={`w-7 h-7 ${template.color}`} />
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg font-semibold text-gray-900 dark:text-gray-50">{template.name}</CardTitle>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="flex-grow flex flex-col justify-between">
-                    <CardDescription className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-                      {template.description}
-                    </CardDescription>
+        <div className="w-full">
+          <TaskInterface
+            taskInput={taskInput}
+            onTaskInputChange={setTaskInput}
+            selectedStructure={selectedStructure}
+            onStructureChange={setSelectedStructure}
+            selectedModel={selectedModel}
+            onModelChange={setSelectedModel}
+            uploadedFile={uploadedFile}
+            onFileChange={setUploadedFile}
+            isHighlighting={isHighlighting}
+          />
+
+          <div className="mt-6 text-center">
+            <div className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+              💡 快速开始：选择一个预设模板
+            </div>
+            <div className="flex flex-wrap justify-center gap-3">
+              {templatesData.map((template, index) => {
+                const IconComponent = template.icon;
+                return (
+                  <motion.div
+                    key={template.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 * index }}
+                  >
                     <Button
                       onClick={() => handleApplyTemplate(template.id)}
-                      className="w-full bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      variant="outline"
+                      className={`flex items-center gap-3 px-4 py-2 h-auto text-base ${template.bgColor} ${template.borderColor} ${template.hoverBgColor} hover:border-gray-400 dark:hover:border-gray-500 transition-colors`}
                     >
-                      <Zap className="w-4 h-4 mr-2" />
-                      选择模板
+                      <IconComponent className={`w-5 h-5 ${template.color}`} />
+                      <span className="text-gray-700 dark:text-gray-300">{template.name}</span>
                     </Button>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            )
-          })}
+                  </motion.div>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

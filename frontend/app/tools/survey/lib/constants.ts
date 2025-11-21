@@ -341,15 +341,14 @@ export const SURVEY_FORMS: Record<string, SurveyForm> = {
 };
 
 export const EXPERIMENT_TYPES = [
-  { value: 'naive', label: '朴素填充 (Naive)', description: '问题独立回答，按ACS原始顺序呈现答案选项' },
+  { value: 'naive', label: '朴素填充 (Naive)', description: '问题独立回答，按原始顺序呈现答案选项' },
   { value: 'adjusted', label: '调整填充 (Adjusted)', description: '考虑选项顺序随机化的影响' },
   { value: 'sequential', label: '顺序填充 (Sequential)', description: '按顺序提问，保留之前答案的上下文' }
 ];
 
 export const API_PROVIDERS = [
   { value: 'openai', label: 'OpenAI', models: ['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo'] },
-  { value: 'anthropic', label: 'Anthropic', models: ['claude-3-sonnet', 'claude-3-haiku'] },
-  { value: 'huggingface', label: 'HuggingFace', models: [] }
+  { value: 'anthropic', label: 'Anthropic', models: ['claude-3-sonnet', 'claude-3-haiku'] }
 ];
 
 // 添加智能体预设模板

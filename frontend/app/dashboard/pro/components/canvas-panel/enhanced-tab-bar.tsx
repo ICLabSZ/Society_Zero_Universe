@@ -148,27 +148,29 @@ export function EnhancedTabBar() {
 
 	// 监听导航模式切换事件
 	useEffect(() => {
-		const unsubscribe = eventBus.on("canvas:set-navigation-mode", (data: { mode: "assets" | "experiments" | "default" }) => {
-			setNavigationMode(data.mode)
-			// 切换到资产模式时，重置为默认资产类型，并清除实验相关的动态标签
-			if (data.mode === "assets") {
-				setCurrentAssetType("agents")
-				// 清除所有实验相关的动态标签
-				setTabs((prev) => prev.filter((tab) => !tab.id.startsWith("experiment-")))
-				// 如果当前激活的是实验标签，则清除激活状态
-				if (activeTab?.startsWith("experiment-")) {
-					setActiveTab("agents")
+		const unsubscribe = eventBus.on(
+			"canvas:set-navigation-mode",
+			(data: { mode: "assets" | "experiments" | "default"; assetType?: "agents" | "environments" | "logics" | "schedules" }) => {
+				setNavigationMode(data.mode)
+				// 切换到资产模式时，清除实验相关的动态标签
+				if (data.mode === "assets") {
+					if (data.assetType) {
+						setCurrentAssetType(data.assetType)
+					}
+					setTabs((prev) => prev.filter((tab) => !tab.id.startsWith("experiment-")))
+					if (activeTab?.startsWith("experiment-")) {
+						setActiveTab(data.assetType ?? currentAssetType)
+					}
+				} else if (data.mode === "experiments") {
+					setActiveTab(null)
 				}
-			} else if (data.mode === "experiments") {
-				// 在实验模式下，清除activeTab以避免显示资产标签
-				setActiveTab(null)
 			}
-		})
+		)
 
 		return () => {
 			unsubscribe?.()
 		}
-	}, [eventBus, activeTab])
+	}, [eventBus, activeTab, currentAssetType])
 
 	
 	// 监听资产类型切换事件

@@ -105,7 +105,7 @@ export default function TaskInterface({
 
   return (
     <div className="w-full h-full flex items-center justify-center p-4">
-      <div className={`relative w-full h-full max-w-4xl mx-auto flex flex-col rounded-2xl bg-white/60 backdrop-blur-xl border shadow-2xl shadow-gray-200/50 overflow-hidden transition-all duration-500 ease-in-out ${isHighlighting ? 'border-blue-500 shadow-blue-500/30' : 'border-gray-200'}`}>
+      <div className={`relative w-full h-full max-w-3xl mx-auto flex flex-col rounded-2xl bg-white/60 backdrop-blur-xl border shadow-2xl shadow-gray-200/50 overflow-hidden transition-all duration-500 ease-in-out ${isHighlighting ? 'border-blue-500 shadow-blue-500/30' : 'border-gray-200'} sm:max-w-2xl md:max-w-2xl lg:max-w-4xl xl:max-w-5xl`}>
         {/* 文件上传预览区域 */}
         {uploadedFile && (
           <div className="p-3 border-b border-gray-200 bg-gray-50/50 flex items-center justify-between">
@@ -122,13 +122,19 @@ export default function TaskInterface({
 
         {/* Textarea 作为可滚动的主体区域 */}
         <ScrollArea className="flex-1">
-          <TextareaAutosize
-            minRows={4}
-            maxRows={15}
+          <textarea
+            rows={6}
             placeholder="一句话创建你的实验..."
             value={taskInput}
             onChange={(e) => onTaskInputChange(e.target.value)}
-            className="w-full h-full px-6 py-8 text-lg border-0 rounded-none bg-transparent resize-none focus-visible:ring-none focus-visible:ring-offset-none focus-visible:outline-none"
+            className="w-full h-full text-3xl border-0 rounded-none bg-transparent resize-none focus-visible:ring-none focus-visible:ring-offset-none focus-visible:outline-none overflow-y-auto leading-relaxed"
+            style={{
+              paddingLeft: '24px',
+              paddingRight: '24px',
+              paddingTop: '20px',
+              paddingBottom: '20px',
+              lineHeight: '1.8',
+            }}
           />
         </ScrollArea>
 
