@@ -116,12 +116,12 @@ export function McpSelector({ selectedMcps = [], onMcpsChange, placeholder = "æ
 
       {selectedMcps.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {selectedMcps.map((mcp) => {
+          {selectedMcps.map((mcp, index) => {
             const mcpInfo = AVAILABLE_MCPS.find((m) => m.name === mcp)
             const displayName = mcp.length > 12 ? mcp.slice(0, 12) + "..." : mcp
             return (
               <Badge
-                key={mcp}
+                key={`${mcp}-${index}`}
                 variant="secondary"
                 className="flex items-center gap-1 text-xs max-w-[120px] sm:max-w-[200px] pr-1"
                 title={`${mcp} - ${mcpInfo?.description}`}

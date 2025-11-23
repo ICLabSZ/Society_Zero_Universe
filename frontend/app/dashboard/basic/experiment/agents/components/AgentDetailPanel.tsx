@@ -124,7 +124,7 @@ export const AgentDetailPanel = ({
                 setTempValue(val)
                 onChange(val)
               }}
-              className="h-7 text-xs w-20"
+              className="h-7 text-xs w-full"
             />
           )
 
@@ -143,7 +143,7 @@ export const AgentDetailPanel = ({
                   onChange(e.target.value)
                 }
               }}
-              className="h-7 text-xs"
+              className="h-7 text-xs w-full"
               placeholder={currentType === "array" ? "[]" : "{}"}
             />
           )
@@ -156,19 +156,19 @@ export const AgentDetailPanel = ({
                 setTempValue(e.target.value)
                 onChange(e.target.value)
               }}
-              className="h-7 text-xs flex-1"
+              className="h-7 text-xs w-full"
             />
           )
       }
     }
 
     return (
-      <div className="flex items-center gap-1 flex-1">
+      <div className="flex items-center gap-1 flex-1 w-full sm:flex sm:flex-row sm:flex-nowrap sm:items-center sm:gap-2">
         <Select value={currentType} onValueChange={handleTypeChange}>
-          <SelectTrigger className="w-16 h-7 text-xs">
+          <SelectTrigger className="h-7 text-xs w-20 sm:w-32 sm:flex-shrink-0">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="z-50" position="popper">
             <SelectItem value="string">文本</SelectItem>
             <SelectItem value="number">数字</SelectItem>
             <SelectItem value="boolean">布尔</SelectItem>
@@ -176,7 +176,7 @@ export const AgentDetailPanel = ({
             <SelectItem value="object">对象</SelectItem>
           </SelectContent>
         </Select>
-        {renderValueEditor()}
+        <div className="flex-1 min-w-[10rem]">{renderValueEditor()}</div>
       </div>
     )
   }
@@ -248,11 +248,11 @@ export const AgentDetailPanel = ({
 
               <div className="space-y-2">
                 {Object.entries(selectedAgent.attrs).map(([key, value]) => (
-                  <div key={key} className="flex items-center gap-1">
+                  <div key={key} className="w-full flex flex-col gap-1 sm:flex sm:flex-row sm:flex-nowrap sm:items-center sm:gap-3">
                     <Input
                       value={key}
                       onChange={e => updateKeyValue("attrs", key, e.target.value, value)}
-                      className="w-20 h-7 text-xs"
+                      className="h-7 text-xs w-24 sm:w-44 sm:flex-shrink-0"
                       placeholder="属性名"
                     />
                     <CustomValueEditor
@@ -263,7 +263,7 @@ export const AgentDetailPanel = ({
                       size="sm"
                       variant="ghost"
                       onClick={() => removeKeyValue("attrs", key)}
-                      className="h-7 w-7 p-0 text-red-600 hover:bg-red-50 flex-shrink-0"
+                      className="h-6 sm:h-7 w-6 sm:w-7 p-0 text-red-600 hover:bg-red-50 flex-shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </Button>
@@ -289,11 +289,11 @@ export const AgentDetailPanel = ({
 
               <div className="space-y-2">
                 {Object.entries(selectedAgent.params).map(([key, value]) => (
-                  <div key={key} className="flex items-center gap-1">
+                  <div key={key} className="w-full flex flex-col gap-1 sm:flex sm:flex-row sm:flex-nowrap sm:items-center sm:gap-3">
                     <Input
                       value={key}
                       onChange={e => updateKeyValue("params", key, e.target.value, value)}
-                      className="w-20 h-7 text-xs"
+                      className="h-7 text-xs w-24 sm:w-44 sm:flex-shrink-0"
                       placeholder="参数名"
                     />
                     <CustomValueEditor
@@ -304,7 +304,7 @@ export const AgentDetailPanel = ({
                       size="sm"
                       variant="ghost"
                       onClick={() => removeKeyValue("params", key)}
-                      className="h-7 w-7 p-0 text-red-600 hover:bg-red-50 flex-shrink-0"
+                      className="h-6 sm:h-7 w-6 sm:w-7 p-0 text-red-600 hover:bg-red-50 flex-shrink-0"
                     >
                       <X className="w-3 h-3" />
                     </Button>

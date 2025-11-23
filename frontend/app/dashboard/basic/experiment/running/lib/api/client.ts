@@ -9,7 +9,7 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 50000, // 设置较长的超时时间，因为某些操作可能需要更长时间
+  timeout: 500000, // 设置较长的超时时间，因为某些操作可能需要更长时间
 });
 
 // 请求拦截器：添加用户ID头

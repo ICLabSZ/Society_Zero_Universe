@@ -109,8 +109,8 @@ export function NodeDetailPanel({
   const dependencies = node.dependencies || []
 
   return (
-    <div className='h-full overflow-auto space-y-4 p-4'>
-      <Card className={cn(selectorIssues.length > 0 && "border-destructive/60") }>
+    <div className='overflow-auto space-y-4 p-4 w-full max-w-[min(960px,100vw-2rem)] mx-auto'>
+      <Card className={cn("w-full", selectorIssues.length > 0 && "border-destructive/60") }>
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             Selector
@@ -169,7 +169,7 @@ export function NodeDetailPanel({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="w-full">
         <CardHeader>
           <CardTitle>Operators</CardTitle>
         </CardHeader>
@@ -257,7 +257,7 @@ export function NodeDetailPanel({
         </CardContent>
       </Card>
 
-      <Card className={cn(converterIssues.length > 0 && "border-destructive/60") }>
+      <Card className={cn("w-full", converterIssues.length > 0 && "border-destructive/60") }>
         <CardHeader>
           <CardTitle className='flex items-center gap-2'>
             Converter

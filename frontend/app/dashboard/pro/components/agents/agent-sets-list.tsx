@@ -380,6 +380,9 @@ export function AgentSetsList({
 				</div>
 			)}
 
+			{/* 为移动端底部添加额外空白 */}
+			<div className="h-16 md:hidden"></div>
+
 			<Dialog
 				open={Boolean(activeSelection)}
 				onOpenChange={(open) => {

@@ -45,6 +45,10 @@ export function WorldConfigSection({ blueprint, updateBlueprint, engineModel, se
             />
           </div>
 
+          
+        </div>
+
+        <div className="space-y-6">
           <div>
             <div className="flex items-center gap-1 mb-3">
               <label className="text-sm font-medium">世界参数</label>
@@ -73,9 +77,7 @@ export function WorldConfigSection({ blueprint, updateBlueprint, engineModel, se
               </CollapsibleContent>
             </Collapsible>
           </div>
-        </div>
-
-        <div className="space-y-6">
+          
           <div>
             <div className="flex items-center gap-1 mb-3">
               <label className="text-sm font-medium">MCPs 工具集</label>
@@ -89,7 +91,7 @@ export function WorldConfigSection({ blueprint, updateBlueprint, engineModel, se
           </div>
 
           {/* 模型选择区域 */}
-          <div className="space-y-6 pt-6 border-t">
+          {/* <div className="space-y-6 pt-6 border-t">
             <div>
               <div className="flex items-center gap-1 mb-2">
                 <label className="text-sm font-medium">大模型</label>
@@ -102,9 +104,9 @@ export function WorldConfigSection({ blueprint, updateBlueprint, engineModel, se
                 <SelectContent>
                 <SelectItem value="qwen3-32b">Qwen3-32B</SelectItem>
                   <SelectItem value="deepseek-r1" disabled>GPT-4o</SelectItem>
-                  {/* <SelectItem value="chatgpt-4o">ChatGPT-4o</SelectItem>
+                  <SelectItem value="chatgpt-4o">ChatGPT-4o</SelectItem>
                   <SelectItem value="doubao1.5-pro">豆包1.5-Pro</SelectItem>
-                  <SelectItem value="qwen2.5-72b">Qwen2.5-72B</SelectItem> */}
+                  <SelectItem value="qwen2.5-72b">Qwen2.5-72B</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -121,13 +123,13 @@ export function WorldConfigSection({ blueprint, updateBlueprint, engineModel, se
                 <SelectContent>
                   <SelectItem value="qwen3-32b">Qwen3-32B</SelectItem>
                   <SelectItem value="deepseek-r1" disabled>GPT-4o</SelectItem>
-                  {/* <SelectItem value="chatgpt-4o">ChatGPT-4o</SelectItem>
+                  <SelectItem value="chatgpt-4o">ChatGPT-4o</SelectItem>
                   <SelectItem value="doubao1.5-pro">豆包1.5-Pro</SelectItem>
-                  <SelectItem value="qwen2.5-72b">Qwen2.5-72B</SelectItem> */}
+                  <SelectItem value="qwen2.5-72b">Qwen2.5-72B</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </div> */}
 
         </div>
       </div>

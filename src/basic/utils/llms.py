@@ -57,7 +57,7 @@ LOCAL_MODEL = "qwen3-32b"
 
 local_llm = AsyncClient(base_url=LOCAL_BASE_URL, api_key="EMPTY")
 
-qwen3_llm_client = LLMClient(base_url=LOCAL_BASE_URL, api_key="EMPTY", model="qwen3-32b", thinking_mode=False)
+qwen3_llm_client = LLMClient(base_url=LOCAL_BASE_URL, api_key="EMPTY", model="glm-4.6", thinking_mode=False)
 # openai_llm = AsyncClient(base_url=OPENAI_BASE_URL, api_key=OPENAI_KEY)
 
 # def create_llm(instance: dict):

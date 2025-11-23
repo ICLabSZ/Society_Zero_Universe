@@ -25,11 +25,15 @@ interface PostCardProps {
     onSelect?: () => void;
     onAuthorClick?: (authorId: string) => void;
     isSelected?: boolean;
+    getAuthorDisplayName?: (authorId: string) => string;
 }
 
 // 帖子卡片组件
-export const PostCard = ({ post, onSelect, onAuthorClick, isSelected }: PostCardProps) => (
-  <Card
+export const PostCard = ({ post, onSelect, onAuthorClick, isSelected, getAuthorDisplayName }: PostCardProps) => {
+  const displayName = getAuthorDisplayName?.(post.author_id) || post.author_id;
+
+  return (
+    <Card
     className={`mb-2 shadow-sm transition-all cursor-pointer ${isSelected ? 'border-primary ring-2 ring-primary' : 'hover:shadow-md'}`}
     onClick={onSelect}
   >
@@ -43,9 +47,9 @@ export const PostCard = ({ post, onSelect, onAuthorClick, isSelected }: PostCard
             className="font-semibold text-sm cursor-pointer hover:underline"
             onClick={(e) => { e.stopPropagation(); onAuthorClick?.(post.author_id); }}
         >
-            @{post.author_id}
+            {displayName}
         </p>
-        <p className="text-xs text-muted-foreground">Step: {post.created_tick}</p>
+        <p className="text-xs text-muted-foreground">@{post.author_id} • Step: {post.created_tick}</p>
       </div>
     </CardHeader>
     <CardContent className="p-3 pt-0">
@@ -56,4 +60,5 @@ export const PostCard = ({ post, onSelect, onAuthorClick, isSelected }: PostCard
       </div>
     </CardContent>
   </Card>
-);
+  );
+};

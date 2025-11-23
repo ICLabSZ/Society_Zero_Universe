@@ -161,7 +161,7 @@ export function StatsModal({ isOpen, onClose, experiment }: StatsModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose} modal={true}>
-      <DialogContent className="max-w-7xl h-[90vh] flex flex-col">
+      <DialogContent className="w-[95vw] max-w-[95vw] h-[95vh] max-h-[95vh] lg:w-[60vw] lg:max-w-[60vw] lg:h-[90vh] lg:max-h-[90vh] xl:w-[60vw] xl:max-w-[60vw] xl:h-[92vh] xl:max-h-[92vh] 2xl:w-[60vw] 2xl:max-w-[60vw] 2xl:h-[94vh] 2xl:max-h-[94vh] flex flex-col">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <BarChart3 className="h-5 w-5" />

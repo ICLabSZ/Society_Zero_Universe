@@ -643,12 +643,12 @@ export const ExperimentResults: React.FC<Props> = ({ result, onNewExperiment }) 
               </div>
             </div>
             
-            <div className="bg-white border rounded-lg p-4">
+            <div className="bg-white border rounded-lg p-3">
               <ExperimentBiasChart
                 responses={result.responses}
                 selectedQuestion={selectedQuestion || undefined}
                 chartType={chartType as 'bar' | 'line' | 'scatter' | 'agent-comparison'}
-                height={500}
+                height={240}
               />
             </div>
           </div>

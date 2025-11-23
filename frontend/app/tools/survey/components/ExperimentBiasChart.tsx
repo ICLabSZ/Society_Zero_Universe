@@ -40,7 +40,7 @@ const ExperimentBiasChart: React.FC<Props> = ({
   responses,
   selectedQuestion,
   chartType = 'bar',
-  height = 400
+  height = 250
 }) => {
   const [selectedAgent, setSelectedAgent] = useState<string>('all');
   const [selectedModel, setSelectedModel] = useState<string>('all');
@@ -69,15 +69,30 @@ const ExperimentBiasChart: React.FC<Props> = ({
       const probabilities = Object.values(response.responses);
       const nChoices = probabilities.length;
       const aBias = computeABias(probabilities, nChoices);
-      
+
       // 获取第一个选项的概率
       const firstChoiceProb = probabilities[0] || 0;
-      
+
+      // 数据验证：检查A偏差是否在合理范围内
+      let validatedABias = aBias;
+      if (!isFinite(aBias) || Math.abs(aBias) > 10) {
+        console.warn('检测到异常A偏差值，已修正:', {
+          question: response.var,
+          model: response.model,
+          agent: response.agent,
+          aBias,
+          probabilities,
+          nChoices
+        });
+        // 将异常值限制在合理范围内
+        validatedABias = Math.max(-1, Math.min(1, aBias));
+      }
+
       data.push({
         question: response.var,
         model: response.model,
         agent: response.agent || 'default',
-        aBias,
+        aBias: validatedABias,
         responses: response.responses,
         firstChoiceProb
       });
@@ -251,7 +266,17 @@ const ExperimentBiasChart: React.FC<Props> = ({
     const max = Math.max(...cleanValues);
 
     // 强制使用安全的Y轴范围，避免任何异常值
-    const absMax = Math.min(Math.max(Math.abs(min), Math.abs(max)), 1); // 限制最大绝对值为1
+    // A偏差理论上应该在[-1, 1]范围内，但考虑到数据异常，我们设置更严格的限制
+    let absMax = Math.max(Math.abs(min), Math.abs(max));
+
+    // 如果偏差值异常大，说明数据有问题，我们需要限制显示范围
+    if (absMax > 2) {
+      console.warn('检测到异常大的A偏差值，可能存在数据问题:', { min, max });
+      absMax = 1; // 强制限制最大绝对值为1
+    } else if (absMax > 1) {
+      absMax = 1; // 对于超过1但不太极端的值，也限制为1
+    }
+
     const range = absMax * 1.2;
     const finalRange = Math.max(range, 0.1); // 最小范围0.1
 
@@ -342,7 +367,12 @@ const ExperimentBiasChart: React.FC<Props> = ({
         {data.agent && <p className="text-sm text-gray-600">智能体: {data.agent}</p>}
         {data.question && <p className="text-sm text-gray-600">问题: {data.question}</p>}
         <p className="text-sm">
-          A偏差: <span className="font-medium">{value?.toFixed(3)}</span>
+          A偏差: <span className="font-medium">
+            {typeof value === 'number' && isFinite(value)
+              ? (Math.abs(value) > 10 ? (value > 0 ? '>10' : '<-10') : value.toFixed(3))
+              : 'N/A'
+            }
+          </span>
         </p>
         {data.firstChoiceProb !== undefined && (
           <p className="text-sm">
@@ -354,7 +384,7 @@ const ExperimentBiasChart: React.FC<Props> = ({
         </p>
         <div className="mt-2 pt-2 border-t border-gray-200">
           <p className="text-xs text-gray-500">
-            Y轴范围: [{yMin.toFixed(3)}, {yMax.toFixed(3)}]
+            Y轴范围: [{typeof yMin === 'number' && isFinite(yMin) ? yMin.toFixed(3) : 'N/A'}, {typeof yMax === 'number' && isFinite(yMax) ? yMax.toFixed(3) : 'N/A'}]
           </p>
         </div>
       </div>
@@ -387,22 +417,26 @@ const ExperimentBiasChart: React.FC<Props> = ({
         </h3>
         
         <ResponsiveContainer width="100%" height={height}>
-          <BarChart data={agentComparisonData} margin={{ top: 20, right: 30, bottom: 60, left: 40 }}>
+          <BarChart data={agentComparisonData} margin={{ top: 10, right: 15, bottom: 35, left: 12 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis 
+            <XAxis
               dataKey="model"
-              tick={{ fontSize: 10 }}
+              tick={{ fontSize: 8 }}
               angle={-45}
               textAnchor="end"
-              height={80}
+              height={45}
             />
             <YAxis
               domain={yAxisDomain}
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: 8 }}
               tickFormatter={(value) => {
-                // 确保只显示合理的小数位数
+                // 确保只显示合理的小数位数，并处理异常值
                 if (typeof value !== 'number' || !isFinite(value)) {
                   return '0';
+                }
+                // 限制显示范围，避免显示科学计数法的巨大数字
+                if (Math.abs(value) > 10) {
+                  return value > 0 ? '>10' : '<-10';
                 }
                 return Number(value.toFixed(3)).toString();
               }}
@@ -490,22 +524,26 @@ const ExperimentBiasChart: React.FC<Props> = ({
          </h3>
         
         <ResponsiveContainer width="100%" height={height}>
-          <LineChart data={lineChartData} margin={{ top: 20, right: 30, bottom: 60, left: 40 }}>
+          <LineChart data={lineChartData} margin={{ top: 10, right: 15, bottom: 35, left: 12 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis 
+            <XAxis
               dataKey="question"
-              tick={{ fontSize: 10 }}
+              tick={{ fontSize: 8 }}
               angle={-45}
               textAnchor="end"
-              height={80}
+              height={45}
             />
             <YAxis
               domain={yAxisDomain}
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: 8 }}
               tickFormatter={(value) => {
-                // 确保只显示合理的小数位数
+                // 确保只显示合理的小数位数，并处理异常值
                 if (typeof value !== 'number' || !isFinite(value)) {
                   return '0';
+                }
+                // 限制显示范围，避免显示科学计数法的巨大数字
+                if (Math.abs(value) > 10) {
+                  return value > 0 ? '>10' : '<-10';
                 }
                 return Number(value.toFixed(3)).toString();
               }}
@@ -575,21 +613,32 @@ const ExperimentBiasChart: React.FC<Props> = ({
         </h3>
         
         <ResponsiveContainer width="100%" height={height}>
-          <ScatterChart data={scatterData} margin={{ top: 20, right: 30, bottom: 60, left: 40 }}>
+          <ScatterChart data={scatterData} margin={{ top: 10, right: 15, bottom: 30, left: 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis 
+            <XAxis
               type="number"
               dataKey="x"
               domain={[0, questions.length - 1]}
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: 8 }}
               tickFormatter={(value) => questions[Math.round(value)] || ''}
-              label={{ value: '问题', position: 'insideBottom', offset: -10 }}
+              label={{ value: '问题', position: 'insideBottom', offset: -5 }}
             />
-            <YAxis 
+            <YAxis
               type="number"
               dataKey="y"
               domain={yAxisDomain}
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: 8 }}
+              tickFormatter={(value) => {
+                // 确保只显示合理的小数位数，并处理异常值
+                if (typeof value !== 'number' || !isFinite(value)) {
+                  return '0';
+                }
+                // 限制显示范围，避免显示科学计数法的巨大数字
+                if (Math.abs(value) > 10) {
+                  return value > 0 ? '>10' : '<-10';
+                }
+                return Number(value.toFixed(3)).toString();
+              }}
               label={{ value: 'A偏差', angle: -90, position: 'insideLeft' }}
             />
             <Tooltip content={renderTooltip} />
@@ -682,18 +731,29 @@ const ExperimentBiasChart: React.FC<Props> = ({
       </h3>
       
       <ResponsiveContainer width="100%" height={height}>
-        <BarChart data={barChartData} margin={{ top: 20, right: 30, bottom: 60, left: 40 }}>
+        <BarChart data={barChartData} margin={{ top: 10, right: 15, bottom: 35, left: 12 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-          <XAxis 
+          <XAxis
             dataKey="name"
-            tick={{ fontSize: 10 }}
+            tick={{ fontSize: 8 }}
             angle={-45}
             textAnchor="end"
-            height={80}
+            height={45}
           />
-          <YAxis 
+          <YAxis
             domain={yAxisDomain}
-            tick={{ fontSize: 12 }}
+            tick={{ fontSize: 8 }}
+            tickFormatter={(value) => {
+              // 确保只显示合理的小数位数，并处理异常值
+              if (typeof value !== 'number' || !isFinite(value)) {
+                return '0';
+              }
+              // 限制显示范围，避免显示科学计数法的巨大数字
+              if (Math.abs(value) > 10) {
+                return value > 0 ? '>10' : '<-10';
+              }
+              return Number(value.toFixed(3)).toString();
+            }}
             label={{ value: 'A偏差', angle: -90, position: 'insideLeft' }}
           />
           <Tooltip content={renderTooltip} />

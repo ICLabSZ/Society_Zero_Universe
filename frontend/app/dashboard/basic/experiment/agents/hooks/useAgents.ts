@@ -91,15 +91,17 @@ export const useAgents = (experimentID: string | null) => {
       const categories = res?.actor_categories
 
       if (categories && Array.isArray(categories)) {
-        const mappedTypes = categories.map((cat: { type: string; label?: string }) => {
-          const definition = AgentTypeDefinitions.find(def => def.value === cat.type)
-          return {
-            value: cat.type,
-            label: cat.label || cat.type.charAt(0).toUpperCase() + cat.type.slice(1),
-            icon: definition?.icon || Users,
-            color: definition?.color || "bg-gray-400",
-          }
-        })
+        const mappedTypes = categories
+          .map((cat: { type: string; label?: string }) => {
+            const definition = AgentTypeDefinitions.find(def => def.value === cat.type)
+            return {
+              value: cat.type,
+              label: cat.label || cat.type.charAt(0).toUpperCase() + cat.type.slice(1),
+              icon: definition?.icon || Users,
+              color: definition?.color || "bg-gray-400",
+            }
+          })
+          .filter((type, index, arr) => arr.findIndex(t => t.value === type.value) === index)
         setAgentTypes(mappedTypes)
       } else {
         setAgentTypes(AgentTypeDefinitions)
@@ -138,8 +140,12 @@ export const useAgents = (experimentID: string | null) => {
     // 添加更新操作
     const serverAgent = serverAgents.current[selectedAgent.actor_id];
     if (serverAgent) {
+      // 移除前端特有的 isModified 属性，避免生成与后端无关的 patch 操作
+      const { isModified: _, ...cleanServerAgent } = serverAgent;
+      const { isModified: __, ...cleanUpdatedAgent } = updatedAgent;
+
       // 使用fast-json-patch的compare函数生成标准JSON Patch
-      const patch = compare(serverAgent, updatedAgent);
+      const patch = compare(cleanServerAgent, cleanUpdatedAgent);
 
       // 查找并替换现有的更新操作，或添加新操作
       const existingOpIndex = pendingOperations.current.findIndex(

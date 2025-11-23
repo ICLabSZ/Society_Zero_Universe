@@ -49,6 +49,17 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
     }
   }, [selectedPost]);
 
+  // 辅助函数：根据author_id获取用户信息
+  const getActorById = (authorId: string): FrontendActor | undefined => {
+    return experiment?.actors.find(actor => actor.id === authorId);
+  };
+
+  // 辅助函数：获取用户显示名称
+  const getActorDisplayName = (authorId: string): string => {
+    const actor = getActorById(authorId);
+    return actor?.attrs?.name || authorId;
+  };
+
   // 数据过滤逻辑
   const filteredPosts = useMemo(() => {
     let posts = allPosts;
@@ -131,7 +142,7 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
               <ScrollArea className="flex-1 bg-muted/20">
                 <div className="p-3">
                   {filteredPosts.length > 0 ?
-                    filteredPosts.map(post => <PostCard key={post.post_id} post={post} isSelected={selectedPost?.post_id === post.post_id} onSelect={() => setSelectedPost(post)} />)
+                    filteredPosts.map(post => <PostCard key={post.post_id} post={post} isSelected={selectedPost?.post_id === post.post_id} onSelect={() => setSelectedPost(post)} getAuthorDisplayName={getActorDisplayName} />)
                     : <div className="text-center text-muted-foreground mt-20 p-4">没有找到匹配的帖子。</div>
                   }
                 </div>
@@ -150,8 +161,8 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
                       <CardHeader className="flex flex-row items-center gap-3 p-4">
                           <Avatar className="h-10 w-10"><AvatarImage src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${selectedPost.author_id}`} /><AvatarFallback>{selectedPost.author_id.slice(0, 2)}</AvatarFallback></Avatar>
                           <div>
-                            <p className="font-semibold text-base">@{selectedPost.author_id}</p>
-                            <p className="text-sm text-muted-foreground">Step: {selectedPost.created_tick}</p>
+                            <p className="font-semibold text-base">{getActorDisplayName(selectedPost.author_id)}</p>
+                            <p className="text-xs text-muted-foreground">@{selectedPost.author_id} • Step: {selectedPost.created_tick}</p>
                           </div>
                       </CardHeader>
                       <CardContent className="p-4 pt-0">
@@ -164,7 +175,7 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
                                 <div key={reply.reply_id} className="flex items-start gap-3">
                                   <Avatar className="h-8 w-8 mt-1"><AvatarImage src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${reply.author_id}`} /><AvatarFallback>{reply.author_id.slice(0,2)}</AvatarFallback></Avatar>
                                   <div className="bg-muted/50 p-2 rounded-lg w-full">
-                                    <p className="text-sm font-semibold">@{reply.author_id} <span className="text-xs text-muted-foreground font-normal ml-2">Step: {reply.created_tick}</span></p>
+                                    <p className="text-sm font-semibold">{getActorDisplayName(reply.author_id)} <span className="text-xs text-muted-foreground font-normal ml-2">@{reply.author_id} • Step: {reply.created_tick}</span></p>
                                     <p className="text-sm mt-1">{reply.content}</p>
                                   </div>
                                 </div>
@@ -306,6 +317,7 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
                             post={post}
                             isSelected={selectedPost?.post_id === post.post_id}
                             onSelect={() => setSelectedPost(post)}
+                            getAuthorDisplayName={getActorDisplayName}
                           />
                         ))
                       ) : (
@@ -337,8 +349,8 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
                                 <AvatarFallback className="text-sm font-medium">{selectedPost.author_id.slice(0, 2)}</AvatarFallback>
                               </Avatar>
                               <div className="min-w-0 flex-1">
-                                <p className="font-semibold text-sm text-foreground truncate">@{selectedPost.author_id}</p>
-                                <p className="text-xs text-muted-foreground">Step {selectedPost.created_tick}</p>
+                                <p className="font-semibold text-sm text-foreground truncate">{getActorDisplayName(selectedPost.author_id)}</p>
+                                <p className="text-xs text-muted-foreground">@{selectedPost.author_id} • Step {selectedPost.created_tick}</p>
                               </div>
                             </div>
                             <div className="text-sm leading-relaxed whitespace-pre-wrap break-words w-full">
@@ -370,8 +382,8 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
                                   </Avatar>
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <p className="text-xs font-semibold text-foreground truncate flex-1">@{reply.author_id}</p>
-                                      <span className="text-xs text-muted-foreground flex-shrink-0">Step {reply.created_tick}</span>
+                                      <p className="text-xs font-semibold text-foreground truncate flex-1">{getActorDisplayName(reply.author_id)}</p>
+                                      <span className="text-xs text-muted-foreground flex-shrink-0">@{reply.author_id} • {reply.created_tick}</span>
                                     </div>
                                     <div className="bg-muted/50 rounded-lg p-2 w-full text-xs leading-relaxed break-words">
                                       <p className="break-words">{reply.content}</p>

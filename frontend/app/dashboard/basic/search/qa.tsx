@@ -120,23 +120,20 @@ export default function TaskInterface({
           </div>
         )}
 
-        {/* Textarea 作为可滚动的主体区域 */}
-        <ScrollArea className="flex-1">
-          <textarea
-            rows={4}
+        {/* Textarea 作为主体区域 */}
+        <div className="flex-1 min-h-[120px]">
+          <TextareaAutosize
             placeholder="一句话创建你的实验..."
             value={taskInput}
             onChange={(e) => onTaskInputChange(e.target.value)}
-            className="w-full h-full text-xl sm:text-2xl lg:text-3xl border-0 rounded-none bg-transparent resize-none focus-visible:ring-none focus-visible:ring-offset-none focus-visible:outline-none overflow-y-auto leading-relaxed"
+            className="w-full h-full text-xl sm:text-2xl lg:text-3xl border-0 rounded-none bg-transparent resize-none focus-visible:ring-none focus-visible:ring-offset-none focus-visible:outline-none leading-relaxed p-4"
+            minRows={3}
+            maxRows={20}
             style={{
-              paddingLeft: '16px',
-              paddingRight: '16px',
-              paddingTop: '16px',
-              paddingBottom: '16px',
               lineHeight: '1.6',
             }}
           />
-        </ScrollArea>
+        </div>
 
         {/* 底部按钮区域 */}
         <div className="p-2 sm:p-3 border-t border-gray-200 bg-gray-50/50 flex items-center justify-between flex-wrap gap-2">
@@ -195,7 +192,7 @@ export default function TaskInterface({
             </DropdownMenu>
 
             {/* 模型选择下拉菜单 */}
-            <DropdownMenu>
+            {/* <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
@@ -221,7 +218,7 @@ export default function TaskInterface({
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
-            </DropdownMenu>
+            </DropdownMenu> */}
           </div>
           <Button
             onClick={handleStart}

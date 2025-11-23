@@ -6,10 +6,12 @@ class AuthMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         # 排除不需要认证的路径
         if (request.url.path == "/api/v5/ping" or
+            request.url.path == "/api/basic/ping" or
             request.url.path.startswith("/docs") or
             request.url.path.startswith("/api/auth") or
             request.url.path.startswith("/api/email") or
-            request.url.path == "/api/v5/structures"):
+            request.url.path == "/api/v5/structures" or
+            request.url.path == "/api/basic/structures"):
             return await call_next(request)
 
         # 从请求头中获取用户ID

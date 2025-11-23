@@ -337,6 +337,9 @@ export function AgentsView() {
 				{renderListView()}
 			</div>
 
+			{/* 为移动端底部添加额外空白 */}
+			<div className="h-20 md:hidden flex-shrink-0"></div>
+
 			<AgentsProcessingOverlay />
 		</div>
 	)

@@ -31,9 +31,13 @@ export function TabContent({ activeView }: TabContentProps) {
 
 	return (
 		<div className="flex-1 flex min-h-0 flex-col overflow-hidden canvas-background">
-			<PageTransition pathname={viewKey}>
-				{registry.render(activeView)}
-			</PageTransition>
+			<div className="flex-1 overflow-hidden">
+				<PageTransition pathname={viewKey}>
+					{registry.render(activeView)}
+				</PageTransition>
+			</div>
+			{/* 为移动端底部添加额外空白 */}
+			<div className="h-16 md:hidden flex-shrink-0"></div>
 		</div>
 	);
 }

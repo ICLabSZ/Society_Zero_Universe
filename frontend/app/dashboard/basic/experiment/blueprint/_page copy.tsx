@@ -251,7 +251,7 @@ export default function ExperimentBlueprint() {
         {
           id: experimentID,
           idea: experimentIdea,
-          model: engineModel,
+          // model: engineModel,
         },
         {
           onMessage: (data) => {
@@ -782,7 +782,7 @@ export default function ExperimentBlueprint() {
                         </div>
 
                         {/* 模型选择区域 */}
-                        <div className="space-y-6 pt-6 border-t">
+                        {/* <div className="space-y-6 pt-6 border-t">
                           <div>
                             <div className="flex items-center gap-1 mb-2">
                               <label className="text-sm font-medium">大模型</label>
@@ -820,7 +820,7 @@ export default function ExperimentBlueprint() {
                               </SelectContent>
                             </Select>
                           </div>
-                        </div>
+                        </div> */}
 
                       </div>
                     </div>

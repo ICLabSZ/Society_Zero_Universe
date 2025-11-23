@@ -49,7 +49,6 @@ export function ChatPanel() {
 		return () => window.removeEventListener('resize', checkMobile)
 	}, [])
 
-<<<<<<< HEAD
 	// 滑动手势处理
 	const swipeHandlers = {
 		onSwipeLeft: () => {
@@ -136,24 +135,16 @@ export function ChatPanel() {
 	const handleShowAssets = () => {
 		if (isMobile) {
 			// 移动端：切换到资产视图
-<<<<<<< HEAD
 			setShowCockpit(true)
-=======
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 			setCurrentView("assets")
 		} else {
 			// 桌面端：保持原有逻辑
 			if (currentView === "assets") {
 				setCurrentView("chat")
-<<<<<<< HEAD
 				setShowCockpit(false)
 				eventBus.emit("canvas:set-navigation-mode", { mode: "default" })
 			} else {
 				setShowCockpit(true)
-=======
-				eventBus.emit("canvas:set-navigation-mode", { mode: "default" })
-			} else {
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 				setCurrentView("assets")
 				// 使用更可靠的时序控制
 				const navigationTimer = setTimeout(() => {
@@ -197,24 +188,16 @@ export function ChatPanel() {
 	const handleShowExperiments = () => {
 		if (isMobile) {
 			// 移动端：切换到实验视图
-<<<<<<< HEAD
 			setShowCockpit(true)
-=======
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 			setCurrentView("experiments")
 		} else {
 			// 桌面端：保持原有逻辑
 			if (currentView === "experiments") {
 				setCurrentView("chat")
-<<<<<<< HEAD
 				setShowCockpit(false)
 				eventBus.emit("canvas:set-navigation-mode", { mode: "default" })
 			} else {
 				setShowCockpit(true)
-=======
-				eventBus.emit("canvas:set-navigation-mode", { mode: "default" })
-			} else {
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 				setCurrentView("experiments")
 				// 延迟设置导航模式，确保 CanvasPanel 组件已经渲染
 				setTimeout(() => {
@@ -235,20 +218,13 @@ export function ChatPanel() {
 
 	return (
 		<ChatControllerProvider>
-<<<<<<< HEAD
 			<div ref={swipeRef} className="h-full w-full bg-background overflow-hidden">
 				{isMobile ? (
 					// 移动端：简单的视图切换，但支持手势交互
-=======
-			<div className="h-full w-full bg-background overflow-hidden">
-				{isMobile ? (
-					// 移动端：简单的视图切换
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 					currentView === "chat" ? (
 						<MobileChatView
 							onShowAssets={handleShowAssets}
 							onShowExperiments={handleShowExperiments}
-<<<<<<< HEAD
 							// 注入本地的状态管理
 							chatPanelCollapsed={chatPanelCollapsed}
 							chatPanelHidden={chatPanelHidden}
@@ -256,28 +232,19 @@ export function ChatPanel() {
 							setChatPanelHidden={setChatPanelHidden}
 							showCockpit={showCockpit}
 							setShowCockpit={setShowCockpit}
-=======
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 						/>
 					) : (
 						<MobileCanvasView
 							viewType={currentView}
 							onClose={() => setCurrentView("chat")}
-<<<<<<< HEAD
 							// 注入本地的状态管理
 							showCockpit={showCockpit}
 							setShowCockpit={setShowCockpit}
-=======
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 						/>
 					)
 				) : (
 					// 桌面端：根据视图状态决定布局
-<<<<<<< HEAD
 					showCockpit ? (
-=======
-					currentView !== "chat" ? (
->>>>>>> d88b57b55ebe6b45fc5b02c0e8b8b5a6a3b2caf5
 						// 显示资产/实验时的分割布局
 						<ResizablePanelGroup
 							direction="horizontal"

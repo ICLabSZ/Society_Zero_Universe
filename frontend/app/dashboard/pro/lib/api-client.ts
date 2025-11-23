@@ -156,7 +156,14 @@ apiClient.interceptors.response.use(
 
             // 打印详细的错误信息（安全检查）
             if (error.response && typeof error.response === 'object' && 'data' in error.response) {
-                console.error("Error details:", error.response.data)
+                const errorData = error.response.data
+                if (errorData && typeof errorData === 'object' && Object.keys(errorData).length === 0) {
+                    console.error("Error details: [Empty error object]")
+                } else if (errorData) {
+                    console.error("Error details:", errorData)
+                } else {
+                    console.error("Error details: [No error data available]")
+                }
             }
         } else if (error.request) {
             // 请求发出但没有收到响应（应该已被上面的 isNetworkError 捕获）

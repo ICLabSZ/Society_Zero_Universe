@@ -359,56 +359,60 @@ export function ExperimentNotebook({
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-6 pr-2 sm:pr-4 pb-6">
-      <NotebookSummaryCard view={viewModel} compact={compact} />
-      {compact ? (
-        <>
-          <ParticipantsSection view={viewModel} />
-          <EnvironmentSection view={viewModel} />
-          <WorkflowSection view={viewModel} />
-          {showTechnicalDetails ? (
-            <TechnicalSection
-              view={viewModel}
-              assetStates={assetStates}
-              onToggleAsset={handleToggleAsset}
-              enableRemote={enableRemote}
-            />
-          ) : null}
-        </>
-      ) : (
-        <>
-          <div className={cn("grid gap-4 sm:gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0")}>
-            <ParticipantsSection view={viewModel} />
-            <EnvironmentSection view={viewModel} />
-          </div>
-          <WorkflowSection view={viewModel} />
-          {showTechnicalDetails ? (
-            <TechnicalSection
-              view={viewModel}
-              assetStates={assetStates}
-              onToggleAsset={handleToggleAsset}
-              enableRemote={enableRemote}
-            />
-          ) : null}
-        </>
-      )}
-      {/* 融合到内容区域的导出按钮 */}
-      {showExportButton && (
-        <div className="flex justify-center pt-4 border-t">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleDownload}
-            disabled={isExporting}
-            className="gap-2"
-          >
-            <div className="h-4 w-4 flex-shrink-0">
-              <Download />
+    <div className="flex flex-col h-full pr-2 sm:pr-4">
+      <ScrollArea className="flex-1">
+        <div className="space-y-4 sm:space-y-6 pb-6">
+          <NotebookSummaryCard view={viewModel} compact={compact} />
+          {compact ? (
+            <>
+              <ParticipantsSection view={viewModel} />
+              <EnvironmentSection view={viewModel} />
+              <WorkflowSection view={viewModel} />
+              {showTechnicalDetails ? (
+                <TechnicalSection
+                  view={viewModel}
+                  assetStates={assetStates}
+                  onToggleAsset={handleToggleAsset}
+                  enableRemote={enableRemote}
+                />
+              ) : null}
+            </>
+          ) : (
+            <>
+              <div className={cn("grid gap-4 sm:gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0")}>
+                <ParticipantsSection view={viewModel} />
+                <EnvironmentSection view={viewModel} />
+              </div>
+              <WorkflowSection view={viewModel} />
+              {showTechnicalDetails ? (
+                <TechnicalSection
+                  view={viewModel}
+                  assetStates={assetStates}
+                  onToggleAsset={handleToggleAsset}
+                  enableRemote={enableRemote}
+                />
+              ) : null}
+            </>
+          )}
+          {/* 融合到内容区域的导出按钮 */}
+          {showExportButton && (
+            <div className="flex justify-center pt-4 border-t">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownload}
+                disabled={isExporting}
+                className="gap-2"
+              >
+                <div className="h-4 w-4 flex-shrink-0">
+                  <Download />
+                </div>
+                <span>{isExporting ? "正在导出..." : "导出"}</span>
+              </Button>
             </div>
-            <span>{isExporting ? "正在导出..." : "导出"}</span>
-          </Button>
+          )}
         </div>
-      )}
+      </ScrollArea>
     </div>
   )
 }

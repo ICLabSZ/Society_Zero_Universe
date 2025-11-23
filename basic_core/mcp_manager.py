@@ -129,8 +129,9 @@ class MCPManager():
 
         fastmcp = FastMCP(lifespan=fastmcp_session)
 
-        for tool in all_tools:
-            fastmcp.add_tool(tool)
+        for tool_func in all_tools:
+            # 使用装饰器将函数注册为工具
+            fastmcp.tool()(tool_func)
 
         print("simulator_mcp的工具:", await fastmcp.get_tools())
 

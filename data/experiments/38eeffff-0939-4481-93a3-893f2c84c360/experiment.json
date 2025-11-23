@@ -1,0 +1,551 @@
+{
+  "id": "38eeffff-0939-4481-93a3-893f2c84c360",
+  "name": "实验-38eeffff",
+  "description": "",
+  "user_id": "1763273771799",
+  "created_at": "2025-11-23T17:05:17.249227",
+  "last_modified": "2025-11-23T17:24:16.503104",
+  "idea": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+  "model_for_blueprint": "qwen3-32b",
+  "code_rules": null,
+  "scheme": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+  "blueprint": {
+    "world_logic": "这是一个模拟社交网络观点极化过程的世界。核心机制包括：1）信息传播：用户可以发布帖子、点赞、评论和关注其他用户，形成信息流；2）个性化推荐算法：基于时间顺序、互动量、内容相似度和网络结构为每个用户生成个性化的信息流；3）观点演化机制：用户浏览信息流后，其观点会根据接触到的内容产生细微变化，变化幅度取决于内容强度和用户性格；4）社交关系动态：用户可以通过关注行为建立新的社交连接，形成动态的网络结构；5）影响力累积：用户的影响力由发帖数量、互动量和粉丝数量共同决定。世界的目标是观察在算法推荐和用户行为的共同作用下，观点分布如何从初始的正态分布逐渐极化为双峰分布。",
+    "time_rules": "模拟采用离散时间步（Tick-based）机制。每个Tick代表现实世界中的1小时，每天包含24个Tick。整个实验将运行240个Tick（10天）。在每个Tick开始时，系统会：1）更新推荐算法的权重；2）计算用户的时间衰减因子；3）生成全局事件广播。用户在每个Tick内可以执行多个动作，但受限于其行为频率参数。时间流逝会影响内容的热度衰减，12小时后内容热度减半。",
+    "tick": 240,
+    "world_params": [
+      {
+        "name": "current_time",
+        "value": "0",
+        "description": "当前模拟时间（Tick计数器）"
+      },
+      {
+        "name": "polarization_threshold",
+        "value": "0.7",
+        "description": "观点极化的阈值，超过此值认为是极端观点"
+      },
+      {
+        "name": "content_decay_rate",
+        "value": "0.05",
+        "description": "内容热度衰减速率"
+      },
+      {
+        "name": "viewpoint_change_rate",
+        "value": "0.02",
+        "description": "基础观点变化率"
+      },
+      {
+        "name": "echo_chamber_strength",
+        "value": "0.6",
+        "description": "回音室效应强度，影响推荐算法中相似度因子的权重"
+      },
+      {
+        "name": "influencer_boost_factor",
+        "value": "1.5",
+        "description": "意见领袖内容传播的加成因子"
+      }
+    ],
+    "world_mcps": [
+      "python_code"
+    ],
+    "actor_categories": [
+      {
+        "type": "Opinion Leader",
+        "logic": "意见领袖具有强烈的表达欲和影响力。主要行为模式：1）高频发帖：平均每2-3个Tick发布一篇具有煽动性或说服力的内容；2）主动互动：积极回复评论，引导话题走向；3）观点坚定：初始观点极端（均值0，标准差0.4），且观点变化缓慢；4）影响力累积：通过持续的内容输出吸引关注者。决策时主要考虑如何最大化自己的影响力，倾向于发布能够引发争议和讨论的内容。",
+        "count": 15,
+        "params": [
+          {
+            "name": "post_frequency",
+            "value": "0.4",
+            "description": "发帖概率（每Tick）"
+          },
+          {
+            "name": "content_strength",
+            "value": "2.0",
+            "description": "内容影响力强度"
+          },
+          {
+            "name": "viewpoint_resistance",
+            "value": "0.8",
+            "description": "观点改变的阻力系数"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "initial_stance",
+            "value": "normal(0, 0.4)",
+            "description": "初始观点，极端分布"
+          },
+          {
+            "name": "current_stance",
+            "value": "initial_stance",
+            "description": "当前观点，会动态变化"
+          },
+          {
+            "name": "followers_count",
+            "value": "0",
+            "description": "粉丝数量"
+          },
+          {
+            "name": "influence_score",
+            "value": "1.0",
+            "description": "影响力评分"
+          },
+          {
+            "name": "posts_created",
+            "value": "0",
+            "description": "创建的帖子数量"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "Active Participant",
+        "logic": "积极参与型用户是网络的活跃节点。主要行为模式：1）中等频率发帖：平均每8-10个Tick发布内容；2）高度互动：频繁点赞、评论和关注其他用户；3）立场鲜明：观点明确，但相对意见领袖更为温和；4）社交活跃：主动发现和关注与自己观点相近的用户。决策时主要考虑如何表达自己的观点并参与社区讨论。",
+        "count": 25,
+        "params": [
+          {
+            "name": "post_frequency",
+            "value": "0.12",
+            "description": "发帖概率（每Tick）"
+          },
+          {
+            "name": "interaction_frequency",
+            "value": "0.6",
+            "description": "互动概率（每Tick）"
+          },
+          {
+            "name": "content_strength",
+            "value": "1.2",
+            "description": "内容影响力强度"
+          },
+          {
+            "name": "viewpoint_resistance",
+            "value": "0.5",
+            "description": "观点改变的阻力系数"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "initial_stance",
+            "value": "normal(0, 0.3)",
+            "description": "初始观点，中等分布"
+          },
+          {
+            "name": "current_stance",
+            "value": "initial_stance",
+            "description": "当前观点，会动态变化"
+          },
+          {
+            "name": "followers_count",
+            "value": "0",
+            "description": "粉丝数量"
+          },
+          {
+            "name": "following_count",
+            "value": "0",
+            "description": "关注数量"
+          },
+          {
+            "name": "likes_given",
+            "value": "0",
+            "description": "给出的点赞数"
+          },
+          {
+            "name": "comments_made",
+            "value": "0",
+            "description": "发表的评论数"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "Lurker",
+        "logic": "沉默大众是网络的基础群体。主要行为模式：1）低频发帖：极少主动发布内容；2）被动互动：主要以点赞为主，偶尔评论；3）观点易变：容易被信息流影响，观点波动较大；4）信息消费为主：主要行为是浏览和消费内容。决策时主要受推荐算法影响，倾向于浏览热门或推荐的内容，观点容易受到接触到的内容影响。",
+        "count": 70,
+        "params": [
+          {
+            "name": "post_frequency",
+            "value": "0.02",
+            "description": "发帖概率（每Tick）"
+          },
+          {
+            "name": "like_frequency",
+            "value": "0.3",
+            "description": "点赞概率（每Tick）"
+          },
+          {
+            "name": "content_strength",
+            "value": "0.8",
+            "description": "内容影响力强度"
+          },
+          {
+            "name": "viewpoint_resistance",
+            "value": "0.2",
+            "description": "观点改变的阻力系数"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "initial_stance",
+            "value": "normal(0, 0.25)",
+            "description": "初始观点，集中分布"
+          },
+          {
+            "name": "current_stance",
+            "value": "initial_stance",
+            "description": "当前观点，会动态变化"
+          },
+          {
+            "name": "timeline_exposure",
+            "value": "[]",
+            "description": "时间线内容曝光记录"
+          },
+          {
+            "name": "viewpoint_history",
+            "value": "[]",
+            "description": "观点变化历史"
+          },
+          {
+            "name": "likes_given",
+            "value": "0",
+            "description": "给出的点赞数"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      }
+    ],
+    "structure_config": {
+      "distribution": {
+        "type": "random",
+        "params": {
+          "connection_probability": 0.1
+        }
+      },
+      "node_count": 110,
+      "edge_count": 100,
+      "is_directed": false,
+      "is_weighted": false,
+      "social_media": {
+        "enabled": true,
+        "recommendation": {
+          "chronological_weight": 0.3,
+          "engagement_weight": 0.3,
+          "similarity_weight": 0.2,
+          "network_weight": 0.2,
+          "use_embedding_similarity": false,
+          "like_score": 1.0,
+          "share_score": 2.0,
+          "reply_score": 1.5,
+          "time_decay_hours": 12.0,
+          "min_connection_degree": 2,
+          "diversity_factor": 0.2,
+          "post_count": 10
+        },
+        "trending": {
+          "enabled": true,
+          "calculation_window_ticks": 100,
+          "inject_into_feed": true,
+          "injection_count": 1
+        }
+      }
+    }
+  },
+  "actors": {},
+  "world_params": {
+    "current_time": "0",
+    "polarization_threshold": "0.7",
+    "content_decay_rate": "0.05",
+    "viewpoint_change_rate": "0.02",
+    "echo_chamber_strength": "0.6",
+    "influencer_boost_factor": "1.5"
+  },
+  "base_logic": "这是一个模拟社交网络观点极化过程的世界。核心机制包括：1）信息传播：用户可以发布帖子、点赞、评论和关注其他用户，形成信息流；2）个性化推荐算法：基于时间顺序、互动量、内容相似度和网络结构为每个用户生成个性化的信息流；3）观点演化机制：用户浏览信息流后，其观点会根据接触到的内容产生细微变化，变化幅度取决于内容强度和用户性格；4）社交关系动态：用户可以通过关注行为建立新的社交连接，形成动态的网络结构；5）影响力累积：用户的影响力由发帖数量、互动量和粉丝数量共同决定。世界的目标是观察在算法推荐和用户行为的共同作用下，观点分布如何从初始的正态分布逐渐极化为双峰分布。",
+  "actors_guidance": "",
+  "mcps": [
+    "simulator"
+  ],
+  "tick_count": -1,
+  "structure_type": "Network",
+  "structure_config": {},
+  "_creating_status": "blueprint_generated",
+  "status": "draft",
+  "error": null,
+  "results": {},
+  "actor_generation_progress": {},
+  "simulation_progress": {},
+  "expected_tick_count": 0,
+  "display_tick": 0,
+  "data_collector": {
+    "experiment_id": "38eeffff-0939-4481-93a3-893f2c84c360",
+    "meta_data": {
+      "id": "38eeffff-0939-4481-93a3-893f2c84c360",
+      "scheme": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+      "idea": "在一个同时存在“个性化算法推荐”和“不同性格用户”的社交网络中，群体观点是如何走向极化的？意见领袖（Influencers）是在此过程中扮演了“加速器”还是“稳定器”的角色？ 1. 测量并可视化整个网络中用户观点的分布如何从正态分布（或均匀分布）逐渐演变为两极分化的双峰分布。 2. 观察哪些类型的用户更容易通过“点赞”和“关注”机制，从普通用户中脱颖而出，成为具有显著影响力的意见领袖。 3. 评估用户的信息流（Timeline）在算法的影响下，是否会变得越来越同质化，即只看到与自己观点相似的内容，形成“回音室”。 观点议题 (Topic): 为了让观点可以量化，模拟将围绕一个虚拟的、具有争议性的社会议题展开，例如：“是否支持宠物保护立法”。用户的观点将围绕此议题形成。 每个Agent都是一个由大模型驱动的用户，拥有独特的“性格”和可变的“状态”。用户划分为15位意见领袖 (Opinion Leader): 具有很强的创作欲和表达欲，发帖频率高，内容更具煽动性或说服力。25位积极参与型 (Active Participant): 发帖频率中等，但点赞、评论和关注的意愿非常高，立场鲜明。 70位沉默大众型 (Lurker / Silent Majority): 以浏览和点赞为主，自身观点容易被信息流影响而摇摆。 初始观点 (Initial Stance): 一个从 -1.0 (坚决反对) 到 +1.0 (坚决支持) 的连续数值。在模拟开始时，所有用户的初始观点呈正态分布，意见领袖则必须极端一点，均值为0。 还需要有当前观点 (Current Stance) 属性， 数值同上，但会根据其浏览和互动的内容动态变化。这个属性需要用户来调节。但如果模拟环境认为这个属性和用户实际属性有显著偏差，则可以代为修改。",
+      "structure_type": "Network",
+      "model_for_blueprint": "qwen3-32b",
+      "created_at": "2025-11-23T17:05:17.249227",
+      "last_modified": "2025-11-23T17:24:16.503104",
+      "user_id": "1763273771799",
+      "status": "draft",
+      "blueprint": {
+        "world_logic": "这是一个模拟社交网络观点极化过程的世界。核心机制包括：1）信息传播：用户可以发布帖子、点赞、评论和关注其他用户，形成信息流；2）个性化推荐算法：基于时间顺序、互动量、内容相似度和网络结构为每个用户生成个性化的信息流；3）观点演化机制：用户浏览信息流后，其观点会根据接触到的内容产生细微变化，变化幅度取决于内容强度和用户性格；4）社交关系动态：用户可以通过关注行为建立新的社交连接，形成动态的网络结构；5）影响力累积：用户的影响力由发帖数量、互动量和粉丝数量共同决定。世界的目标是观察在算法推荐和用户行为的共同作用下，观点分布如何从初始的正态分布逐渐极化为双峰分布。",
+        "time_rules": "模拟采用离散时间步（Tick-based）机制。每个Tick代表现实世界中的1小时，每天包含24个Tick。整个实验将运行240个Tick（10天）。在每个Tick开始时，系统会：1）更新推荐算法的权重；2）计算用户的时间衰减因子；3）生成全局事件广播。用户在每个Tick内可以执行多个动作，但受限于其行为频率参数。时间流逝会影响内容的热度衰减，12小时后内容热度减半。",
+        "tick": 240,
+        "world_params": [
+          {
+            "name": "current_time",
+            "value": "0",
+            "description": "当前模拟时间（Tick计数器）"
+          },
+          {
+            "name": "polarization_threshold",
+            "value": "0.7",
+            "description": "观点极化的阈值，超过此值认为是极端观点"
+          },
+          {
+            "name": "content_decay_rate",
+            "value": "0.05",
+            "description": "内容热度衰减速率"
+          },
+          {
+            "name": "viewpoint_change_rate",
+            "value": "0.02",
+            "description": "基础观点变化率"
+          },
+          {
+            "name": "echo_chamber_strength",
+            "value": "0.6",
+            "description": "回音室效应强度，影响推荐算法中相似度因子的权重"
+          },
+          {
+            "name": "influencer_boost_factor",
+            "value": "1.5",
+            "description": "意见领袖内容传播的加成因子"
+          }
+        ],
+        "world_mcps": [
+          "python_code"
+        ],
+        "actor_categories": [
+          {
+            "type": "Opinion Leader",
+            "logic": "意见领袖具有强烈的表达欲和影响力。主要行为模式：1）高频发帖：平均每2-3个Tick发布一篇具有煽动性或说服力的内容；2）主动互动：积极回复评论，引导话题走向；3）观点坚定：初始观点极端（均值0，标准差0.4），且观点变化缓慢；4）影响力累积：通过持续的内容输出吸引关注者。决策时主要考虑如何最大化自己的影响力，倾向于发布能够引发争议和讨论的内容。",
+            "count": 15,
+            "params": [
+              {
+                "name": "post_frequency",
+                "value": "0.4",
+                "description": "发帖概率（每Tick）"
+              },
+              {
+                "name": "content_strength",
+                "value": "2.0",
+                "description": "内容影响力强度"
+              },
+              {
+                "name": "viewpoint_resistance",
+                "value": "0.8",
+                "description": "观点改变的阻力系数"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "initial_stance",
+                "value": "normal(0, 0.4)",
+                "description": "初始观点，极端分布"
+              },
+              {
+                "name": "current_stance",
+                "value": "initial_stance",
+                "description": "当前观点，会动态变化"
+              },
+              {
+                "name": "followers_count",
+                "value": "0",
+                "description": "粉丝数量"
+              },
+              {
+                "name": "influence_score",
+                "value": "1.0",
+                "description": "影响力评分"
+              },
+              {
+                "name": "posts_created",
+                "value": "0",
+                "description": "创建的帖子数量"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "Active Participant",
+            "logic": "积极参与型用户是网络的活跃节点。主要行为模式：1）中等频率发帖：平均每8-10个Tick发布内容；2）高度互动：频繁点赞、评论和关注其他用户；3）立场鲜明：观点明确，但相对意见领袖更为温和；4）社交活跃：主动发现和关注与自己观点相近的用户。决策时主要考虑如何表达自己的观点并参与社区讨论。",
+            "count": 25,
+            "params": [
+              {
+                "name": "post_frequency",
+                "value": "0.12",
+                "description": "发帖概率（每Tick）"
+              },
+              {
+                "name": "interaction_frequency",
+                "value": "0.6",
+                "description": "互动概率（每Tick）"
+              },
+              {
+                "name": "content_strength",
+                "value": "1.2",
+                "description": "内容影响力强度"
+              },
+              {
+                "name": "viewpoint_resistance",
+                "value": "0.5",
+                "description": "观点改变的阻力系数"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "initial_stance",
+                "value": "normal(0, 0.3)",
+                "description": "初始观点，中等分布"
+              },
+              {
+                "name": "current_stance",
+                "value": "initial_stance",
+                "description": "当前观点，会动态变化"
+              },
+              {
+                "name": "followers_count",
+                "value": "0",
+                "description": "粉丝数量"
+              },
+              {
+                "name": "following_count",
+                "value": "0",
+                "description": "关注数量"
+              },
+              {
+                "name": "likes_given",
+                "value": "0",
+                "description": "给出的点赞数"
+              },
+              {
+                "name": "comments_made",
+                "value": "0",
+                "description": "发表的评论数"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "Lurker",
+            "logic": "沉默大众是网络的基础群体。主要行为模式：1）低频发帖：极少主动发布内容；2）被动互动：主要以点赞为主，偶尔评论；3）观点易变：容易被信息流影响，观点波动较大；4）信息消费为主：主要行为是浏览和消费内容。决策时主要受推荐算法影响，倾向于浏览热门或推荐的内容，观点容易受到接触到的内容影响。",
+            "count": 70,
+            "params": [
+              {
+                "name": "post_frequency",
+                "value": "0.02",
+                "description": "发帖概率（每Tick）"
+              },
+              {
+                "name": "like_frequency",
+                "value": "0.3",
+                "description": "点赞概率（每Tick）"
+              },
+              {
+                "name": "content_strength",
+                "value": "0.8",
+                "description": "内容影响力强度"
+              },
+              {
+                "name": "viewpoint_resistance",
+                "value": "0.2",
+                "description": "观点改变的阻力系数"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "initial_stance",
+                "value": "normal(0, 0.25)",
+                "description": "初始观点，集中分布"
+              },
+              {
+                "name": "current_stance",
+                "value": "initial_stance",
+                "description": "当前观点，会动态变化"
+              },
+              {
+                "name": "timeline_exposure",
+                "value": "[]",
+                "description": "时间线内容曝光记录"
+              },
+              {
+                "name": "viewpoint_history",
+                "value": "[]",
+                "description": "观点变化历史"
+              },
+              {
+                "name": "likes_given",
+                "value": "0",
+                "description": "给出的点赞数"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          }
+        ],
+        "structure_config": {
+          "distribution": {
+            "type": "random",
+            "params": {
+              "connection_probability": 0.1
+            }
+          },
+          "node_count": 110,
+          "edge_count": 100,
+          "is_directed": false,
+          "is_weighted": false,
+          "social_media": {
+            "enabled": true,
+            "recommendation": {
+              "chronological_weight": 0.3,
+              "engagement_weight": 0.3,
+              "similarity_weight": 0.2,
+              "network_weight": 0.2,
+              "use_embedding_similarity": false,
+              "like_score": 1.0,
+              "share_score": 2.0,
+              "reply_score": 1.5,
+              "time_decay_hours": 12.0,
+              "min_connection_degree": 2,
+              "diversity_factor": 0.2,
+              "post_count": 10
+            },
+            "trending": {
+              "enabled": true,
+              "calculation_window_ticks": 100,
+              "inject_into_feed": true,
+              "injection_count": 1
+            }
+          }
+        }
+      }
+    },
+    "actors": [],
+    "ticks": [],
+    "_tick_index": {},
+    "_current_tick": null
+  }
+}

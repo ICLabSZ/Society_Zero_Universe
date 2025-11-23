@@ -204,8 +204,8 @@ export function ActorCategory({ categories = [], onCategoriesChange }: ActorCate
                 {category.logic && <p className="text-xs text-gray-600 mt-1">{category.logic}</p>}
                 {category.mcps && category.mcps.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
-                    {category.mcps.map((mcp) => (
-                      <Badge key={mcp} variant="outline" className="text-xs">
+                    {category.mcps.map((mcp, index) => (
+                      <Badge key={`${mcp}-${index}`} variant="outline" className="text-xs">
                         {mcp}
                       </Badge>
                     ))}

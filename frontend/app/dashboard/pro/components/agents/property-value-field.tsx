@@ -380,8 +380,7 @@ function ArrayValueEditor({
 						</div>
 					</div>
 					<Button size="sm" variant="outline" onClick={handleAddItem}>
-						<Plus className="h-4 w-4 mr-1" />
-						添加
+						<Plus className="h-3 w-3 mr-1" />
 					</Button>
 				</div>
 			</CardHeader>

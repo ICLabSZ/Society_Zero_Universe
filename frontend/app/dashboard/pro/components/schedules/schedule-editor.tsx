@@ -540,7 +540,7 @@ export function ScheduleEditor({
 
       {/* 环节详情对话框 */}
       <Dialog open={nodeDetailDialogOpen} onOpenChange={setNodeDetailDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh]  overflow-y-auto bg-background">
+        <DialogContent className="max-w-full md:max-w-4xl max-h-[80vh] overflow-y-auto bg-background w-[calc(100vw-1.5rem)] sm:w-auto p-3 sm:p-6 min-w-[unset] md:min-w-[unset]">
           <DialogHeader>
             <DialogTitle>
               环节详情 - {activeNode?.id || 'Unknown'}
@@ -550,7 +550,7 @@ export function ScheduleEditor({
             </DialogDescription>
           </DialogHeader>
           {activeNode && (
-            <div className="mt-4">
+            <div className="mt-4 w-full min-w-max">
               <NodeDetailPanel
                 node={activeNode}
                 schedule={draft}

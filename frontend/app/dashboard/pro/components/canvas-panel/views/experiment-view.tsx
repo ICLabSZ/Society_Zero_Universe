@@ -1128,7 +1128,7 @@ export function ExperimentView({
 					)}
 				</div>
 			) : (
-				<div className='flex-1'>
+				<div className='flex-1 overflow-y-auto'>
 					{resolvedProjectId ? (
 						<ExperimentNotebook
 							projectId={resolvedProjectId}
