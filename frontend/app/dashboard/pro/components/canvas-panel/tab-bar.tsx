@@ -8,6 +8,23 @@ import { Plus, X, Code, Terminal, FileText, Circle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useEventBus } from "../core/event-bus"
 
+// 检测移动端的hook
+const useIsMobile = () => {
+	const [isMobile, setIsMobile] = useState(false)
+
+	useEffect(() => {
+		const checkMobile = () => {
+			setIsMobile(window.innerWidth < 768)
+		}
+
+		checkMobile()
+		window.addEventListener('resize', checkMobile)
+		return () => window.removeEventListener('resize', checkMobile)
+	}, [])
+
+	return isMobile
+}
+
 interface Tab {
 	id: string
 	title: string
@@ -19,6 +36,7 @@ interface Tab {
 }
 
 export function TabBar() {
+	const isMobile = useIsMobile()
 	const [tabs, setTabs] = useState<Tab[]>([
 		{
 			id: "1",
@@ -151,36 +169,49 @@ export function TabBar() {
 
 	return (
 		<>
-			<div className='h-12 border-b border-border flex items-center bg-card relative'>
+			<div className={`${isMobile ? 'h-16' : 'h-12'} border-b border-border flex items-center bg-card relative`}>
 				<div className='flex-1 flex items-center overflow-x-auto'>
 					{tabs.map((tab) => (
 						<div
 							key={tab.id}
-							draggable
-							onDragStart={(e) => handleDragStart(e, tab.id)}
-							onDragOver={handleDragOver}
-							onDrop={(e) => handleDrop(e, tab.id)}
+							draggable={!isMobile}
+							onDragStart={isMobile ? undefined : (e) => handleDragStart(e, tab.id)}
+							onDragOver={isMobile ? undefined : handleDragOver}
+							onDrop={isMobile ? undefined : (e) => handleDrop(e, tab.id)}
 							onContextMenu={(e) => handleContextMenu(e, tab.id)}
-							className={`flex items-center gap-2 px-3 py-2 text-sm cursor-pointer border-r border-border group relative ${
+							className={`${
+								isMobile
+									? `flex flex-col items-center justify-center gap-1 px-2 py-1 text-xs cursor-pointer border-r border-border group relative min-w-[60px] max-w-[80px]`
+									: `flex items-center gap-2 px-3 py-2 text-sm cursor-pointer border-r border-border group relative`
+							} ${
 								activeTab === tab.id
 									? "bg-background text-foreground"
 									: "text-muted-foreground hover:text-foreground hover:bg-accent"
 							} ${draggedTab === tab.id ? "opacity-50" : ""}`}
 							onClick={() => setActiveTab(tab.id)}
 						>
-							<div className='flex items-center gap-1'>
-								{tab.icon}
-								{tab.isRunning && (
-									<Circle className='w-2 h-2 text-green-500 fill-current animate-pulse' />
-								)}
-								{tab.hasUnsavedChanges && (
-									<Circle className='w-2 h-2 text-yellow-500 fill-current' />
+							<div className={`flex items-center ${isMobile ? 'flex-col gap-1' : 'gap-1'}`}>
+								<div className='relative'>
+									{tab.icon}
+									{tab.isRunning && (
+										<Circle className='absolute -top-1 -right-1 w-2 h-2 text-green-500 fill-current animate-pulse' />
+									)}
+									{tab.hasUnsavedChanges && (
+										<Circle className='absolute -top-1 -right-1 w-2 h-2 text-yellow-500 fill-current' />
+									)}
+								</div>
+								{!isMobile && (
+									<span className='whitespace-nowrap'>
+										{tab.title}
+									</span>
 								)}
 							</div>
-							<span className='whitespace-nowrap'>
-								{tab.title}
-							</span>
-							{tabs.length > 1 && (
+							{isMobile && (
+								<span className='text-[10px] text-center leading-tight truncate w-full'>
+									{tab.title.length > 8 ? tab.title.slice(0, 8) + '...' : tab.title}
+								</span>
+							)}
+							{!isMobile && tabs.length > 1 && (
 								<Button
 									variant='ghost'
 									size='sm'

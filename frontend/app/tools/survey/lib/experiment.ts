@@ -126,12 +126,17 @@ export class MultiExperimentManager {
   }
 
   async startExperiment(
-    config: ExperimentConfig, 
-    apiConfigs: ModelAPIConfig[], 
+    config: ExperimentConfig,
+    apiConfigs: ModelAPIConfig[],
     customAgents: Agent[] = []
   ): Promise<string> {
     if (!this.canStartNewExperiment()) {
       throw new Error(`无法启动新实验：已达到最大并发数 ${this.maxConcurrent}`);
+    }
+
+    // 检查实验名是否已存在
+    if (this.isExperimentNameExists(config.name.trim())) {
+      throw new Error(`实验名 "${config.name.trim()}" 已存在，请使用不同的名称`);
     }
 
     const experimentId = `exp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
@@ -306,6 +311,27 @@ export class MultiExperimentManager {
     if (this.currentUserId) {
       await this.saveUserExperiments();
     }
+  }
+
+  // 检查实验名是否已存在
+  isExperimentNameExists(experimentName: string): boolean {
+    const trimmedName = experimentName.trim();
+
+    // 检查运行中的实验
+    for (const experiment of this.experiments.values()) {
+      if (experiment.config.name.trim() === trimmedName) {
+        return true;
+      }
+    }
+
+    // 检查已完成的实验
+    for (const completedExperiment of this.completed) {
+      if (completedExperiment.config.name.trim() === trimmedName) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   // 获取默认API配置（用于一键启动）

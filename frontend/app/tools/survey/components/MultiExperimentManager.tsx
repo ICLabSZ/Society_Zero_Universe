@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Play, Square, Eye, Trash, Clock, CheckCircle, XCircle, TriangleAlert } from 'lucide-react';
+import { Play, Square, Trash, Clock, CheckCircle, XCircle, TriangleAlert } from 'lucide-react';
 import { RunningExperiment, ExperimentResult } from '@/app/tools/survey/types';
 import { MultiExperimentManager as ExperimentManager } from '@/app/tools/survey/lib/experiment';
 
@@ -63,8 +63,18 @@ export const MultiExperimentManager: React.FC<Props> = ({ onExperimentSelect }) 
 
   const deleteExperiment = async (experimentId: string) => {
     if (confirm('确定要删除这个实验记录吗？')) {
-      await manager.deleteExperiment(experimentId);
-      setCompletedExperiments(manager.getCompletedExperiments());
+      try {
+        await manager.deleteExperiment(experimentId);
+        // 强制更新状态
+        const updatedExperiments = manager.getCompletedExperiments();
+        setCompletedExperiments([...updatedExperiments]);
+      } catch (error) {
+        console.error('删除实验失败:', error);
+        alert('删除实验失败，请重试');
+        // 即使失败也要重新加载状态以确保同步
+        const updatedExperiments = manager.getCompletedExperiments();
+        setCompletedExperiments([...updatedExperiments]);
+      }
     }
   };
 
@@ -280,14 +290,103 @@ export const MultiExperimentManager: React.FC<Props> = ({ onExperimentSelect }) 
           <div className="px-4 py-3 border-b">
             <h4 className="text-md font-medium text-gray-900">最近完成的实验</h4>
           </div>
-          <div className="divide-y">
+
+          {/* 桌面端表格视图 */}
+          <div className="hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      实验名称
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      完成时间
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      响应数量
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      模型数量
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      状态
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      操作
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {completedExperiments.slice(-10).reverse().map((result) => {
+                    const modelCount = [...new Set(result.responses.map(r => r.model))].length;
+                    return (
+                      <tr
+                        key={result.id}
+                        className={`${onExperimentSelect ? 'cursor-pointer hover:bg-gray-50' : ''}`}
+                        onClick={() => onExperimentSelect && onExperimentSelect(result)}
+                      >
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center">
+                            <CheckCircle className="h-4 w-4 text-green-600 mr-2 flex-shrink-0" />
+                            <div className="text-sm font-medium text-gray-900 truncate max-w-xs">
+                              {result.config.name}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {result.endTime ? new Date(result.endTime).toLocaleString() : '未知'}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {result.responses.length}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {modelCount}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            result.status === 'completed'
+                              ? 'bg-green-100 text-green-800'
+                              : result.status === 'error'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}>
+                            {getStatusText(result.status)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteExperiment(result.config.name);
+                            }}
+                            className="text-red-600 hover:text-red-900 p-1"
+                            title="删除实验"
+                          >
+                            <Trash className="h-4 w-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 手机端卡片视图 */}
+          <div className="block md:hidden divide-y">
             {completedExperiments.slice(-10).reverse().map((result) => (
-              <div key={result.id} className="p-4">
+              <div
+                key={result.id}
+                className={`p-4 ${onExperimentSelect ? 'cursor-pointer hover:bg-gray-50 transition-colors' : ''}`}
+                onClick={() => onExperimentSelect && onExperimentSelect(result)}
+              >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
-                    <div>
-                      <h5 className="font-medium text-gray-900">{result.config.name}</h5>
+                  <div className="flex items-center space-x-3 flex-1">
+                    <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <h5 className="font-medium text-gray-900 truncate">{result.config.name}</h5>
                       <p className="text-sm text-gray-500">
                         完成时间: {result.endTime ? new Date(result.endTime).toLocaleString() : '未知'}
                       </p>
@@ -297,17 +396,11 @@ export const MultiExperimentManager: React.FC<Props> = ({ onExperimentSelect }) 
                     </div>
                   </div>
                   <div className="flex space-x-2">
-                    {onExperimentSelect && (
-                      <button
-                        onClick={() => onExperimentSelect(result)}
-                        className="p-1 text-blue-600 hover:text-blue-700"
-                        title="查看结果"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                    )}
                     <button
-                      onClick={() => deleteExperiment(result.config.name)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteExperiment(result.config.name);
+                      }}
                       className="p-1 text-red-600 hover:text-red-700"
                       title="删除实验"
                     >

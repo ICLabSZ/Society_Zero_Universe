@@ -62,7 +62,6 @@ export default function HomePage() {
   const { user } = useAuth()
   const [models, setModels] = useState<ModelConfig[]>([])
   const [viewMode, setViewMode] = useState<ViewMode>("marketplace")
-  const [favoriteModels, setFavoriteModels] = useState<{ [key: string]: boolean }>({})
   
   // 新增对话框状态管理
   const [dialogModels, setDialogModels] = useState<{ [key: string]: ModelConfig }>({})
@@ -80,8 +79,7 @@ export default function HomePage() {
     MODELS: 'ai-chat-models',
     MODEL_MESSAGES: 'ai-chat-model-messages',
     DIALOG_MESSAGES: 'ai-chat-dialog-messages',
-    DIALOG_MODELS: 'ai-chat-dialog-models',
-    FAVORITE_MODELS: 'ai-chat-favorite-models' // 新增收藏模型的存储键
+    DIALOG_MODELS: 'ai-chat-dialog-models'
   }
 
   const addModel = () => {
@@ -221,77 +219,7 @@ export default function HomePage() {
     setDialogMessages(prev => ({ ...prev, [id]: messages }))
   }
 
-  // 加载收藏的模型列表
-  useEffect(() => {
-    const loadFavorites = async () => {
-      try {
-        if (!user) return // 如果用户未登录，不加载收藏
-
-        const response = await fetch(`/api/models/favorite?userId=${user.id}`)
-        const data = await response.json()
-        
-        if (response.ok && data.favorites) {
-          const favoritesMap: { [key: string]: boolean } = {}
-          data.favorites.forEach((model: any) => {
-            favoritesMap[model.id] = true
-          })
-          setFavoriteModels(favoritesMap)
-        }
-      } catch (error) {
-        console.error('加载收藏列表失败:', error)
-      }
-    }
-
-    loadFavorites()
-  }, [user]) // 添加user作为依赖项
-
-  // 新增：切换收藏状态的函数
-  const toggleFavorite = async (modelId: string) => {
-    if (!user) return // 如果用户未登录，不允许收藏
-
-    try {
-      const action = favoriteModels[modelId] ? 'remove' : 'add'
-      const response = await fetch('/api/models/favorite', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userId: user.id,
-          modelId,
-          action,
-        }),
-      })
-
-      if (response.ok) {
-        const newFavoriteModels = { ...favoriteModels }
-        newFavoriteModels[modelId] = !favoriteModels[modelId]
-        setFavoriteModels(newFavoriteModels)
-        
-        // 更新模型的收藏状态
-        setModels(models.map(model => 
-          model.id === modelId 
-            ? { ...model, isFavorite: newFavoriteModels[modelId] }
-            : model
-        ))
-        
-        // 更新对话框模型的收藏状态
-        setDialogModels(prev => {
-          const newDialogModels = { ...prev }
-          if (newDialogModels[modelId]) {
-            newDialogModels[modelId] = {
-              ...newDialogModels[modelId],
-              isFavorite: newFavoriteModels[modelId]
-            }
-          }
-          return newDialogModels
-        })
-      }
-    } catch (error) {
-      console.error('更新收藏状态失败:', error)
-    }
-  }
-
+  
   // 从本地存储加载数据
   useEffect(() => {
     try {
@@ -342,13 +270,7 @@ export default function HomePage() {
         setDialogModels(parsedModels)
       }
 
-      // 加载收藏数据
-      const savedFavorites = localStorage.getItem(STORAGE_KEYS.FAVORITE_MODELS)
-      if (savedFavorites) {
-        const parsedFavorites = JSON.parse(savedFavorites)
-        setFavoriteModels(parsedFavorites)
-      }
-
+      
       // 标记数据已加载完成
       setIsDataLoaded(true)
     } catch (error) {
@@ -360,43 +282,44 @@ export default function HomePage() {
   // 优化的保存effect - 仅在数据实际变化时保存
   useEffect(() => {
     if (!isDataLoaded) return
-    
+
     const timer = setTimeout(() => {
       try {
         localStorage.setItem(STORAGE_KEYS.MODELS, JSON.stringify(models))
         localStorage.setItem(STORAGE_KEYS.MODEL_MESSAGES, JSON.stringify(modelMessages))
         localStorage.setItem(STORAGE_KEYS.DIALOG_MESSAGES, JSON.stringify(dialogMessages))
         localStorage.setItem(STORAGE_KEYS.DIALOG_MODELS, JSON.stringify(dialogModels))
-        localStorage.setItem(STORAGE_KEYS.FAVORITE_MODELS, JSON.stringify(favoriteModels))
       } catch (error) {
         console.error('保存到localStorage失败:', error)
       }
     }, 500)
-    
+
     return () => clearTimeout(timer)
-  }, [models, modelMessages, dialogMessages, dialogModels, favoriteModels, isDataLoaded])
+  }, [models, modelMessages, dialogMessages, dialogModels, isDataLoaded])
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container p-4 pt-[3%] pl-[3%]">
+    <div className="w-full bg-background">
+      <div className="p-3 sm:p-4 pt-[3%] pl-[3%] pr-[3%] w-full">
         {/* 顶部导航 */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-3">
+          <div className="flex items-center gap-3 sm:gap-4">
             {viewMode === "chat" && models.length > 0 && (
-              <Button variant="ghost" onClick={() => setViewMode("marketplace")}>
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                返回模型广场
+              <Button variant="ghost" onClick={() => setViewMode("marketplace")} className="text-sm sm:text-base">
+                <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">返回模型广场</span>
+                <span className="sm:hidden">返回</span>
               </Button>
             )}
-            <h1 className="text-3xl font-bold">
+            <h1 className="text-xl sm:text-3xl font-bold">
               了解大模型
             </h1>
           </div>
           <div className="flex gap-2">
             {viewMode === "chat" && (
-              <Button onClick={addModel}>
-                <Plus className="w-4 h-4 mr-2" />
-                添加模型
+              <Button onClick={addModel} className="text-sm sm:text-base">
+                <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">添加模型</span>
+                <span className="sm:hidden">添加</span>
               </Button>
             )}
           </div>
@@ -404,26 +327,25 @@ export default function HomePage() {
 
         {/* 主要内容区域 */}
         {viewMode === "marketplace" ? (
-          <ModelMarketplace 
+          <ModelMarketplace
             onSelectModel={addModelFromMarketplace}
             onStartChat={startChatFromMarketplace}
-            favoriteModels={favoriteModels}
-            onToggleFavorite={toggleFavorite}
+            disabled={openDialogs.size > 0} // 当有对话框打开时禁用卡片点击
           />
         ) : (
           <>
             {models.length === 0 ? (
-              <Card className="text-center py-12">
-                <CardContent>
-                  <p className="text-muted-foreground mb-4">还没有添加任何模型，点击上方按钮开始添加</p>
-                  <Button onClick={addModel}>
-                    <Plus className="w-4 h-4 mr-2" />
+              <Card className="text-center py-8 sm:py-12">
+                <CardContent className="px-4">
+                  <p className="text-sm sm:text-base text-muted-foreground mb-4">还没有添加任何模型，点击上方按钮开始添加</p>
+                  <Button onClick={addModel} className="text-sm sm:text-base">
+                    <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
                     添加第一个模型
                   </Button>
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid gap-8 md:grid-cols-2">
+              <div className="grid gap-4 sm:gap-6 md:grid-cols-1 lg:grid-cols-2">
                 {models.map((model) => (
                   <ModelChat
                     key={model.id}
@@ -434,8 +356,6 @@ export default function HomePage() {
                     onClearMessages={() => clearModelMessages(model.id)}
                     onRemove={() => removeModel(model.id)}
                     isDialog={false}
-                    isFavorite={favoriteModels[model.id]}
-                    onToggleFavorite={() => toggleFavorite(model.id)}
                   />
                 ))}
               </div>
@@ -458,7 +378,7 @@ export default function HomePage() {
                 }
               }}
             >
-              <DialogContent className="max-w-4xl max-h-[85vh] p-0">
+              <DialogContent className="max-w-[90vw] sm:max-w-4xl max-h-[80vh] sm:max-h-[80vh] p-0">
                 <DialogHeader className="sr-only">
                   <DialogTitle>{model.name}</DialogTitle>
                 </DialogHeader>
@@ -470,8 +390,6 @@ export default function HomePage() {
                   onClearMessages={() => clearDialogMessages(dialogId)}
                   onRemove={() => closeDialog(dialogId)}
                   isDialog={true}
-                  isFavorite={favoriteModels[dialogId]}
-                  onToggleFavorite={() => toggleFavorite(dialogId)}
                 />
               </DialogContent>
             </Dialog>

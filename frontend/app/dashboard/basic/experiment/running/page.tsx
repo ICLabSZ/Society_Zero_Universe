@@ -7,7 +7,6 @@ import { DetailPanel } from "@/app/dashboard/basic/experiment/running/components
 import { MainViewer } from "@/app/dashboard/basic/experiment/running/components/main-viewer"
 // import { CreateExperimentModal } from "@/components/create-experiment-modal"
 import { AiAssistant } from "@/app/dashboard/basic/experiment/running/components/ai-assistant"
-import { UserProfile } from "@/app/dashboard/basic/experiment/running/components/user-profile"
 import { StatsModal } from "@/app/dashboard/basic/experiment/running/components/stats-modal"
 import { ABTestModal } from "@/app/dashboard/basic/experiment/running/components/ab-test-modal"
 import { Toaster } from "@/app/dashboard/basic/experiment/running/components/ui/toaster"
@@ -44,6 +43,7 @@ export default function HomePage() {
   const [selectedActor, setSelectedActor] = useState<FrontendActor | null>(null)
   const [syncToLatest, setSyncToLatest] = useState(true)
   const [drafts, setDrafts] = useState<any[]>([])
+  const [showMobileDetail, setShowMobileDetail] = useState(false) // Mobile state for switching between MainViewer and DetailPanel
 
   // UI 扩展相关状态
   const [uiConfig, setUiConfig] = useState<StructureUIConfig | null>(null);
@@ -228,9 +228,8 @@ export default function HomePage() {
         }
       />
 
-      <div className="flex-1 flex overflow-hidden">
-
-
+      {/* Desktop Layout: Side by side panels */}
+      <div className="hidden lg:flex lg:flex-1 lg:overflow-hidden">
         <div className="flex-1 relative">
           <MainViewer
             experiment={experiment}
@@ -262,6 +261,62 @@ export default function HomePage() {
         />
       </div>
 
+      {/* Mobile Layout: Stacked panels with tabs */}
+      <div className="lg:hidden flex flex-col flex-1 overflow-hidden">
+        {/* Mobile tabs for switching between MainViewer and DetailPanel */}
+        <div className="flex border-b bg-white">
+          <button
+            className={`flex-1 px-3 py-2 text-sm font-medium ${
+              !showMobileDetail ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-600'
+            }`}
+            onClick={() => setShowMobileDetail(false)}
+          >
+            主视图
+          </button>
+          <button
+            className={`flex-1 px-3 py-2 text-sm font-medium ${
+              showMobileDetail ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-600'
+            }`}
+            onClick={() => setShowMobileDetail(true)}
+          >
+            详细信息
+          </button>
+        </div>
+
+        {/* Content area */}
+        <div className="flex-1 relative overflow-hidden">
+          {!showMobileDetail ? (
+            <MainViewer
+              experiment={experiment}
+              currentTick={displayTick}
+              isPlaying={isPlaying}
+              onActorSelect={handleActorSelect}
+              selectedActor={selectedActor}
+            />
+          ) : (
+            <DetailPanel
+              isOpen={true}
+              experiment={experiment}
+              currentTick={displayTick}
+              selectedActor={selectedActor}
+              onActorSelect={handleActorSelect}
+              maxTicks={completedTicks}
+              onTogglePanel={() => {}} // Mobile doesn't need toggle
+              extraTabs={uiConfig?.detailPanelTabs}
+            />
+          )}
+
+          {/* 渲染由Structure配置的模态框 */}
+          {Modals && (
+            <Modals
+              experiment={experiment}
+              activeModal={activeModal}
+              closeModal={() => setActiveModal(null)}
+            />
+          )}
+        </div>
+      </div>
+
       {/* <CreateExperimentModal
         key={modalKey} // 添加key属性，强制重新创建组件
         isOpen={createModalOpen}
@@ -281,7 +336,6 @@ export default function HomePage() {
         currentTick={displayTick}
       /> */}
 
-      <UserProfile />
       <Toaster />
     </div>
   )

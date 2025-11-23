@@ -540,7 +540,7 @@ export function ScheduleEditor({
 
       {/* 环节详情对话框 */}
       <Dialog open={nodeDetailDialogOpen} onOpenChange={setNodeDetailDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto bg-slate-100 dark:bg-gray-800">
+        <DialogContent className="max-w-4xl max-h-[80vh]  overflow-y-auto bg-background">
           <DialogHeader>
             <DialogTitle>
               环节详情 - {activeNode?.id || 'Unknown'}

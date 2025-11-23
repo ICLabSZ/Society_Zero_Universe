@@ -12,46 +12,49 @@ interface ModelSettingsProps {
 
 export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) {
   return (
-    <div className="space-y-4 max-h-96 overflow-y-auto">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="name">模型名称</Label>
-          <Input id="name" value={config.name} onChange={(e) => onUpdate({ name: e.target.value })} />
+    <div className="space-y-3 sm:space-y-4 max-h-80 sm:max-h-96 overflow-y-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-1 sm:space-y-2">
+          <Label htmlFor="name" className="text-xs sm:text-sm">模型名称</Label>
+          <Input id="name" value={config.name} onChange={(e) => onUpdate({ name: e.target.value })} className="text-xs sm:text-sm h-8 sm:h-10" />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="model">模型</Label>
+        <div className="space-y-1 sm:space-y-2">
+          <Label htmlFor="model" className="text-xs sm:text-sm">模型</Label>
           <Input
             id="model"
             value={config.model}
             onChange={(e) => onUpdate({ model: e.target.value })}
             placeholder="Qwen/QwQ-32B-Preview"
+            className="text-xs sm:text-sm h-8 sm:h-10"
           />
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="baseUrl">Base URL</Label>
+      <div className="space-y-1 sm:space-y-2">
+        <Label htmlFor="baseUrl" className="text-xs sm:text-sm">Base URL</Label>
         <Input
           id="baseUrl"
           value={config.baseUrl}
           onChange={(e) => onUpdate({ baseUrl: e.target.value })}
           placeholder="https://api.siliconflow.cn/v1"
+          className="text-xs sm:text-sm h-8 sm:h-10"
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="apiKey">API Key</Label>
+      <div className="space-y-1 sm:space-y-2">
+        <Label htmlFor="apiKey" className="text-xs sm:text-sm">API Key</Label>
         <Input
           id="apiKey"
           type="password"
           value={config.apiKey}
           onChange={(e) => onUpdate({ apiKey: e.target.value })}
           placeholder="sk-..."
+          className="text-xs sm:text-sm h-8 sm:h-10"
         />
       </div>
 
-      <div className="space-y-2">
-        <Label>Temperature: {config.temperature}</Label>
+      <div className="space-y-1 sm:space-y-2">
+        <Label className="text-xs sm:text-sm">Temperature: {config.temperature}</Label>
         <Slider
           value={[config.temperature]}
           onValueChange={([value]) => onUpdate({ temperature: value })}
@@ -62,9 +65,9 @@ export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) 
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label>Max Tokens: {config.maxTokens}</Label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div className="space-y-1 sm:space-y-2">
+          <Label className="text-xs sm:text-sm">Max Tokens: {config.maxTokens}</Label>
           <Slider
             value={[config.maxTokens]}
             onValueChange={([value]) => onUpdate({ maxTokens: value })}
@@ -74,8 +77,8 @@ export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) 
             className="w-full"
           />
         </div>
-        <div className="space-y-2">
-          <Label>Top P: {config.topP}</Label>
+        <div className="space-y-1 sm:space-y-2">
+          <Label className="text-xs sm:text-sm">Top P: {config.topP}</Label>
           <Slider
             value={[config.topP]}
             onValueChange={([value]) => onUpdate({ topP: value })}
@@ -88,22 +91,11 @@ export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) 
       </div>
 
       {/* SiliconFlow 特有参数 */}
-      <div className="border-t pt-4">
-        {/* <h4 className="text-sm font-medium mb-3">SiliconFlow 参数</h4> */}
-        
-        <div className="space-y-4">
-          {/* <div className="flex items-center justify-between"> */}
-            {/* <Label htmlFor="enableThinking">启用思考模式</Label>
-            <Switch
-              id="enableThinking"
-              checked={config.enableThinking || false}
-              onCheckedChange={(checked) => onUpdate({ enableThinking: checked })}
-            />
-          </div> */}
-
+      <div className="border-t pt-3 sm:pt-4">
+        <div className="space-y-3 sm:space-y-4">
           {config.enableThinking && (
-            <div className="space-y-2">
-              <Label>思考预算: {config.thinkingBudget || 4096}</Label>
+            <div className="space-y-1 sm:space-y-2">
+              <Label className="text-xs sm:text-sm">思考预算: {config.thinkingBudget || 4096}</Label>
               <Slider
                 value={[config.thinkingBudget || 4096]}
                 onValueChange={([value]) => onUpdate({ thinkingBudget: value })}
@@ -115,9 +107,9 @@ export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) 
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Min P: {config.minP || 0.05}</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="space-y-1 sm:space-y-2">
+              <Label className="text-xs sm:text-sm">Min P: {config.minP || 0.05}</Label>
               <Slider
                 value={[config.minP || 0.05]}
                 onValueChange={([value]) => onUpdate({ minP: value })}
@@ -127,19 +119,8 @@ export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) 
                 className="w-full"
               />
             </div>
-            {/* <div className="space-y-2">
-              <Label>Top K: {config.topK || 50}</Label>
-              <Slider
-                value={[config.topK || 50]}
-                onValueChange={([value]) => onUpdate({ topK: value })}
-                max={100}
-                min={1}
-                step={1}
-                className="w-full"
-              />
-            </div> */}
-            <div className="space-y-2">
-              <Label>频率惩罚: {config.frequencyPenalty || 0.5}</Label>
+            <div className="space-y-1 sm:space-y-2">
+              <Label className="text-xs sm:text-sm">频率惩罚: {config.frequencyPenalty || 0.5}</Label>
               <Slider
                 value={[config.frequencyPenalty || 0.5]}
                 onValueChange={([value]) => onUpdate({ frequencyPenalty: value })}
@@ -151,33 +132,8 @@ export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) 
             </div>
           </div>
 
-          {/* <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>频率惩罚: {config.frequencyPenalty || 0.5}</Label>
-              <Slider
-                value={[config.frequencyPenalty || 0.5]}
-                onValueChange={([value]) => onUpdate({ frequencyPenalty: value })}
-                max={2}
-                min={0}
-                step={0.1}
-                className="w-full"
-              />
-            </div> */}
-            {/* <div className="space-y-2">
-              <Label>生成数量: {config.n || 1}</Label>
-              <Slider
-                value={[config.n || 1]}
-                onValueChange={([value]) => onUpdate({ n: value })}
-                max={4}
-                min={1}
-                step={1}
-                className="w-full"
-              />
-            </div> */}
-          {/* </div> */}
-
-          <div className="space-y-2">
-            <Label htmlFor="stop">停止词 (用逗号分隔)</Label>
+          <div className="space-y-1 sm:space-y-2">
+            <Label htmlFor="stop" className="text-xs sm:text-sm">停止词 (用逗号分隔)</Label>
             <Input
               id="stop"
               value={Array.isArray(config.stop) ? config.stop.join(", ") : config.stop || ""}
@@ -191,10 +147,11 @@ export default function ModelSettings({ config, onUpdate }: ModelSettingsProps) 
                 }
               }}
               placeholder="例如: 停止, end, ..."
+              className="text-xs sm:text-sm h-8 sm:h-10"
             />
           </div>
-                  </div>
         </div>
       </div>
+    </div>
   )
 }

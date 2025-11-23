@@ -2,12 +2,11 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ThumbsUp, MessageCircle, Search, X, User, MessageSquare, Newspaper, Users } from "lucide-react";
+import { ThumbsUp, MessageCircle, X, User, MessageSquare, Newspaper, Users } from "lucide-react";
 import { FrontendExperiment, FrontendActor } from "@/app/dashboard/basic/experiment/running/lib/adapters/types";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Separator } from "@/components/ui/separator";
@@ -24,13 +23,13 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [selectedActor, setSelectedActor] = useState<FrontendActor | null>(null);
   const [actorFilter, setActorFilter] = useState<'authored' | 'feed'>('authored');
-  const [searchTerm, setSearchTerm] = useState("");
+  const [mobileTab, setMobileTab] = useState('users');
 
   useEffect(() => {
     if (!isOpen) { // 关闭时重置状态
       setSelectedPost(null);
       setSelectedActor(null);
-      setSearchTerm("");
+      setMobileTab('users');
     } else { // 打开时重新计算帖子
       const postMap = new Map<string, Post>();
       experiment?.ticks.forEach(tick => {
@@ -42,6 +41,13 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
       setAllPosts(Array.from(postMap.values()));
     }
   }, [isOpen, experiment]);
+
+  // 自动切换到详情页当选择帖子时
+  useEffect(() => {
+    if (selectedPost) {
+      setMobileTab('details');
+    }
+  }, [selectedPost]);
 
   // 数据过滤逻辑
   const filteredPosts = useMemo(() => {
@@ -59,16 +65,8 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
       }
     }
 
-    if (searchTerm) {
-      const lowerCaseSearchTerm = searchTerm.toLowerCase();
-      posts = posts.filter(post =>
-        post.content.toLowerCase().includes(lowerCaseSearchTerm) ||
-        post.author_id.toLowerCase().includes(lowerCaseSearchTerm)
-      );
-    }
-
     return posts.sort((a, b) => b.created_tick - a.created_tick);
-  }, [allPosts, selectedActor, actorFilter, searchTerm, experiment?.ticks]);
+  }, [allPosts, selectedActor, actorFilter, experiment?.ticks]);
 
   // 如果中间列表的帖子因为过滤条件变化而不再包含当前选中的帖子，则取消选中
   useEffect(() => {
@@ -79,20 +77,16 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[95vw] w-[95vw] h-[90vh] flex flex-col p-0 gap-0">
+      <DialogContent className="max-w-[90vw] w-[85vw] h-[80vh] max-h-[80vh] lg:max-w-[85vw] lg:w-[75vw] lg:h-[75vh] lg:max-h-[75vh] flex flex-col p-0 gap-0 overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Top Bar */}
           <header className="flex items-center justify-between p-3 border-b bg-muted/40 shrink-0">
             <h2 className="text-xl font-bold flex items-center gap-3"><Newspaper className="h-6 w-6"/>帖子浏览器</h2>
-            <div className="relative w-1/3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input placeholder="搜索内容或作者..." className="pl-10 h-10" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-                {searchTerm && <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={() => setSearchTerm('')}><X className="h-4 w-4"/></Button>}
-            </div>
-            <div>{/* 空白div用于布局 */}</div>
+            <div className="hidden lg:block">{/* 空白div用于布局 */}</div>
           </header>
 
-          <div className="flex-1 grid grid-cols-12 overflow-hidden">
+          {/* Desktop Layout */}
+          <div className="hidden lg:flex flex-1 grid grid-cols-12 overflow-hidden">
             {/* Left Panel: Actors */}
             <aside className="col-span-3 border-r flex flex-col">
               <div className="p-3 border-b">
@@ -124,13 +118,13 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
             </aside>
 
             {/* Middle Panel: Post List */}
-            <main className="col-span-5 border-r flex flex-col min-h-0">
+            <main className="col-span-6 border-r flex flex-col min-h-0">
               <div className="p-3 border-b flex justify-between items-center shrink-0">
                 <h3 className="text-lg font-semibold flex items-center gap-2">帖子 ({filteredPosts.length})</h3>
                 {selectedActor && (
                   <ToggleGroup type="single" value={actorFilter} onValueChange={(v: 'authored' | 'feed' | '') => v && setActorFilter(v as 'authored' | 'feed')} size="sm">
-                    <ToggleGroupItem value="authored">发布的</ToggleGroupItem>
-                    <ToggleGroupItem value="feed">信息流</ToggleGroupItem>
+                    <ToggleGroupItem value="authored" className="text-xs">发布的</ToggleGroupItem>
+                    <ToggleGroupItem value="feed" className="text-xs">信息流</ToggleGroupItem>
                   </ToggleGroup>
                 )}
               </div>
@@ -145,7 +139,7 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
             </main>
 
             {/* Right Panel: Details */}
-            <aside className="col-span-4 flex flex-col">
+            <aside className="col-span-3 flex flex-col">
               <div className="p-3 border-b shrink-0">
                 <h3 className="text-lg font-semibold flex items-center gap-2"><MessageSquare className="h-5 w-5"/>帖子详情</h3>
               </div>
@@ -183,6 +177,223 @@ export const PostExplorer: React.FC<PostExplorerProps> = ({ experiment, isOpen, 
                 </div>
               </ScrollArea>
             </aside>
+          </div>
+
+          {/* Mobile Layout */}
+          <div className="lg:hidden flex-1 flex flex-col overflow-hidden">
+            {/* Mobile Tab Headers */}
+            <div className="flex p-3 border-b bg-muted/40 flex-shrink-0 gap-1">
+              <button
+                onClick={() => setMobileTab('users')}
+                className={`flex flex-1 text-xs flex-col gap-1 py-3 px-2 rounded-lg transition-colors items-center justify-center border ${
+                  mobileTab === 'users'
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-background hover:bg-muted border-border'
+                }`}
+              >
+                <Users className="h-4 w-4" />
+                <span>用户</span>
+              </button>
+              <button
+                onClick={() => setMobileTab('posts')}
+                className={`flex flex-1 text-xs flex-col gap-1 py-3 px-2 rounded-lg transition-colors items-center justify-center border ${
+                  mobileTab === 'posts'
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-background hover:bg-muted border-border'
+                }`}
+              >
+                <MessageSquare className="h-4 w-4" />
+                <span>帖子</span>
+              </button>
+              <button
+                onClick={() => selectedPost && setMobileTab('details')}
+                disabled={!selectedPost}
+                className={`flex flex-1 text-xs flex-col gap-1 py-3 px-2 rounded-lg transition-colors items-center justify-center border ${
+                  mobileTab === 'details'
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : !selectedPost
+                      ? 'opacity-50 cursor-not-allowed bg-background border-border'
+                      : 'bg-background hover:bg-muted border-border'
+                }`}
+              >
+                <Newspaper className="h-4 w-4" />
+                <span>详情</span>
+              </button>
+            </div>
+
+            {/* Mobile Content Area */}
+            <div className="flex-1 overflow-hidden">
+              {/* Users Tab */}
+              {mobileTab === 'users' && (
+                <div className="flex flex-col h-full">
+                  <div className="p-2 border-b bg-muted/20 flex-shrink-0">
+                    <h3 className="text-base font-semibold flex items-center gap-2">
+                      <Users className="h-4 w-4"/>
+                      <span>选择用户</span>
+                    </h3>
+                    {selectedActor && (
+                      <div className="text-xs text-muted-foreground mt-1">
+                        已选择: {selectedActor.attrs?.name || selectedActor.id}
+                      </div>
+                    )}
+                  </div>
+                  <ScrollArea className="flex-1">
+                    <div className="p-2 space-y-1">
+                      {/* "全部用户"选项 */}
+                      <div
+                        onClick={() => {
+                          setSelectedActor(null);
+                          setMobileTab('posts');
+                        }}
+                        className={`flex items-center gap-2 p-3 rounded-md cursor-pointer transition-colors ${!selectedActor ? 'bg-primary/20' : 'hover:bg-muted/50'}`}
+                      >
+                        <Avatar className="h-8 w-8"><AvatarFallback><Users className="h-5 w-5"/></AvatarFallback></Avatar>
+                        <span className="text-sm font-semibold">全部用户</span>
+                      </div>
+                      <Separator />
+                      {experiment?.actors.map(actor => (
+                        <div
+                          key={actor.id}
+                          onClick={() => {
+                            setSelectedActor(actor);
+                            setMobileTab('posts');
+                          }}
+                          className={`flex items-center gap-3 p-3 rounded-md cursor-pointer transition-colors ${selectedActor?.id === actor.id ? 'bg-primary/20' : 'hover:bg-muted/50'}`}
+                        >
+                          <Avatar className="h-8 w-8"><AvatarImage src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${actor.id}`} /><AvatarFallback>{actor.id.slice(0, 2)}</AvatarFallback></Avatar>
+                          <div className="flex-1 min-w-0">
+                            <span className="text-sm font-medium block truncate">{actor.attrs?.name || actor.id}</span>
+                            <span className="text-xs text-muted-foreground">{actor.id}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </div>
+              )}
+
+              {/* Posts Tab */}
+              {mobileTab === 'posts' && (
+                <div className="flex flex-col h-full">
+                  <div className="p-2 border-b flex justify-between items-center shrink-0 bg-muted/20">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-semibold">帖子 ({filteredPosts.length})</h3>
+                      {selectedActor && (
+                        <span className="text-xs text-muted-foreground">
+                          {selectedActor.attrs?.name || selectedActor.id}
+                        </span>
+                      )}
+                    </div>
+                    {selectedActor && (
+                      <ToggleGroup
+                        type="single"
+                        value={actorFilter}
+                        onValueChange={(v: 'authored' | 'feed' | '') => v && setActorFilter(v as 'authored' | 'feed')}
+                        size="sm"
+                        className="h-7"
+                      >
+                        <ToggleGroupItem value="authored" className="text-xs px-2 py-1">发布的</ToggleGroupItem>
+                        <ToggleGroupItem value="feed" className="text-xs px-2 py-1">信息流</ToggleGroupItem>
+                      </ToggleGroup>
+                    )}
+                  </div>
+                  <ScrollArea className="flex-1 bg-muted/10">
+                    <div className="p-2">
+                      {filteredPosts.length > 0 ? (
+                        filteredPosts.map(post => (
+                          <PostCard
+                            key={post.post_id}
+                            post={post}
+                            isSelected={selectedPost?.post_id === post.post_id}
+                            onSelect={() => setSelectedPost(post)}
+                          />
+                        ))
+                      ) : (
+                        <div className="text-center text-muted-foreground mt-20 p-4">没有找到匹配的帖子。</div>
+                      )}
+                    </div>
+                  </ScrollArea>
+                </div>
+              )}
+
+              {/* Details Tab */}
+              {mobileTab === 'details' && (
+                <div className="flex flex-col h-full">
+                  <div className="p-3 border-b shrink-0 bg-muted/20">
+                    <h3 className="text-base font-semibold flex items-center gap-2">
+                      <MessageSquare className="h-4 w-4"/>
+                      <span>帖子详情</span>
+                    </h3>
+                  </div>
+                  <ScrollArea className="flex-1">
+                    <div className="p-3 w-full">
+                      {selectedPost ? (
+                        <div className="space-y-4 w-full">
+                          {/* 帖子内容 */}
+                          <div className="bg-background rounded-lg border p-3 w-full">
+                            <div className="flex items-start gap-3 mb-3">
+                              <Avatar className="h-10 w-10 flex-shrink-0">
+                                <AvatarImage src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${selectedPost.author_id}`} />
+                                <AvatarFallback className="text-sm font-medium">{selectedPost.author_id.slice(0, 2)}</AvatarFallback>
+                              </Avatar>
+                              <div className="min-w-0 flex-1">
+                                <p className="font-semibold text-sm text-foreground truncate">@{selectedPost.author_id}</p>
+                                <p className="text-xs text-muted-foreground">Step {selectedPost.created_tick}</p>
+                              </div>
+                            </div>
+                            <div className="text-sm leading-relaxed whitespace-pre-wrap break-words w-full">
+                              {selectedPost.content}
+                            </div>
+                            <div className="flex items-center gap-4 mt-3 pt-3 border-t">
+                              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <ThumbsUp className="h-3 w-3" />
+                                <span>{selectedPost.likes.length}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <MessageCircle className="h-3 w-3" />
+                                <span>{selectedPost.replies.length}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 回复部分 */}
+                          {selectedPost.replies.length > 0 && (
+                            <div className="space-y-3">
+                              <h4 className="font-semibold text-sm text-foreground sticky top-0 bg-background py-2 border-b">
+                                回复 ({selectedPost.replies.length})
+                              </h4>
+                              {selectedPost.replies.map(reply => (
+                                <div key={reply.reply_id} className="flex gap-3">
+                                  <Avatar className="h-8 w-8 flex-shrink-0 mt-1">
+                                    <AvatarImage src={`https://api.dicebear.com/7.x/pixel-art/svg?seed=${reply.author_id}`} />
+                                    <AvatarFallback className="text-xs">{reply.author_id.slice(0,2)}</AvatarFallback>
+                                  </Avatar>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <p className="text-xs font-semibold text-foreground truncate flex-1">@{reply.author_id}</p>
+                                      <span className="text-xs text-muted-foreground flex-shrink-0">Step {reply.created_tick}</span>
+                                    </div>
+                                    <div className="bg-muted/50 rounded-lg p-2 w-full text-xs leading-relaxed break-words">
+                                      <p className="break-words">{reply.content}</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center h-64 text-center">
+                          <MessageSquare className="h-12 w-12 text-muted-foreground mb-3" />
+                          <p className="text-sm text-muted-foreground mb-2">选择帖子查看详情</p>
+                          <p className="text-xs text-muted-foreground">回到帖子列表选择一篇帖子</p>
+                        </div>
+                      )}
+                    </div>
+                  </ScrollArea>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </DialogContent>

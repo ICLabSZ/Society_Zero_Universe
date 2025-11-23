@@ -253,6 +253,7 @@ export default function DatasetsShowcase() {
           <Input
             placeholder="搜索数据集名称、描述或标签..."
             value={searchTerm}
+            withLeftIcon
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
           />
@@ -299,82 +300,82 @@ export default function DatasetsShowcase() {
               </Card>
             </DialogTrigger>
 
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-white p-10 dark:bg-gray-800">
-              <DialogHeader>
+            <DialogContent className="max-w-[75vw] sm:max-w-2xl max-h-[80vh] sm:max-h-[80vh] overflow-y-auto bg-white dark:bg-gray-800 p-4 sm:p-5 lg:p-8">
+              <DialogHeader className="pb-2 sm:pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <DialogTitle className="text-xl mb-2">{dataset.name}</DialogTitle>
-                    <div className="flex items-center gap-2 mb-3">
-                      <Badge variant="secondary">{dataset.category}</Badge>
+                    <DialogTitle className="text-base sm:text-lg mb-1 sm:mb-2">{dataset.name}</DialogTitle>
+                    <div className="flex items-center gap-1 sm:gap-2 mb-2 sm:mb-3">
+                      <Badge variant="secondary" className="text-xs">{dataset.category}</Badge>
                     </div>
                   </div>
                 </div>
               </DialogHeader>
 
-              <div className="space-y-6">
-                <DialogDescription className="text-base leading-relaxed" dangerouslySetInnerHTML={{ __html: dataset.fullDescription }}>
+              <div className="space-y-3 sm:space-y-5">
+                <DialogDescription className="text-xs sm:text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: dataset.fullDescription }}>
                 </DialogDescription>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <h4 className="font-medium flex items-center">
-                      <FileText className="w-4 h-4 mr-2" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
+                  <div className="space-y-1 sm:space-y-2">
+                    <h4 className="font-medium flex items-center text-xs sm:text-sm">
+                      <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                       数据规模
                     </h4>
-                    <p className="text-sm text-muted-foreground">{dataset.size}</p>
+                    <p className="text-xs text-muted-foreground">{dataset.size}</p>
                   </div>
-                  <div className="space-y-2">
-                    <h4 className="font-medium">数据格式</h4>
-                    <p className="text-sm text-muted-foreground">{dataset.format}</p>
+                  <div className="space-y-1 sm:space-y-2">
+                    <h4 className="font-medium text-xs sm:text-sm">数据格式</h4>
+                    <p className="text-xs text-muted-foreground">{dataset.format}</p>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <h4 className="font-medium flex items-center">
-                    <Tag className="w-4 h-4 mr-2" />
+                <div className="space-y-1 sm:space-y-2">
+                  <h4 className="font-medium flex items-center text-xs sm:text-sm">
+                    <Tag className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                     标签
                   </h4>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1">
                     {dataset.tags.map((tag) => (
-                      <Badge key={tag} variant="outline">
+                      <Badge key={tag} variant="outline" className="text-xs px-1 sm:px-2">
                         {tag}
                       </Badge>
                     ))}
                   </div>
                 </div>
 
-                <div className="pt-4 border-t">
-                  <div className="flex gap-4 mb-4">
-                    <Button 
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white" 
-                      size="lg"
+                <div className="pt-3 border-t">
+                  <div className="flex flex-col sm:flex-row gap-2 mb-3">
+                    <Button
+                      className="w-full sm:flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm"
+                      size="sm"
                       disabled={downloadState.isDownloading}
                       onClick={() => handleDownload(dataset.id)}
                     >
                       {downloadState.isDownloading ? (
                         <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          <Loader2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2 animate-spin" />
                           下载中... {downloadState.progress}%
                         </>
                       ) : (
                         <>
-                          <Download className="w-4 h-4 mr-2" />
+                          <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                           下载数据集
                         </>
                       )}
                     </Button>
                     <Button
                       variant="outline"
-                      size="lg"
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                      size="sm"
+                      className="w-full sm:flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm"
                       onClick={() => window.open(dataset.sourceUrl, '_blank')}
                     >
-                      <FileText className="w-4 h-4 mr-2" />
+                      <FileText className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
                       查看数据源
                     </Button>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2 text-center">
-                    {supportsFileSystemAccess 
+                  <p className="text-xs text-muted-foreground mt-1 text-center px-1">
+                    {supportsFileSystemAccess
                       ? "所有文件都可选择保存位置，大文件会直接下载到选定位置 • 请遵守数据使用协议和学术伦理规范"
                       : "文件将下载到默认下载文件夹 • 请遵守数据使用协议和学术伦理规范"
                     }

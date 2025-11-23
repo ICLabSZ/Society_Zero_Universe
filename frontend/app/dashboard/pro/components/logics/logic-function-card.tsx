@@ -65,7 +65,7 @@ export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardP
 				background: "linear-gradient(145deg, #F8FAFC, #F1F5F9)",
 				boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.1)`,
 			}}
-			className="chroma-card w-full h-50 @md:h-42 @xl:h-36 overflow-hidden rounded-xl transition-all duration-300"
+			className="chroma-card w-full h-60 rounded-xl transition-all duration-300"
 		>
 			<div className="relative flex h-full flex-col overflow-hidden rounded-xl text-gray-800">
 				{/* 背景装饰 */}
@@ -97,8 +97,8 @@ export function LogicFunctionCard({ fn, onClick, index = 0 }: LogicFunctionCardP
 				</div>
 
 				{/* 卡片内容 */}
-				<div className="flex-1 px-3 py-1 min-h-0 flex flex-col">
-					<p className="text-md leading-relaxed line-clamp-none text-gray-600 flex-1 min-h-0 py-2">
+				<div className="flex-1 px-3 py-1 min-h-0 flex flex-col min-h-[80px]">
+					<p className="text-md leading-relaxed text-gray-600 py-2 overflow-y-auto">
 						{card.description}
 					</p>
 				</div>

@@ -129,32 +129,32 @@ export function Schoolar() {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-gray-900 mb-6">推荐学者</h2>
-      <div className="space-y-4">
+      <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4 sm:mb-6">推荐学者</h2>
+      <div className="space-y-3 sm:space-y-4">
         {scholars.map((scholar) => (
           <Dialog key={scholar.id}>
             <DialogTrigger asChild>
               <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-start space-x-4">
-                    <Avatar className="w-16 h-16">
+                <CardContent className="p-4 sm:p-6">
+                  <div className="flex items-start space-x-3 sm:space-x-4">
+                    <Avatar className="w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0">
                       <AvatarImage className="object-cover" src={scholar.avatar} sizes="64x64"/>
                       <AvatarFallback>{scholar.name.slice(0, 2)}</AvatarFallback>
                     </Avatar>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg font-semibold text-gray-900">{scholar.name} ({scholar.englishName})</h3>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between mb-2">
+                        <h3 className="text-base sm:text-lg font-semibold text-gray-900 leading-tight">{scholar.name} ({scholar.englishName})</h3>
                         {/* <Button variant="outline" size="sm" onClick={(e) => e.stopPropagation()}>
                           + 关注
                         </Button> */}
                       </div>
-                      <p className="text-gray-600 text-sm mb-2">{scholar.institution}</p>
-                      <div className="flex items-center space-x-4 text-sm text-gray-500 mb-3">
+                      <p className="text-gray-600 text-xs sm:text-sm mb-2">{scholar.institution}</p>
+                      <div className="flex flex-wrap gap-2 sm:gap-4 text-xs sm:text-sm text-gray-500 mb-3">
                         <span>总下载量 {scholar.downloads.toLocaleString()}</span>
                         <span>论文 {scholar.papers}</span>
                         <span>领域指数 {scholar.fieldIndex}</span>
                       </div>
-                      <p className="text-gray-700 text-sm">
+                      <p className="text-gray-700 text-xs sm:text-sm line-clamp-2 sm:line-clamp-none">
                         {scholar.recentPaper}
                       </p>
                     </div>
@@ -162,87 +162,81 @@ export function Schoolar() {
                 </CardContent>
               </Card>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl">
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle className="flex items-center space-x-4">
-                  <Avatar className="w-24 h-24 rounded-lg">
-                    <AvatarImage 
-                      src={scholar.avatar} 
+                <DialogTitle className="flex flex-col sm:flex-row sm:items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                  <Avatar className="w-16 h-16 sm:w-24 sm:h-24 rounded-lg flex-shrink-0">
+                    <AvatarImage
+                      src={scholar.avatar}
                       className="object-cover w-full h-full"
                       style={{ aspectRatio: '1/1' }}
                     />
                     <AvatarFallback>{scholar.name.slice(0, 2)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <h2 className="text-2xl font-bold">{scholar.name} ({scholar.englishName})</h2>
-                    <p className="text-gray-500">{scholar.institution}</p>
+                    <h2 className="text-xl sm:text-2xl font-bold">{scholar.name} ({scholar.englishName})</h2>
+                    <p className="text-gray-500 text-sm sm:text-base">{scholar.institution}</p>
                   </div>
                 </DialogTitle>
               </DialogHeader>
-              <div className="mt-6">
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="bg-white rounded-lg p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold mb-4">📊 概览</h3>
-                    <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="mt-4 sm:mt-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="bg-white rounded-lg p-4 sm:p-6 shadow-sm">
+                    <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">📊 概览</h3>
+                    <div className="grid grid-cols-2 gap-4 mb-4 sm:mb-6">
                       <div className="text-center">
-                        <div className="text-2xl font-bold">{scholar.stats.papers}</div>
-                        <div className="text-sm text-gray-500">论文数量</div>
+                        <div className="text-xl sm:text-2xl font-bold">{scholar.stats.papers}</div>
+                        <div className="text-xs sm:text-sm text-gray-500">论文数量</div>
                       </div>
                       {/* <div className="text-center">
                         <div className="text-2xl font-bold">{scholar.stats.repositories}</div>
                         <div className="text-sm text-gray-500">项目数量</div>
                       </div> */}
                       <div className="text-center">
-                        <div className="text-2xl font-bold">{scholar.stats.citations}</div>
-                        <div className="text-sm text-gray-500">知网论文总下载量</div>
+                        <div className="text-xl sm:text-2xl font-bold">{scholar.stats.citations}</div>
+                        <div className="text-xs sm:text-sm text-gray-500">知网论文总下载量</div>
                       </div>
                     </div>
-                    <div className="space-y-4">
+                    <div className="space-y-3 sm:space-y-4">
                       <div className="flex items-start">
-                        <span className="text-gray-600 font-medium mb-2">兼任职务</span>
+                        <span className="text-gray-600 font-medium mb-2 text-sm sm:text-base">兼任职务</span>
                       </div>
-                      <div className="space-y-2">
+                      <div className="space-y-1 sm:space-y-2">
                         {scholar.stats.positions.map((position, index) => (
-                          <div 
-                            key={index} 
-                            className="flex items-center text-gray-700 text-sm"
+                          <div
+                            key={index}
+                            className="flex items-start text-gray-700 text-xs sm:text-sm"
                           >
-                            <span className="mr-2">•</span>
-                            <span>{position}</span>
+                            <span className="mr-2 mt-0.5">•</span>
+                            <span className="leading-tight">{position}</span>
                           </div>
                         ))}
                       </div>
                     </div>
                   </div>
-                  <div className="bg-white rounded-lg p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold mb-4">🌟 研究亮点</h3>
-                    <div className="space-y-4">
+                  <div className="bg-white rounded-lg p-4 sm:p-6 shadow-sm">
+                    <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">🌟 研究亮点</h3>
+                    <div className="space-y-3 sm:space-y-4">
                       {scholar.highlights.map((highlight, index) => (
-                        <div key={index} className="p-4 bg-gray-50 rounded-lg">
-                          <h4 className="font-semibold mb-2">{highlight.title}</h4>
-                          <p className="text-sm text-gray-600 mb-2">{highlight.description}</p>
+                        <div key={index} className="p-3 sm:p-4 bg-gray-50 rounded-lg">
+                          <h4 className="font-semibold mb-2 text-sm sm:text-base">{highlight.title}</h4>
+                          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{highlight.description}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
-                <div className="mt-6 p-6 bg-white rounded-lg shadow-sm">
-                  <div className="flex justify-between items-center mb-4">
-                    {/* <div>
-                      <span className="text-2xl font-bold text-blue-600">{scholar.stats.marketValue}</span>
-                      <span className="text-gray-500 ml-2">学术影响力</span>
-                    </div> */}
-                    <div>
-                      <a 
-                        href={scholar.stats.personalPageUrl} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="text-blue-600 hover:text-blue-800 flex items-center"
-                      >
-                        <span className="mr-2">👨‍🏫</span>
-                        <span>个人主页</span>
-                      </a>
-                    </div>
+                <div className="mt-4 sm:mt-6 p-4 sm:p-6 bg-white rounded-lg shadow-sm">
+                  <div className="flex justify-start items-center">
+                    <a
+                      href={scholar.stats.personalPageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:text-blue-800 flex items-center text-sm sm:text-base"
+                    >
+                      <span className="mr-2">👨‍🏫</span>
+                      <span>个人主页</span>
+                    </a>
                   </div>
                 </div>
               </div>

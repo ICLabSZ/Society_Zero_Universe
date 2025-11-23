@@ -2,8 +2,8 @@
 
 "use client"
 
-import { useState } from "react"
-import { Edit3, Folder, Settings, ChevronsLeft } from "lucide-react"
+import { useState, useEffect } from "react"
+import { Edit3, Folder, Settings, ChevronsLeft, MessageSquare, LayoutDashboard } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
@@ -11,16 +11,36 @@ import { useAppStateContext, useCurrentProject } from "@/app/dashboard/pro/compo
 import { DEFAULT_PROJECT_ID } from "@/app/dashboard/pro/lib/constants"
 import { useToast } from "@/hooks/use-toast"
 
-export function GlobalHeader() {
+export function GlobalHeader({
+	mobileView,
+	onToggleMobileView
+}: {
+	mobileView?: 'chat' | 'cockpit'
+	onToggleMobileView?: () => void
+}) {
 	const { state, actions } = useAppStateContext()
 	const currentProject = useCurrentProject()
 	const router = useRouter()
 	const { toast } = useToast()
 
+	// 移动端检测
+	const [isMobile, setIsMobile] = useState(false)
+
 	// 项目重命名相关状态
 	const [isEditingProjectName, setIsEditingProjectName] = useState(false)
 	const [tempProjectName, setTempProjectName] = useState("")
 	const [projectSaveError, setProjectSaveError] = useState(false)
+
+	// 移动端检测
+	useEffect(() => {
+		const checkMobile = () => {
+			const isMobileDevice = window.innerWidth < 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+			setIsMobile(isMobileDevice)
+		}
+		checkMobile()
+		window.addEventListener('resize', checkMobile)
+		return () => window.removeEventListener('resize', checkMobile)
+	}, [])
 
 	const handleProjectNameEdit = () => {
 		setTempProjectName(currentProject.projectName || "")
@@ -129,9 +149,31 @@ export function GlobalHeader() {
 					)}
 				</div>
 
-				{/* 右侧为空，保持平衡 */}
+				{/* 右侧：移动端导航按钮 */}
 				<div className='flex items-center gap-2 w-12 sm:w-auto'>
-					{/* 未来可能的全局操作按钮 */}
+					{isMobile && onToggleMobileView && mobileView && (
+						<div className='flex items-center gap-1 bg-black/20 rounded-lg p-1'>
+							<Button
+								variant={mobileView === 'chat' ? 'secondary' : 'ghost'}
+								size='sm'
+								onClick={() => mobileView === 'cockpit' && onToggleMobileView()}
+								className='h-7 w-7 p-0 text-white/80 hover:text-white'
+								title='对话'
+							>
+								<MessageSquare className='h-4 w-4' />
+							</Button>
+							<Button
+								variant={mobileView === 'cockpit' ? 'secondary' : 'ghost'}
+								size='sm'
+								onClick={() => mobileView === 'chat' && onToggleMobileView()}
+								className='h-7 w-7 p-0 text-white/80 hover:text-white'
+								title='驾驶舱'
+							>
+								<LayoutDashboard className='h-4 w-4' />
+							</Button>
+						</div>
+					)}
+					{/* 桌面端未来可能的全局操作按钮 */}
 				</div>
 			</div>
 		</div>

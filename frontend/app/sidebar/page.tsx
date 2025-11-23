@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import { usePathname } from 'next/navigation'
 import { UserAvatar } from "@/components/ui/user-avatar"
 import { useAuth } from "@/app/login/context"
-import { useSidebar } from "@/lib/sidebar-context"
+import { useSidebar, SidebarProvider } from "@/lib/sidebar-context"
 import Image from "next/image"
 import {
   Search,
@@ -21,7 +21,7 @@ import {
     Activity,
     BadgeInfo,
     Menu,
-    BookOpen,
+    Rocket,
     ChevronDown,
     HelpCircle,
     Zap,
@@ -37,6 +37,7 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
   } from "@/components/ui/collapsible"
+  import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
   // Reusable component for sidebar text to handle animation
   const SidebarText = ({ isCollapsed, children }: { isCollapsed: boolean, children: React.ReactNode }) => (
@@ -46,10 +47,14 @@ import {
   );
 
   const SidebarNav = () => {
-    const { isCollapsed } = useSidebar()
+    const { isCollapsed, closeSidebar } = useSidebar()
     const { user, isAdmin } = useAuth()
     const pathname = usePathname()
     const [openSections, setOpenSections] = useState<string[]>([]);
+
+    const handleNavigationClick = () => {
+      closeSidebar()
+    }
 
     useEffect(() => {
         const sections: { [key: string]: string[] } = {
@@ -90,69 +95,69 @@ import {
     if (isCollapsed) {
         return (
                     <nav className="flex-1 p-2 overflow-y-auto space-y-1">
-                        <Link href="/dashboard">
+                        <Link href="/dashboard" onClick={handleNavigationClick}>
                             <Button className={`w-full justify-center h-12 px-4 mb-5 bg-[#61CBF4] hover:bg-[#4BB5E3] text-white font-bold text-lg rounded-full shadow-md hover:shadow-lg transition-all duration-200 ${pathname === '/dashboard' ? 'ring-2 ring-[#61CBF4] ring-offset-2 ring-offset-gray-900' : ''}`} title="开始实验">
-                                <Home className="h-5 w-5 flex-shrink-0 font-bold" />
+                                <Rocket className="h-5 w-5 flex-shrink-0 font-bold" />
                             </Button>
                         </Link>
 
                         {/* 直接显示所有可选项 */}
-                        <Link href="/dashboard/management/experiments">
+                        <Link href="/dashboard/management/experiments" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
                                 <FlaskConical className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="/tools/model_setting?from=basic">
+                        <Link href="/tools/model_setting?from=basic" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/tools/model_setting")} title="我的模型">
                                 <Component className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="/tools/survey">
+                        <Link href="/tools/survey" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/tools/survey")} title="问卷调查">
                                 <ClipboardList className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="/tools/model_lib">
+                        <Link href="/tools/model_lib" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/tools/model_lib")} title="了解大模型">
                                 <Store className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="/tools/datasets_lib">
+                        <Link href="/tools/datasets_lib" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/tools/datasets_lib")} title="数据集">
                                 <LibraryBig className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="http://172.31.226.59:8000/SocialBot/">
+                        <Link href="http://172.31.226.59:8000/SocialBot/" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("http://172.31.226.59:8000/SocialBot/")} title="InfoPulse">
                                 <Activity className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="/tools/schoolar_navigation">
+                        <Link href="/tools/schoolar_navigation" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/tools/schoolar_navigation")} title="论文助手">
                                 <Search className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="/tools/help_center">
+                        <Link href="/tools/help_center" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/tools/help_center")} title="帮助中心">
                                 <BadgeInfo className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
-                        <Link href="/tools/faq">
+                        <Link href="/tools/faq" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/tools/faq")} title="常见问题">
                                 <HelpCircle className="h-4 w-4 flex-shrink-0" />
                             </Button>
                         </Link>
 
                         {user && isAdmin() && (
-                            <Link href="/dashboard/admin/experiments">
+                            <Link href="/dashboard/admin/experiments" onClick={handleNavigationClick}>
                                 <Button variant="ghost" className={getButtonClass("/dashboard/admin/experiments")} title="实验管理">
                                     <Container className="h-4 w-4 flex-shrink-0" />
                                 </Button>
@@ -165,10 +170,10 @@ import {
     return (
         <nav className="flex-1 p-2 overflow-y-auto space-y-1">
             <div className="mb-2"></div>
-            <Link href="/dashboard">
+            <Link href="/dashboard" onClick={handleNavigationClick}>
                 <Button className={`w-full justify-center h-12 px-4 mb-6 bg-[#61CBF4] hover:bg-[#4BB5E3] text-white font-bold text-lg rounded-full shadow-md hover:shadow-lg transition-all duration-200 ${pathname === '/dashboard' ? 'ring-2 ring-[#61CBF4] ring-offset-2 ring-offset-gray-900' : ''}`}>
-                    <Home className="h-5 w-5 flex-shrink-0" />
-                    <span className="ml-2 text-lg font-bold">开始实验</span>
+                    <Rocket className="h-7 w-7 flex-shrink-0" />
+                    <span className="ml-2 text-xl font-bold">开始实验</span>
                 </Button>
             </Link>
 
@@ -181,19 +186,19 @@ import {
                     </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1 pt-1">
-                    <Link href="/dashboard/management/experiments">
+                    <Link href="/dashboard/management/experiments" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
                             <FlaskConical className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>实验管理</SidebarText>
                         </Button>
                     </Link>
-                    <Link href="/tools/model_setting?from=basic">
+                    <Link href="/tools/model_setting?from=basic" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/tools/model_setting")} title="我的模型">
                             <Component className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>我的模型</SidebarText>
                         </Button>
                     </Link>
-                    <Link href="/tools/survey">
+                    <Link href="/tools/survey" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/tools/survey")} title="问卷调查">
                             <ClipboardList className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>问卷调查</SidebarText>
@@ -211,7 +216,7 @@ import {
                         </div>
                     </CollapsibleTrigger>
                     <CollapsibleContent className="space-y-1 pt-1">
-                        <Link href="/dashboard/management/experiments">
+                        <Link href="/dashboard/management/experiments" onClick={handleNavigationClick}>
                             <Button variant="ghost" className={getButtonClass("/dashboard/management/experiments")} title="实验管理">
                                 <Container className="h-4 w-4 flex-shrink-0" />
                                 <SidebarText isCollapsed={isCollapsed}>实验管理</SidebarText>
@@ -229,13 +234,13 @@ import {
                     </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1 pt-1">
-                    <Link href="/tools/model_lib">
+                    <Link href="/tools/model_lib" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/tools/model_lib")} title="了解大模型">
                             <Store className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>了解大模型</SidebarText>
                         </Button>
                     </Link>
-                    <Link href="/tools/datasets_lib">
+                    <Link href="/tools/datasets_lib" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/tools/datasets_lib")} title="数据集">
                             <LibraryBig className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>数据集</SidebarText>
@@ -258,13 +263,13 @@ import {
                     </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1 pt-1">
-                    <Link href="http://172.31.226.59:8000/SocialBot/">
+                    <Link href="http://172.31.226.59:8000/SocialBot/" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("http://172.31.226.59:8000/SocialBot/")} title="InfoPulse">
                             <Activity className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>InfoPulse</SidebarText>
                         </Button>
                     </Link>
-                    <Link href="/tools/schoolar_navigation">
+                    <Link href="/tools/schoolar_navigation" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/tools/schoolar_navigation")} title="论文助手">
                             <Search className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>论文助手</SidebarText>
@@ -281,13 +286,13 @@ import {
                     </div>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1 pt-1">
-                    <Link href="/tools/help_center">
+                    <Link href="/tools/help_center" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/tools/help_center")} title="帮助中心">
                             <BadgeInfo className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>帮助中心</SidebarText>
                         </Button>
                     </Link>
-                    <Link href="/tools/faq">
+                    <Link href="/tools/faq" onClick={handleNavigationClick}>
                         <Button variant="ghost" className={getButtonClass("/tools/faq")} title="常见问题">
                             <HelpCircle className="h-4 w-4 flex-shrink-0" />
                             <SidebarText isCollapsed={isCollapsed}>常见问题</SidebarText>
@@ -299,6 +304,10 @@ import {
     )
   }
 
+// Default export for the page
+export default function SidebarPage() {
+    return <Sidebar />
+}
 
   export function Sidebar() {
     const { user, loading, isAdmin } = useAuth()

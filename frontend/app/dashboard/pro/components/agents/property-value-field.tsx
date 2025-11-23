@@ -220,18 +220,21 @@ export function PropertyValueField({
 			return (
 				<div className="space-y-1.5">
 					<Label>{name}</Label>
-					<Textarea
-						value={JSON.stringify(value, null, 2)}
-						onChange={(e) => {
-							try {
-								onChange(JSON.parse(e.target.value))
-							} catch {
-								// 忽略无效 JSON
-							}
-						}}
-						rows={4}
-						placeholder="JSON..."
-					/>
+					<div className="border rounded-md p-2 bg-muted/20">
+						<textarea
+							value={JSON.stringify(value, null, 2)}
+							onChange={(e) => {
+								try {
+									onChange(JSON.parse(e.target.value))
+								} catch {
+									// 忽略无效 JSON
+								}
+							}}
+							rows={4}
+							placeholder="JSON..."
+							className="w-full bg-transparent text-xs font-mono resize-none overflow-x-auto whitespace-pre"
+						/>
+					</div>
 				</div>
 			)
 	}
@@ -259,7 +262,7 @@ function ObjectValueEditor({
 	}
 
 	return (
-		<Card className={level > 0 ? "ml-4" : ""}>
+		<Card className={level > 0 ? "ml-2 sm:ml-4" : ""}>
 			<CardHeader className="py-3">
 				<div className="flex items-start gap-2">
 					{isCollapsible ? (
@@ -345,7 +348,7 @@ function ArrayValueEditor({
 	}
 
 	return (
-		<Card className={level > 0 ? "ml-4" : ""}>
+		<Card className={level > 0 ? "ml-2 sm:ml-4" : ""}>
 			<CardHeader className="py-3">
 				<div className="flex items-start justify-between gap-4">
 					<div className="flex items-start gap-2">

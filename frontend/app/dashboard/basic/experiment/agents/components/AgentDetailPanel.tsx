@@ -8,8 +8,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
+import { Switch } from "@/components/ui/switch"
 import { Save, Plus, X, Bot } from "lucide-react"
-import { ValueEditor } from "./value-editor"
+import { useState } from "react"
 import { Agent, AgentType } from "../hooks/useAgents"
 // import { AGENT_TYPES } from "../lib/constants"
 
@@ -62,117 +63,259 @@ export const AgentDetailPanel = ({
     onUpdate({ [type]: updated })
   }
 
-  return (
-    <div className="bg-white rounded-lg border p-6 space-y-6 h-full flex flex-col">
-      {/* 头部信息 */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Select value={selectedAgent.type} onValueChange={value => onUpdate({ type: value })}>
-            <SelectTrigger className="w-32 h-8">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {agentTypes.map(type => (
-                <SelectItem key={type.value} value={type.value}>
-                  {type.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <span className="text-sm text-gray-600">{selectedAgent.actor_id}</span>
-        </div>
+  // 自定义值编辑器，包含类型选择
+  const CustomValueEditor = ({ value, onChange }: { value: any, onChange: (value: any) => void }) => {
+    const [editMode, setEditMode] = useState("auto")
+    const [tempValue, setTempValue] = useState(value)
 
-        {selectedAgent.isModified && (
+    // 检测值类型
+    const detectType = (val: any): string => {
+      if (val === null || val === undefined) return "string"
+      if (typeof val === "boolean") return "boolean"
+      if (typeof val === "number") return "number"
+      if (Array.isArray(val)) return "array"
+      if (typeof val === "object") return "object"
+      return "string"
+    }
+
+    const currentType = editMode === "auto" ? detectType(value) : editMode
+
+    const handleTypeChange = (type: string) => {
+      setEditMode(type as any)
+      // 类型改变时转换值
+      if (type === "string") {
+        onChange(String(value))
+      } else if (type === "number") {
+        onChange(Number(value) || 0)
+      } else if (type === "boolean") {
+        onChange(Boolean(value))
+      } else if (type === "array") {
+        onChange([])
+      } else if (type === "object") {
+        onChange({})
+      }
+    }
+
+    const renderValueEditor = () => {
+      switch (currentType) {
+        case "boolean":
+          return (
+            <div className="flex items-center space-x-1">
+              <Switch
+                checked={Boolean(tempValue)}
+                onCheckedChange={(checked) => {
+                  setTempValue(checked)
+                  onChange(checked)
+                }}
+              />
+              <span className="text-xs text-gray-600 hidden sm:inline">
+                {tempValue ? "true" : "false"}
+              </span>
+            </div>
+          )
+
+        case "number":
+          return (
+            <Input
+              type="number"
+              value={tempValue || ""}
+              onChange={(e) => {
+                const val = Number.parseFloat(e.target.value) || 0
+                setTempValue(val)
+                onChange(val)
+              }}
+              className="h-7 text-xs w-20"
+            />
+          )
+
+        case "array":
+        case "object":
+          return (
+            <Input
+              value={JSON.stringify(tempValue)}
+              onChange={(e) => {
+                try {
+                  const val = JSON.parse(e.target.value)
+                  setTempValue(val)
+                  onChange(val)
+                } catch {
+                  setTempValue(e.target.value)
+                  onChange(e.target.value)
+                }
+              }}
+              className="h-7 text-xs"
+              placeholder={currentType === "array" ? "[]" : "{}"}
+            />
+          )
+
+        default: // string
+          return (
+            <Input
+              value={tempValue || ""}
+              onChange={(e) => {
+                setTempValue(e.target.value)
+                onChange(e.target.value)
+              }}
+              className="h-7 text-xs flex-1"
+            />
+          )
+      }
+    }
+
+    return (
+      <div className="flex items-center gap-1 flex-1">
+        <Select value={currentType} onValueChange={handleTypeChange}>
+          <SelectTrigger className="w-16 h-7 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="string">文本</SelectItem>
+            <SelectItem value="number">数字</SelectItem>
+            <SelectItem value="boolean">布尔</SelectItem>
+            <SelectItem value="array">数组</SelectItem>
+            <SelectItem value="object">对象</SelectItem>
+          </SelectContent>
+        </Select>
+        {renderValueEditor()}
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-white rounded-lg border h-full flex flex-col relative">
+      {/* 浮动保存按钮 - 仅桌面端显示 */}
+      {selectedAgent.isModified && (
+        <div className="absolute top-4 right-4 z-10 hidden sm:block">
           <Button
             onClick={onSave}
             size="sm"
             disabled={isSaving}
-            className="bg-green-500 hover:bg-green-600 text-white"
+            className="bg-green-500 hover:bg-green-600 text-white shadow-lg"
           >
             <Save className="w-4 h-4 mr-1" />
-            {isSaving ? "保存中..." : "保存更改"}
-          </Button>
-        )}
-      </div>
-
-      {/* 角色描述 */}
-      <div className="space-y-2">
-        <label className="text-sm font-medium">角色描述</label>
-        <Textarea
-          value={selectedAgent.role}
-          onChange={e => onUpdate({ role: e.target.value })}
-          rows={4}
-          className="resize-none"
-        />
-      </div>
-
-      {/* 属性配置 */}
-      <div className="space-y-3 flex flex-col flex-1 overflow-y-auto">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">属性 (Attributes)</label>
-          <Button size="sm" variant="outline" onClick={() => addKeyValue("attrs")} className="h-7">
-            <Plus className="w-3 h-3 mr-1" />
-            添加属性
+            {isSaving ? "保存中..." : "保存"}
           </Button>
         </div>
+      )}
 
-        <div className="space-y-2">
-          {Object.entries(selectedAgent.attrs).map(([key, value]) => (
-            <div key={key} className="flex items-start gap-2">
-              <Input
-                value={key}
-                onChange={e => updateKeyValue("attrs", key, e.target.value, value)}
-                className="w-32 h-8 text-sm"
-                placeholder="属性名"
-              />
-              <div className="flex-1">
-                <ValueEditor value={value} onChange={newValue => updateKeyValue("attrs", key, key, newValue)} />
-              </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => removeKeyValue("attrs", key)}
-                className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
-              >
-                <X className="w-3 h-3" />
-              </Button>
+      {/* 固定头部 - 防止被滚动按钮遮挡 */}
+      <div className="pt-4 sm:pt-20">
+        {/* 滚动内容区域 */}
+        <div className="h-[calc(100vh-280px)] sm:h-[calc(100%-5rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 p-4 sm:p-6">
+          <div className="space-y-6">
+            {/* 头部信息 */}
+            <div className="flex items-center gap-3">
+              <Select value={selectedAgent.type} onValueChange={value => onUpdate({ type: value })}>
+                <SelectTrigger className="w-32 sm:w-40 h-8">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {agentTypes.map(type => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <span className="text-sm text-gray-600 truncate">{selectedAgent.actor_id}</span>
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* 参数配置 */}
-      <div className="space-y-3 flex flex-col flex-1 overflow-y-auto">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">参数 (Parameters)</label>
-          <Button size="sm" variant="outline" onClick={() => addKeyValue("params")} className="h-7">
-            <Plus className="w-3 h-3 mr-1" />
-            添加参数
-          </Button>
-        </div>
-
-        <div className="space-y-2">
-          {Object.entries(selectedAgent.params).map(([key, value]) => (
-            <div key={key} className="flex items-start gap-2">
-              <Input
-                value={key}
-                onChange={e => updateKeyValue("params", key, e.target.value, value)}
-                className="w-32 h-8 text-sm"
-                placeholder="参数名"
+            {/* 角色描述 */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">角色描述</label>
+              <Textarea
+                value={selectedAgent.role}
+                onChange={e => onUpdate({ role: e.target.value })}
+                rows={4}
+                className="resize-none"
               />
-              <div className="flex-1">
-                <ValueEditor value={value} onChange={newValue => updateKeyValue("params", key, key, newValue)} />
-              </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => removeKeyValue("params", key)}
-                className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
-              >
-                <X className="w-3 h-3" />
-              </Button>
             </div>
-          ))}
+
+            {/* 属性配置 */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">属性 (Attributes)</label>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => addKeyValue("attrs")}
+                  className="h-7 text-xs sm:text-sm"
+                >
+                  <Plus className="w-3 h-3 mr-1" />
+                  添加属性
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                {Object.entries(selectedAgent.attrs).map(([key, value]) => (
+                  <div key={key} className="flex items-center gap-1">
+                    <Input
+                      value={key}
+                      onChange={e => updateKeyValue("attrs", key, e.target.value, value)}
+                      className="w-20 h-7 text-xs"
+                      placeholder="属性名"
+                    />
+                    <CustomValueEditor
+                      value={value}
+                      onChange={newValue => updateKeyValue("attrs", key, key, newValue)}
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => removeKeyValue("attrs", key)}
+                      className="h-7 w-7 p-0 text-red-600 hover:bg-red-50 flex-shrink-0"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 参数配置 */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium">参数 (Parameters)</label>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => addKeyValue("params")}
+                  className="h-7 text-xs sm:text-sm"
+                >
+                  <Plus className="w-3 h-3 mr-1" />
+                  添加参数
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                {Object.entries(selectedAgent.params).map(([key, value]) => (
+                  <div key={key} className="flex items-center gap-1">
+                    <Input
+                      value={key}
+                      onChange={e => updateKeyValue("params", key, e.target.value, value)}
+                      className="w-20 h-7 text-xs"
+                      placeholder="参数名"
+                    />
+                    <CustomValueEditor
+                      value={value}
+                      onChange={newValue => updateKeyValue("params", key, key, newValue)}
+                    />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => removeKeyValue("params", key)}
+                      className="h-7 w-7 p-0 text-red-600 hover:bg-red-50 flex-shrink-0"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 底部留白确保滚动 */}
+            <div className="h-20"></div>
+          </div>
         </div>
       </div>
     </div>

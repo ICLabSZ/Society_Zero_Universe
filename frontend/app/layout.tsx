@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import { AuthProvider } from "@/app/login/context"
+import { SidebarProvider } from "@/lib/sidebar-context"
 import 'highlight.js/styles/github-dark.css'
 import { Inter } from "next/font/google"
 
@@ -27,7 +28,9 @@ export default function RootLayout({
   return (
     <html lang="zh" className="h-full">
       <body className="h-full m-0 p-0 overflow-x-hidden font-sans">
-        <AuthProvider>{children}</AuthProvider>
+        <SidebarProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </SidebarProvider>
       </body>
     </html>
   )

@@ -107,24 +107,26 @@ export function ArchetypeDetail({
 	return (
 		<div className="h-full flex flex-col">
 			<Tabs defaultValue="config" className="flex-1 flex flex-col">
-				<div className="border-b px-6 py-2 flex items-center">
-					<TabsList>
-						<TabsTrigger value="config">类型</TabsTrigger>
-						<TabsTrigger value="instances">
+				<div className="border-b px-2 sm:px-6 py-2 flex items-center overflow-x-auto">
+					<TabsList className="inline-flex">
+						<TabsTrigger value="config" className="text-sm px-3 py-1">类型</TabsTrigger>
+						<TabsTrigger value="instances" className="text-sm px-3 py-1">
 							列表 ({instanceCount})
 						</TabsTrigger>
 					</TabsList>
 				</div>
 
-		<TabsContent value="config" className="flex-1 overflow-auto p-6">
+		<TabsContent value="config" className="flex-1 overflow-auto px-2 sm:px-6 pt-4 pb-6">
+			<div className="min-w-0 max-w-full">
 				<TypeConfigEditor
 					type={type}
 					onUpdate={onUpdateType}
 					availableModels={modelOptions}
 				/>
-				</TabsContent>
+			</div>
+		</TabsContent>
 
-				<TabsContent value="instances" className="flex-1 p-6">
+				<TabsContent value="instances" className="flex-1 px-2 sm:px-6 pt-4 pb-6">
 					<InstanceTable
 						type={type}
 						instances={instances}

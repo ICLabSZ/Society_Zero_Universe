@@ -66,7 +66,7 @@ export function LogicModuleCard({
 				boxShadow: `0 8px 32px 0 rgba(0, 0, 0, 0.1)`,
 				border: `2px solid rgba(59, 130, 246, 0.3)`,
 			}}
-			className="chroma-card w-full h-50 @md:h-42 @xl:h-36 overflow-hidden rounded-xl transition-all duration-300"
+			className="chroma-card w-full h-60 rounded-xl transition-all duration-300"
 		>
 			<div className="relative flex h-full flex-col overflow-hidden rounded-xl text-gray-800">
 				{/* 背景装饰 */}
@@ -98,23 +98,25 @@ export function LogicModuleCard({
 
 				{/* 卡片标题 */}
 				<div className="px-3 py-2">
-					<h2 className="text-base font-semibold leading-tight truncate">{card.title}</h2>
+					<h2 className="text-base font-semibold leading-tight truncate text-left">{card.title}</h2>
 					<h3
-						className="text-xs font-normal mt-1 text-gray-600 truncate"
+						className="text-xs font-normal mt-1 text-gray-600 truncate text-left"
 					>
 						{card.subtitle}
 					</h3>
 				</div>
 
 				{/* 卡片内容 */}
-				<div className="flex-1 px-3 py-1 min-h-0 flex flex-col">
-					<p className="text-xs leading-relaxed line-clamp-none text-gray-600 flex-1 min-h-0 py-2">
-						{card.description}
-					</p>
+				<div className="flex-1 px-3 py-1 min-h-0 flex flex-col min-h-[80px]">
+					<div className="flex-1 min-h-0 overflow-y-auto">
+						<p className="text-xs leading-relaxed text-gray-600 py-2 text-left">
+							{card.description}
+						</p>
+					</div>
 				</div>
 
 				{/* 卡片底部 */}
-				<div className="p-3">
+				<div className="p-3 shrink-0">
 					<div
 						className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs bg-blue-50 text-blue-600"
 					>

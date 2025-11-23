@@ -322,11 +322,11 @@ export function LogicEditor({
 	}, [eventBus, module, onInjectMagicContext, isInjectingMagic])
 
 	return (
-		<div className="h-full flex flex-col p-6 pt-4 space-y-6">
+		<div className="h-full flex flex-col px-3 sm:px-6 pt-4 pb-6 space-y-6">
 			{/* Header - 移除重复标题，父组件已包含 */}
-			<div className="flex flex-col md:flex-row md:items-center gap-4 mb-2">
-					<div className="flex items-center gap-2">
-						<Label htmlFor="logic-module-selector">当前控制逻辑模块:</Label>
+			<div className="flex flex-col gap-3 mb-2">
+					<div className="flex flex-col sm:flex-row sm:items-center gap-3">
+						<Label htmlFor="logic-module-selector" className="text-sm font-medium whitespace-nowrap">当前控制逻辑模块:</Label>
 						<Select
 							value={module.moduleName || ""}
 							onValueChange={(value) => {
@@ -335,7 +335,7 @@ export function LogicEditor({
 								}
 							}}
 						>
-							<SelectTrigger id="logic-module-selector" className="w-64">
+							<SelectTrigger id="logic-module-selector" className="w-full sm:w-64">
 								<SelectValue placeholder="选择模块" />
 							</SelectTrigger>
 							<SelectContent>
@@ -347,21 +347,21 @@ export function LogicEditor({
 							</SelectContent>
 						</Select>
 					</div>
-					<div className="text-sm text-muted-foreground flex-1">
+					<div className="text-sm text-muted-foreground">
 						{module.metadata.description || "暂无描述"}
 					</div>
 				</div>
-				<ResizablePanelGroup direction="horizontal" className="flex-1 overflow-hidden">
-				<ResizablePanel>
-					<Tabs value={activeTab} onValueChange={setActiveTab} className="flex h-full flex-col overflow-hidden space-y-6 p-6">
+				{/* 移动端使用简单布局，避免复杂的分割面板 */}
+				<div className="flex-1 overflow-hidden">
+					<Tabs value={activeTab} onValueChange={setActiveTab} className="flex h-full flex-col overflow-hidden space-y-6 px-3 sm:px-6">
 
-						<div className="border-b px-6 py-2 flex items-center justify-between">
+						<div className="border-b px-3 sm:px-6 py-2 flex items-center justify-between">
 							<TabsList>
 								<TabsTrigger value="info">说明</TabsTrigger>
 								<TabsTrigger value="source">源码</TabsTrigger>
 							</TabsList>
 						</div>
-												<TabsContent value="info" className="flex-1 overflow-auto p-6 space-y-6">
+												<TabsContent value="info" className="flex-1 overflow-auto px-3 sm:px-6 pt-4 pb-6 space-y-6">
 													{module.hasDivergence && (
 														<Alert variant="destructive">
 															<AlertTitle>元数据与源码可能不一致</AlertTitle>
@@ -392,7 +392,7 @@ export function LogicEditor({
 																				共 {group.items.length} 个函数
 																			</span>
 																		</div>
-																		<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+																		<div className="grid grid-cols-1 sm:grid-cols-2 @lg:grid-cols-3 gap-4" >
 																			{group.items.map((fn, index) => (
 																				<LogicFunctionCard
 																					key={fn.funcName}
@@ -424,15 +424,14 @@ export function LogicEditor({
 							</div>
 						</TabsContent>
 					</Tabs>
-				</ResizablePanel>
-			</ResizablePanelGroup>
+				</div>
 
 			<Dialog open={isDetailViewOpen} onOpenChange={setIsDetailViewOpen}>
-				<DialogContent className="max-w-3xl max-h-[80vh] flex flex-col bg-slate-100 dark:bg-gray-800">
-					<DialogHeader>
-						<DialogTitle>{selectedFunctionForDetail?.displayName || "函数详情"}</DialogTitle>
+				<DialogContent className="w-[85vw] max-w-[85vw] sm:max-w-2xl sm:max-w-3xl max-h-[70vh] sm:max-h-[65vh] flex flex-col bg-slate-100 dark:bg-gray-800 px-3 py-4">
+					<DialogHeader className="flex-shrink-0 px-1">
+						<DialogTitle className="text-base">{selectedFunctionForDetail?.displayName || "函数详情"}</DialogTitle>
 					</DialogHeader>
-					<div className="flex-1 overflow-auto p-1">
+					<div className="flex-1 overflow-y-auto px-1 py-3">
 						<LogicFunctionDetail selectedFunction={selectedFunctionForDetail} />
 					</div>
 				</DialogContent>

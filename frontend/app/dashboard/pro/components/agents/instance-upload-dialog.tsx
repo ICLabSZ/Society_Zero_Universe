@@ -66,7 +66,7 @@ export function InstanceUploadDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
-			<DialogContent>
+			<DialogContent className="max-w-lg w-[85vw] max-w-[85vw] max-h-[75vh] flex flex-col">
 				<DialogHeader>
 					<DialogTitle>批量上传实例</DialogTitle>
 					<DialogDescription>
@@ -74,7 +74,7 @@ export function InstanceUploadDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-4 py-4">
+				<div className="space-y-4 py-4 max-h-[50vh] overflow-y-auto min-h-0">
 					<div className="text-sm text-muted-foreground space-y-2">
 						<p>JSON 格式示例：</p>
 						<pre className="bg-muted p-3 rounded text-xs overflow-auto">

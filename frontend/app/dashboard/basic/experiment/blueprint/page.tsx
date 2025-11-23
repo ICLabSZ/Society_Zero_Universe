@@ -53,22 +53,24 @@ const ensureBlueprintIds = (blueprint: Blueprint): Blueprint => {
   const newBlueprint = JSON.parse(JSON.stringify(blueprint)) // 深拷贝以避免直接修改状态
 
   if (Array.isArray(newBlueprint.world_params)) {
-    newBlueprint.world_params.forEach((p: WorldParam) => {
-      if (!p.id) p.id = uuidv4()
+    newBlueprint.world_params.forEach((p: WorldParam | null) => {
+      if (p && !p.id) p.id = uuidv4()
     })
   }
   if (Array.isArray(newBlueprint.actor_categories)) {
-    newBlueprint.actor_categories.forEach((ac: ActorCategoryData) => {
-      if (!ac.id) ac.id = uuidv4()
-      if (Array.isArray(ac.params)) {
-        ac.params.forEach((p: ActorParam) => {
-          if (!p.id) p.id = uuidv4()
-        })
-      }
-      if (Array.isArray(ac.attrs)) {
-        ac.attrs.forEach((a: ActorAttr) => {
-          if (!a.id) a.id = uuidv4()
-        })
+    newBlueprint.actor_categories.forEach((ac: ActorCategoryData | null) => {
+      if (ac) {
+        if (!ac.id) ac.id = uuidv4()
+        if (Array.isArray(ac.params)) {
+          ac.params.forEach((p: ActorParam | null) => {
+            if (p && !p.id) p.id = uuidv4()
+          })
+        }
+        if (Array.isArray(ac.attrs)) {
+          ac.attrs.forEach((a: ActorAttr | null) => {
+            if (a && !a.id) a.id = uuidv4()
+          })
+        }
       }
     })
   }
@@ -272,22 +274,24 @@ export default function ExperimentBlueprint() {
 
               // 在缓冲区内直接处理ID，而不是在React state更新时
               if (Array.isArray(updatedBlueprint.world_params)) {
-                updatedBlueprint.world_params.forEach((p: WorldParam) => {
-                  if (!p.id) p.id = uuidv4();
+                updatedBlueprint.world_params.forEach((p: WorldParam | null) => {
+                  if (p && !p.id) p.id = uuidv4();
                 });
               }
               if (Array.isArray(updatedBlueprint.actor_categories)) {
-                updatedBlueprint.actor_categories.forEach((ac: ActorCategoryData) => {
-                  if (!ac.id) ac.id = uuidv4();
-                  if (Array.isArray(ac.params)) {
-                    ac.params.forEach((p: ActorParam) => {
-                      if (!p.id) p.id = uuidv4();
-                    });
-                  }
-                  if (Array.isArray(ac.attrs)) {
-                    ac.attrs.forEach((a: ActorAttr) => {
-                      if (!a.id) a.id = uuidv4();
-                    });
+                updatedBlueprint.actor_categories.forEach((ac: ActorCategoryData | null) => {
+                  if (ac) {
+                    if (!ac.id) ac.id = uuidv4();
+                    if (Array.isArray(ac.params)) {
+                      ac.params.forEach((p: ActorParam | null) => {
+                        if (p && !p.id) p.id = uuidv4();
+                      });
+                    }
+                    if (Array.isArray(ac.attrs)) {
+                      ac.attrs.forEach((a: ActorAttr | null) => {
+                        if (a && !a.id) a.id = uuidv4();
+                      });
+                    }
                   }
                 });
               }
@@ -517,12 +521,13 @@ export default function ExperimentBlueprint() {
 
   return (
     <TooltipProvider>
-      <div className="h-full overflow-y-auto bg-gray-50">
+      <div className="h-full overflow-y-auto bg-gray-50 relative z-0">
         {/* 顶部操作栏 - Sticky */}
         <div className="sticky top-0 z-50 bg-white border-b shadow-sm">
-          <div className="max-w-7xl mx-auto px-6 py-4">
-            <div className="flex items-end justify-between gap-8">
-              {/* 左侧：实验想法展示区域 */}
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-4">
+            {/* Desktop Layout: Vertical stacking */}
+            <div className="hidden lg:flex lg:flex-row lg:items-end justify-between gap-8">
+              {/* 左侧：实验想法展示区域 - Desktop */}
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-sm font-medium text-gray-600 block">实验idea</label>
@@ -576,7 +581,7 @@ export default function ExperimentBlueprint() {
                 </div>
               </div>
 
-              {/* 右侧：控制区域 */}
+              {/* 右侧：控制区域 - Desktop */}
               <div className="flex flex-col gap-2 items-end">
                 {/* 操作按钮区域 - 现在只包含撤销和还原按钮 */}
                 <div className="flex items-center gap-2">
@@ -589,7 +594,7 @@ export default function ExperimentBlueprint() {
                     title={isGenerating ? "生成蓝图过程中无法使用" : "撤销"}
                   >
                     <Undo className="w-4 h-4 mr-1" />
-                    {/* 撤销 */}
+                    撤销
                   </Button>
                   <Button
                     variant="outline"
@@ -600,20 +605,8 @@ export default function ExperimentBlueprint() {
                     title={isGenerating ? "生成蓝图过程中无法使用" : "还原"}
                   >
                     <Redo className="w-4 h-4 mr-1" />
-                    {/* 还原 */}
+                    还原
                   </Button>
-
-                  {/* 隐藏保存按钮 - 保留代码但不显示 */}
-                  {/* <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleSaveBlueprint}
-                    disabled={isSaving || compare(lastSavedBlueprint, blueprint).length === 0 || isGenerating}
-                    className="h-9"
-                    title={isGenerating ? "生成蓝图过程中无法保存" : "保存当前蓝图"}
-                  >
-                    {isSaving ? "保存中..." : "保存"}
-                  </Button> */}
                 </div>
                 <Button
                   size="sm"
@@ -627,79 +620,101 @@ export default function ExperimentBlueprint() {
                 </Button>
               </div>
             </div>
+
+            {/* Mobile Layout: Compact single row */}
+            <div className="lg:hidden">
+              {/* 状态提示 */}
+              {isGenerating && (
+                <div className="flex items-center justify-center text-xs text-blue-600 font-medium mb-2 px-2 py-1 bg-blue-50 rounded">
+                  <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                  生成中...({generatingTime}秒)
+                </div>
+              )}
+
+              {/* 实验idea框 - Mobile */}
+              <div className="mb-3">
+                <label className="text-xs font-medium text-gray-600 block mb-1">实验idea</label>
+                <div className="p-2 bg-gray-50 rounded-lg border">
+                  <p className="text-xs text-gray-700 leading-relaxed">
+                    {experimentIdea && experimentIdea.length > 80
+                      ? experimentIdea.slice(0, 80) + "..."
+                      : experimentIdea}
+                  </p>
+                </div>
+              </div>
+
+              {/* 操作按钮行 - Mobile */}
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={openIdeaDialog}
+                  className="h-8 px-2 flex-shrink-0"
+                  disabled={isGenerating}
+                  title="编辑实验想法"
+                >
+                  <Edit className="w-3 h-3" />
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleGenerateBlueprint}
+                  disabled={isGenerating}
+                  className="h-8 px-2 flex-shrink-0"
+                  title={isGenerating ? "正在生成中，请等待完成" : "重新生成蓝图"}
+                >
+                  {isGenerating ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-3 h-3" />
+                  )}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleUndo}
+                  disabled={historyIndex <= 0 || isGenerating}
+                  className="h-8 px-2 flex-shrink-0"
+                  title={isGenerating ? "生成蓝图过程中无法使用" : "撤销"}
+                >
+                  <Undo className="w-3 h-3" />
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRedo}
+                  disabled={historyIndex >= stateHistory.length - 1 || isGenerating}
+                  className="h-8 px-2 flex-shrink-0"
+                  title={isGenerating ? "生成蓝图过程中无法使用" : "还原"}
+                >
+                  <Redo className="w-3 h-3" />
+                </Button>
+
+                {/* 下一步按钮 - 最大宽度 */}
+                <Button
+                  size="sm"
+                  onClick={handleNext}
+                  className="h-8 flex-1"
+                  disabled={isGenerating}
+                  title={isGenerating ? "请等待蓝图生成完成" : "进入下一步"}
+                >
+                  下一步
+                  <ArrowRight className="w-3 h-3 ml-1" />
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* 编辑想法对话框 */}
-        <Dialog open={isIdeaDialogOpen} onOpenChange={setIsIdeaDialogOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>编辑实验想法</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <Textarea
-                value={tempIdea}
-                onChange={(e) => setTempIdea(e.target.value)}
-                placeholder="描述您的实验想法和目标..."
-                rows={6}
-                className="resize-none"
-              />
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setIsIdeaDialogOpen(false)}>
-                  取消
-                </Button>
-                <Button onClick={saveIdeaChange}>保存修改</Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* 编辑代码规则对话框 */}
-        <Dialog open={isCodeDialogOpen} onOpenChange={setIsCodeDialogOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh]">
-            <DialogHeader>
-              <DialogTitle>编辑代码规则</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 max-h-[70vh] overflow-y-auto">
-              <Textarea
-                value={tempCodeRules}
-                onChange={(e) => setTempCodeRules(e.target.value)}
-                placeholder="输入Python代码规则..."
-                rows={15}
-                className="font-mono text-sm resize-none"
-              />
-              {/* <div className="border-t pt-4">
-                <h4 className="text-sm font-medium mb-2">预览</h4>
-                <div className="border rounded-md overflow-hidden bg-gray-50 p-4">
-                  <pre
-                    className="font-mono text-sm whitespace-pre-wrap max-h-[200px] overflow-auto code-highlight"
-                    dangerouslySetInnerHTML={{
-                      __html: highlightPython(tempCodeRules || '# 预览区域')
-                    }}
-                  ></pre>
-                </div>
-              </div> */}
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setIsCodeDialogOpen(false)}>
-                  取消
-                </Button>
-                <Button onClick={() => {
-                  saveCodeRules(tempCodeRules)
-                  setIsCodeDialogOpen(false)
-                }}>
-                  保存
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex gap-8">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-8">
+          <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
             {/* 主内容区 - 统一的长卡片 */}
-            <div className="flex-1">
+            <div className="flex-1 order-1 lg:order-1">
               <Card className="shadow-sm">
-                <CardContent className="p-8 space-y-12">
+                <CardContent className="p-3 sm:p-4 lg:p-8 space-y-6 sm:space-y-8 lg:space-y-12">
                   {/* 世界配置 */}
                   <div ref={(el) => registerSectionRef("world-config", el)}>
                     <WorldConfigSection
@@ -752,20 +767,86 @@ export default function ExperimentBlueprint() {
               </Card>
             </div>
 
-            {/* 导航目录 */}
-            <NavigationSidebar
-              sections={[
-                { id: "world-config", title: "世界配置" },
-                { id: "time-config", title: "时间配置" },
-                { id: "actor-config", title: "Agent 配置" },
-                { id: "structure-config", title: "场景设置" },
-                { id: "code-rules", title: "规则" },
-              ]}
-              activeSection={activeSection}
-              onSectionClick={scrollToSection}
-            />
+            {/* 导航目录 - 仅在桌面端显示，手机端隐藏 */}
+            <div className="order-2 hidden lg:block">
+              <NavigationSidebar
+                sections={[
+                  { id: "world-config", title: "世界配置" },
+                  { id: "time-config", title: "时间配置" },
+                  { id: "actor-config", title: "Agent 配置" },
+                  { id: "structure-config", title: "场景设置" },
+                  { id: "code-rules", title: "规则" },
+                ]}
+                activeSection={activeSection}
+                onSectionClick={scrollToSection}
+                isMobile={false}
+              />
+            </div>
           </div>
         </div>
+
+        {/* 对话框移到这里，确保它们在最外层 */}
+        {/* 编辑想法对话框 */}
+        <Dialog open={isIdeaDialogOpen} onOpenChange={setIsIdeaDialogOpen}>
+          <DialogContent className="max-w-lg sm:max-w-2xl w-[90vw] sm:w-[95vw] h-[60vh] sm:h-[70vh] max-h-[80vh] z-[100] overflow-hidden flex flex-col data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]">
+            <DialogHeader className="flex-shrink-0 pb-4">
+              <DialogTitle className="text-lg">编辑实验想法</DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 overflow-y-auto pr-2 space-y-4">
+              <Textarea
+                value={tempIdea}
+                onChange={(e) => setTempIdea(e.target.value)}
+                placeholder="描述您的实验想法和目标..."
+                className="resize-none text-sm min-h-[200px] flex-1"
+              />
+            </div>
+            <div className="flex flex-col sm:flex-row justify-end gap-2 pt-4 border-t flex-shrink-0">
+              <Button variant="outline" onClick={() => setIsIdeaDialogOpen(false)} className="w-full sm:w-auto">
+                取消
+              </Button>
+              <Button onClick={saveIdeaChange} className="w-full sm:w-auto">保存修改</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* 编辑代码规则对话框 */}
+        <Dialog open={isCodeDialogOpen} onOpenChange={setIsCodeDialogOpen}>
+          <DialogContent className="max-w-3xl sm:max-w-4xl w-[90vw] sm:w-[95vw] h-[70vh] sm:h-[80vh] max-h-[90vh] z-[100] overflow-hidden flex flex-col data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]">
+            <DialogHeader className="flex-shrink-0 pb-4">
+              <DialogTitle className="text-lg">编辑代码规则</DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 overflow-y-auto pr-2 space-y-4">
+              <Textarea
+                value={tempCodeRules}
+                onChange={(e) => setTempCodeRules(e.target.value)}
+                placeholder="输入Python代码规则..."
+                className="font-mono text-sm resize-none min-h-[300px] flex-1"
+              />
+              {/* <div className="border-t pt-4">
+                <h4 className="text-sm font-medium mb-2">预览</h4>
+                <div className="border rounded-md overflow-hidden bg-gray-50 p-4">
+                  <pre
+                    className="font-mono text-sm whitespace-pre-wrap max-h-[200px] overflow-auto code-highlight"
+                    dangerouslySetInnerHTML={{
+                      __html: highlightPython(tempCodeRules || '# 预览区域')
+                    }}
+                  ></pre>
+                </div>
+              </div> */}
+            </div>
+            <div className="flex flex-col sm:flex-row justify-end gap-2 pt-4 border-t flex-shrink-0">
+              <Button variant="outline" onClick={() => setIsCodeDialogOpen(false)} className="w-full sm:w-auto">
+                取消
+              </Button>
+              <Button onClick={() => {
+                saveCodeRules(tempCodeRules)
+                setIsCodeDialogOpen(false)
+              }} className="w-full sm:w-auto">
+                保存
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </TooltipProvider>
   )

@@ -16,8 +16,14 @@ export function isNetworkError(error: any): boolean {
 	return (
 		error?.code === "ERR_NETWORK" ||
 		error?.code === "ECONNREFUSED" ||
+		error?.code === "ECONNRESET" ||
+		error?.code === "ETIMEDOUT" ||
 		error?.message?.includes("Network Error") ||
-		(!error?.response && error?.request)
+		error?.message?.includes("fetch failed") ||
+		error?.message?.includes("timeout") ||
+		(!error?.response && error?.request) ||
+		(error?.response?.status === 0) ||
+		error?.name === "AxiosError" && !error?.response
 	)
 }
 
@@ -144,11 +150,12 @@ apiClient.interceptors.response.use(
         console.error("Response error:", error)
         if (error.response) {
             // 服务器返回错误状态码
-            console.error(
-                `HTTP ${error.response.status}: ${error.response.statusText}`
-            )
-            // 打印详细的错误信息
-            if (error.response.data) {
+            const status = error.response.status || 'unknown'
+            const statusText = error.response.statusText || 'unknown'
+            console.error(`HTTP ${status}: ${statusText}`)
+
+            // 打印详细的错误信息（安全检查）
+            if (error.response && typeof error.response === 'object' && 'data' in error.response) {
                 console.error("Error details:", error.response.data)
             }
         } else if (error.request) {

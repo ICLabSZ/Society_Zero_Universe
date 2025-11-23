@@ -61,12 +61,12 @@ export function ChromaGrid({ items }: ChromaGridProps) {
 	return (
 		<div
 			ref={containerRef}
-			className="grid grid-cols-2 @lg:grid-cols-3 gap-4"
+			className="grid grid-cols-1 sm:grid-cols-2 @lg:grid-cols-3 gap-4 p-4"
 		>
 			{items.map((item, i) => (
 					<div
 						key={i}
-						className="chroma-card w-full h-72 rounded-xl p-4 flex flex-col text-gray-800 shadow-lg backdrop-blur-md transition-transform"
+						className="chroma-card w-full h-80 rounded-xl p-4 flex flex-col text-gray-800 shadow-lg backdrop-blur-md transition-transform"
 						style={{
 							border: `2px solid rgba(59, 130, 246, 0.3)`,
 							background:
@@ -88,21 +88,21 @@ export function ChromaGrid({ items }: ChromaGridProps) {
 							</button>
 						</div>
 
-						{/* Centered Title */}
-						<div className="text-center mt-2 shrink-0">
-							<h3 className="font-semibold text-lg @md:text-xl truncate px-2">
+						{/* Title */}
+						<div className="mt-2 shrink-0">
+							<h3 className="font-semibold text-lg @md:text-xl truncate px-2 text-left">
 								{item.title}
 							</h3>
 						</div>
 
 						{/* Description Body */}
-						<div className="flex-grow my-2 py-2 overflow-y-auto">
-							<p className="text-sm text-gray-600 text-center">{item.subtitle}</p>
+						<div className="flex-grow my-2 py-2 overflow-y-auto min-h-[60px]">
+							<p className="text-sm text-gray-600 text-left">{item.subtitle}</p>
 						</div>
 
 						{/* Footer */}
 						<div className="shrink-0">
-							<div className="border-t border-gray-200 pt-2 text-center">
+							<div className="border-t border-gray-200 pt-2 text-left">
 								<span className="text-xs text-gray-500 font-mono">
 									{item.handle}
 								</span>

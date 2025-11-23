@@ -16,9 +16,10 @@ interface NavigationSidebarProps {
   sections: Section[]
   activeSection: string
   onSectionClick: (sectionId: string) => void
+  isMobile?: boolean
 }
 
-export function NavigationSidebar({ sections, activeSection, onSectionClick }: NavigationSidebarProps) {
+export function NavigationSidebar({ sections, activeSection, onSectionClick, isMobile = false }: NavigationSidebarProps) {
   const [isSticky, setIsSticky] = useState(true)
 
   useEffect(() => {
@@ -71,6 +72,33 @@ export function NavigationSidebar({ sections, activeSection, onSectionClick }: N
     }
   }
 
+  if (isMobile) {
+    // Mobile horizontal navigation
+    return (
+      <div className="bg-white border rounded-lg shadow-sm overflow-x-auto">
+        <div className="flex items-center gap-1 p-2 min-w-max">
+          {sections.map((section) => (
+            <button
+              key={section.id}
+              onClick={() => onSectionClick(section.id)}
+              className={cn(
+                "flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap",
+                "hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500",
+                activeSection === section.id
+                  ? "bg-blue-100 text-blue-700 border border-blue-200"
+                  : "text-gray-600",
+              )}
+            >
+              {getSectionIcon(section)}
+              <span className="text-xs">{section.title}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  // Desktop sidebar navigation
   return (
     <div className={cn("w-64 transition-all duration-200", isSticky ? "sticky top-24" : "")}>
       <Card className="shadow-lg">

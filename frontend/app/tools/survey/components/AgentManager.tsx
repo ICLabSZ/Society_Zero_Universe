@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { Plus, Pencil, Trash, User, Check, X  } from "lucide-react"
+import { Pencil, Trash, User, Check, X  } from "lucide-react"
 import { Agent, AgentTemplate } from '@/app/tools/survey/types';
-import { AGENT_TEMPLATES, AGENT_CATEGORIES } from '@/app/tools/survey/lib/constants';
+import { AGENT_TEMPLATES } from '@/app/tools/survey/lib/constants';
 
 interface Props {
   selectedAgents: string[];
@@ -26,8 +26,7 @@ export const AgentManager: React.FC<Props> = ({ selectedAgents, onAgentsChange }
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>('demographic');
-
+  
   // 新智能体表单状态
   const [newAgent, setNewAgent] = useState<Partial<Agent>>({
     name: '',
@@ -120,70 +119,27 @@ export const AgentManager: React.FC<Props> = ({ selectedAgents, onAgentsChange }
     onAgentsChange([...selectedAgents, agent.id], newAgents);
   }, [selectedAgents, onAgentsChange]);
 
-  // 按类别过滤智能体
-  const getAgentsByCategory = (category?: string) => {
-    if (!category) return agents;
-    
-    return agents.filter(agent => {
-      const template = AGENT_TEMPLATES.find(t => t.id === agent.id);
-      return template?.category === category || (agent.isCustom && category === 'custom');
-    });
-  };
-
+  
   return (
     <div className="space-y-6">
-      {/* 头部 */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-900">智能体管理</h3>
-          <p className="text-sm text-gray-600">
-            选择或创建智能体来模拟不同群体的回答模式
-          </p>
-        </div>
-        <div className="flex space-x-2">
-          <button
-            onClick={() => setShowCreateForm(true)}
-            className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            创建智能体
-          </button>
-        </div>
-      </div>
-
-      {/* 类别过滤 */}
-      <div className="flex space-x-1 bg-gray-100 rounded-lg p-1">
+      {/* 创建按钮 */}
+      <div className="flex justify-end">
         <button
-          onClick={() => setSelectedCategory('')}
-          className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-            selectedCategory === '' 
-              ? 'bg-white text-blue-600 shadow-sm' 
-              : 'text-gray-600 hover:text-gray-900'
-          }`}
+          onClick={() => setShowCreateForm(true)}
+          className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-full transition-colors shadow-sm"
         >
-          全部
+          <span className="hidden sm:inline">创建智能体</span>
+          <span className="sm:hidden">新建</span>
         </button>
-        {AGENT_CATEGORIES.map(category => (
-          <button
-            key={category.value}
-            onClick={() => setSelectedCategory(category.value)}
-            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-              selectedCategory === category.value 
-                ? 'bg-white text-blue-600 shadow-sm' 
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            {category.label}
-          </button>
-        ))}
       </div>
 
+      
       {/* 智能体列表 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {getAgentsByCategory(selectedCategory).map(agent => (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        {agents.map(agent => (
           <div
             key={agent.id}
-            className={`border rounded-lg p-4 transition-all cursor-pointer ${
+            className={`border rounded-lg p-3 transition-all cursor-pointer ${
               selectedAgents.includes(agent.id)
                 ? 'border-blue-500 bg-blue-50'
                 : 'border-gray-200 hover:border-gray-300'
@@ -191,18 +147,23 @@ export const AgentManager: React.FC<Props> = ({ selectedAgents, onAgentsChange }
             onClick={() => toggleAgent(agent.id)}
           >
             <div className="flex items-start justify-between">
-              <div className="flex items-center space-x-2">
-                <User className="w-5 h-5 text-gray-400" />
+              <div className="flex items-start space-x-2 flex-1 min-w-0">
+                <User className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <h4 className="text-sm font-medium text-gray-900 truncate">
                     {agent.name}
                   </h4>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 md:truncate" style={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: '2',
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden'
+                  }}>
                     {agent.description}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center space-x-1 ml-2">
+              <div className="flex items-start space-x-1 flex-shrink-0">
                 {selectedAgents.includes(agent.id) && (
                   <Check className="w-4 h-4 text-blue-600" />
                 )}
@@ -229,25 +190,6 @@ export const AgentManager: React.FC<Props> = ({ selectedAgents, onAgentsChange }
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* 属性预览 */}
-            <div className="mt-3 space-y-1">
-              {agent.attributes.age && (
-                <span className="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
-                  年龄: {agent.attributes.age}
-                </span>
-              )}
-              {agent.attributes.profession && (
-                <span className="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded ml-1">
-                  职业: {agent.attributes.profession}
-                </span>
-              )}
-              {agent.attributes.education && (
-                <span className="inline-block px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded ml-1">
-                  教育: {agent.attributes.education}
-                </span>
-              )}
             </div>
           </div>
         ))}

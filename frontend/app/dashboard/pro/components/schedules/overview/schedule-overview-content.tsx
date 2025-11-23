@@ -180,7 +180,7 @@ function SummaryTab({ overview }: { overview: ScheduleOverview }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <UsageStat title="Actions" used={usedCounts.actions} unused={unusedCounts.actions} />
             <UsageStat title="FoVs" used={usedCounts.fovs} unused={unusedCounts.fovs} />
             <UsageStat title="Rules" used={usedCounts.rules} unused={unusedCounts.rules} />

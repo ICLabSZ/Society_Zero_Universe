@@ -42,7 +42,7 @@ export function UserProfile() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-64" align="end" forceMount>
-            <div className="flex items-center justify-start gap-3 p-3">
+            {/* <div className="flex items-center justify-start gap-3 p-3">
               <Avatar className="h-10 w-10">
                 <AvatarImage src="/placeholder.svg?height=40&width=40" alt="用户头像" />
                 <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-medium">
@@ -53,7 +53,7 @@ export function UserProfile() {
                 <p className="font-medium">研究员</p>
                 <p className="text-sm text-muted-foreground">researcher@society0.com</p>
               </div>
-            </div>
+            </div> */}
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <User className="mr-2 h-4 w-4" />

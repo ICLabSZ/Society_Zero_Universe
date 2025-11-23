@@ -271,15 +271,15 @@ export function DetailPanel({
           <div className="space-y-2">
             <div className="font-medium text-sm">基本信息</div>
             <div className="grid grid-cols-1 gap-2 text-xs">
-              <div className="flex justify-between text-xs break-words">
+              <div className="flex flex-col sm:flex-row sm:justify-between text-xs break-words gap-1">
                 <span className="font-medium">ID:</span>
-                <span className="text-gray-600 break-all">{selectedActor.id}</span>
+                <span className="text-gray-600 break-all sm:text-right">{selectedActor.id}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-col sm:flex-row sm:justify-between text-xs break-words gap-1">
                 <span className="font-medium">类型:</span>
-                <span className="text-gray-600 break-all">{selectedActor.type}</span>
+                <span className="text-gray-600 break-all sm:text-right">{selectedActor.type}</span>
               </div>
-              <div className="flex flex-col text-xs break-words">
+              <div className="flex flex-col text-xs break-words gap-1">
                 <span className="font-medium">角色:</span>
                 <span className="text-gray-600 break-all">{selectedActor.role}</span>
               </div>
@@ -380,7 +380,7 @@ export function DetailPanel({
           {/* Actor属性 */}
           <div className="space-y-2">
             <div className="font-medium text-sm">属性</div>
-            <div className="grid grid-cols-2 gap-1 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {Object.entries(finalAttrs).map(([key, value]) => (
                     <div key={key} className="flex flex-col text-xs break-words">
                     <span className="font-medium">{key}:</span>
@@ -391,7 +391,7 @@ export function DetailPanel({
           </div>
           <div className="space-y-2">
             <div className="font-medium text-sm">参数<span className="text-xs text-gray-500 pl-1  ">Agent的隐式参数</span></div>
-            <div className="grid grid-cols-2 gap-1 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {Object.entries(finalParams).map(([key, value]) => (
                     <div key={key} className="flex flex-col text-xs break-words">
                     <span className="font-medium">{key}:</span>
@@ -528,7 +528,7 @@ export function DetailPanel({
 
   if (!isOpen) {
     return (
-      <div className="w-14 bg-background border-l border-border flex flex-col shadow-sm">
+      <div className="w-14 h-full bg-background border-l border-border flex flex-col shadow-sm">
         {/* 展开按钮 */}
         <div className="p-2 border-b border-border">
           <Button
@@ -570,7 +570,7 @@ export function DetailPanel({
 
   if (!experiment) {
     return (
-      <div className="w-96 bg-background border-l border-border flex flex-col shadow-sm">
+      <div className="w-full max-w-[480px] h-full bg-background border-l border-border flex flex-col shadow-sm">
         {/* 头部 */}
         <div className="p-3 border-b border-border flex items-center justify-between bg-gradient-to-r from-background to-muted/20">
           <span className="text-sm font-medium text-muted-foreground">详情面板</span>
@@ -596,84 +596,77 @@ export function DetailPanel({
   }
 
   return (
-    <div className="w-[480px] bg-background border-l border-border flex flex-col shadow-sm">
-      <ScrollArea className="flex-1">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="p-4">
-          {/* 选项卡与折叠按钮同行显示 */}
-          <div className="flex items-center justify-between mb-4">
-            <TabsList className="grid flex-1 mr-2 bg-muted/50" style={{ gridTemplateColumns: `repeat(${tabItems.length}, minmax(0, 1fr))` }}>
+    <div className="w-full max-w-[480px] h-full bg-background border-l border-border flex flex-col shadow-sm">
+      <ScrollArea className="flex-1 h-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="p-3 sm:p-4 h-full flex flex-col">
+          {/* 选项卡 */}
+          <div className="mb-4">
+            <TabsList className="grid w-full bg-muted/50" style={{ gridTemplateColumns: `repeat(${tabItems.length}, minmax(0, 1fr))` }}>
               {tabItems.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className={`text-xs transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm`}
+                  className={`text-xs transition-all data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-primary/80 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm truncate`}
                 >
                   {tab.label}
                 </TabsTrigger>
               ))}
             </TabsList>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="p-2 hover:bg-accent transition-colors flex-shrink-0"
-              onClick={onTogglePanel}
-              title="折叠详情面板"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
           </div>
 
-          {isLoading ? (
-            <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <Skeleton className="h-4 w-24" />
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <Skeleton className="h-3 w-full" />
-                  <Skeleton className="h-3 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                </CardContent>
-              </Card>
-            </div>
-          ) : (
-            <>
-              <TabsContent value="world" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
-                {renderWorldEngineStatus()}
-              </TabsContent>
+          <div className="flex-1 overflow-hidden">
+            {isLoading ? (
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <Skeleton className="h-4 w-24" />
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <Skeleton className="h-3 w-full" />
+                    <Skeleton className="h-3 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                  </CardContent>
+                </Card>
+              </div>
+            ) : (
+              <div className="h-full overflow-y-auto">
+                <TabsContent value="world" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
+                  {renderWorldEngineStatus()}
+                </TabsContent>
 
-              <TabsContent value="actor" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
-                {renderActorDetails()}
-              </TabsContent>
+                <TabsContent value="actor" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
+                  {renderActorDetails()}
+                </TabsContent>
 
-              <TabsContent value="params" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
-                <ParamsPanel
-                  experiment={experiment}
-                  selectedActor={selectedActor}
-                  currentTick={currentTick}
-                />
-              </TabsContent>
-
-              <TabsContent value="metrics" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
-                <MetricsPanel experiment={experiment} />
-              </TabsContent>
-
-              <TabsContent value="experiment" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
-                {renderExperimentInfo()}
-              </TabsContent>
-
-              {extraTabs.map(tab => (
-                <TabsContent key={tab.id} value={tab.id} className="mt-0 animate-in fade-in-50 duration-300">
-                  <tab.content
-                    experiment={experiment!}
-                    currentTick={currentTick}
+                <TabsContent value="params" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
+                  <ParamsPanel
+                    experiment={experiment}
                     selectedActor={selectedActor}
-                    onActorSelect={onActorSelect}
+                    currentTick={currentTick}
                   />
                 </TabsContent>
-              ))}
-            </>
-          )}
+
+                <TabsContent value="metrics" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
+                  <MetricsPanel experiment={experiment} />
+                </TabsContent>
+
+                <TabsContent value="experiment" className="space-y-4 mt-4 animate-in fade-in-50 duration-300">
+                  {renderExperimentInfo()}
+                </TabsContent>
+
+                {extraTabs.map(tab => (
+                  <TabsContent key={tab.id} value={tab.id} className="mt-0 animate-in fade-in-50 duration-300">
+                    <tab.content
+                      experiment={experiment!}
+                      currentTick={currentTick}
+                      selectedActor={selectedActor}
+                      onActorSelect={onActorSelect}
+                    />
+                  </TabsContent>
+                ))}
+              </div>
+            )}
+          </div>
         </Tabs>
       </ScrollArea>
     </div>

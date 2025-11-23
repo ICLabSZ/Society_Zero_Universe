@@ -104,8 +104,8 @@ export default function TaskInterface({
   }, [taskInput, selectedStructure, selectedModel, router])
 
   return (
-    <div className="w-full h-full flex items-center justify-center p-4">
-      <div className={`relative w-full h-full max-w-3xl mx-auto flex flex-col rounded-2xl bg-white/60 backdrop-blur-xl border shadow-2xl shadow-gray-200/50 overflow-hidden transition-all duration-500 ease-in-out ${isHighlighting ? 'border-blue-500 shadow-blue-500/30' : 'border-gray-200'} sm:max-w-2xl md:max-w-2xl lg:max-w-4xl xl:max-w-5xl`}>
+    <div className="w-full h-full flex items-center justify-center p-2 sm:p-4">
+      <div className={`relative w-full h-full max-w-full sm:max-w-3xl mx-auto flex flex-col rounded-xl sm:rounded-2xl bg-white/60 backdrop-blur-xl border shadow-xl sm:shadow-2xl shadow-gray-200/50 overflow-hidden transition-all duration-500 ease-in-out ${isHighlighting ? 'border-blue-500 shadow-blue-500/30' : 'border-gray-200'} min-h-[300px]`}>
         {/* 文件上传预览区域 */}
         {uploadedFile && (
           <div className="p-3 border-b border-gray-200 bg-gray-50/50 flex items-center justify-between">
@@ -123,23 +123,23 @@ export default function TaskInterface({
         {/* Textarea 作为可滚动的主体区域 */}
         <ScrollArea className="flex-1">
           <textarea
-            rows={6}
+            rows={4}
             placeholder="一句话创建你的实验..."
             value={taskInput}
             onChange={(e) => onTaskInputChange(e.target.value)}
-            className="w-full h-full text-3xl border-0 rounded-none bg-transparent resize-none focus-visible:ring-none focus-visible:ring-offset-none focus-visible:outline-none overflow-y-auto leading-relaxed"
+            className="w-full h-full text-xl sm:text-2xl lg:text-3xl border-0 rounded-none bg-transparent resize-none focus-visible:ring-none focus-visible:ring-offset-none focus-visible:outline-none overflow-y-auto leading-relaxed"
             style={{
-              paddingLeft: '24px',
-              paddingRight: '24px',
-              paddingTop: '20px',
-              paddingBottom: '20px',
-              lineHeight: '1.8',
+              paddingLeft: '16px',
+              paddingRight: '16px',
+              paddingTop: '16px',
+              paddingBottom: '16px',
+              lineHeight: '1.6',
             }}
           />
         </ScrollArea>
 
         {/* 底部按钮区域 */}
-        <div className="p-3 border-t border-gray-200 bg-gray-50/50 flex items-center justify-between">
+        <div className="p-2 sm:p-3 border-t border-gray-200 bg-gray-50/50 flex items-center justify-between flex-wrap gap-2">
           {/* 左侧按钮组 */}
           <div className="flex items-center gap-2">
             {/* 文件上传按钮 */}
@@ -154,12 +154,12 @@ export default function TaskInterface({
               <Button
                 variant="ghost"
                 size="sm"
-                className="flex items-center gap-1 px-2 py-1 h-8 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+                className="flex items-center gap-1 px-1.5 sm:px-2 py-1 h-7 sm:h-8 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
                 onClick={() => document.getElementById("file-upload")?.click()}
                 disabled={true}
               >
-                <Upload className="w-4 h-4" />
-                <span className="text-xs">上传</span>
+                <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
+                <span className="text-xs hidden sm:inline">上传</span>
               </Button>
             </div>
 
@@ -169,14 +169,14 @@ export default function TaskInterface({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="flex items-center gap-1 px-2 py-1 h-8 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+                  className="flex items-center gap-1 px-1.5 sm:px-2 py-1 h-7 sm:h-8 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
                 >
-                  <Settings className="w-4 h-4" />
-                  <span className="text-xs">{selectedStructure === null ? "结构" : selectedStructure.name}</span>
+                  <Settings className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="text-xs sm:inline">{selectedStructure === null ? "结构" : selectedStructure.name}</span>
                   <ChevronDown className="w-3 h-3" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuContent align="start" className="w-48 z-50">
                 <div className="px-2 py-1.5 text-sm font-medium text-gray-500">结构选择</div>
                 <DropdownMenuSeparator />
                 {structures.map((structure) => (
@@ -200,14 +200,14 @@ export default function TaskInterface({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="flex items-center gap-1 px-2 py-1 h-8 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
+                  className="flex items-center gap-1 px-1.5 sm:px-2 py-1 h-7 sm:h-8 text-gray-600 hover:text-gray-800 hover:bg-gray-100"
                 >
-                  <Brain className="w-4 h-4" />
-                  <span className="text-xs">{selectedModel === null ? "模型" : selectedModel.name}</span>
+                  <Brain className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="text-xs sm:inline">{selectedModel === null ? "模型" : selectedModel.name}</span>
                   <ChevronDown className="w-3 h-3" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuContent align="start" className="w-48 z-50">
                 <div className="px-2 py-1.5 text-sm font-medium text-gray-500">模型选择</div>
                 <DropdownMenuSeparator />
                 {models.map((model) => (

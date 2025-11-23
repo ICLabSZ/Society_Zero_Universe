@@ -112,7 +112,7 @@ export function ConversationHeader() {
 			<div className='flex items-center justify-between px-3 sm:px-6 py-2 sm:py-3'>
 				{/* 左侧：当前对话标题 */}
 				<div className='flex items-center gap-2 sm:gap-3 min-w-0 flex-1'>
-					<span className='text-sm sm:text-base font-medium text-muted-foreground hidden sm:inline'>当前对话：</span>
+					<span className='text-xs sm:text-sm font-medium text-muted-foreground sm:inline block'>当前对话：</span>
 					{hasProject ? (
 						isEditingTitle ? (
 							<Input
@@ -162,7 +162,7 @@ export function ConversationHeader() {
 							className='h-8 sm:h-9 rounded-lg px-2 sm:px-4 text-xs sm:text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
 						>
 							<Plus className='h-3 w-3 sm:h-4 sm:w-4 sm:mr-1' />
-							<span className='hidden sm:inline'>新建对话</span>
+							<span className='text-xs sm:inline block sm:block'>新建对话</span>
 						</Button>
 					)}
 					<DropdownMenu open={showHistory} onOpenChange={setShowHistory}>
@@ -173,7 +173,7 @@ export function ConversationHeader() {
 								className='h-8 sm:h-9 rounded-lg px-2 sm:px-4 text-xs sm:text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary'
 							>
 								<History className='h-3 w-3 sm:h-4 sm:w-4 sm:mr-1' />
-								<span className='hidden sm:inline'>对话历史</span>
+								<span className='text-xs sm:inline block sm:block'>对话历史</span>
 							</Button>
 						</DropdownMenuTrigger>
 						<DropdownMenuContent

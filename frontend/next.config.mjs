@@ -3,9 +3,6 @@ import path from 'path'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   typescript: {
     ignoreBuildErrors: true,
   },

@@ -293,9 +293,37 @@ export function ExecutionFlowView({
 	}
 
 	// 复制 JSON
-	const copyToClipboard = (data: unknown) => {
+	const copyToClipboard = async (data: unknown) => {
 		const jsonStr = JSON.stringify(data, null, 2)
-		navigator.clipboard.writeText(jsonStr)
+
+		try {
+			// 优先使用现代的 clipboard API
+			if (navigator.clipboard && window.isSecureContext) {
+				await navigator.clipboard.writeText(jsonStr)
+			} else {
+				// 降级到传统的复制方法
+				const textArea = document.createElement('textarea')
+				textArea.value = jsonStr
+				textArea.style.position = 'fixed'
+				textArea.style.left = '-999999px'
+				textArea.style.top = '-999999px'
+				document.body.appendChild(textArea)
+				textArea.focus()
+				textArea.select()
+
+				// 尝试执行复制命令
+				const successful = document.execCommand('copy')
+				document.body.removeChild(textArea)
+
+				if (!successful) {
+					throw new Error('复制失败')
+				}
+			}
+		} catch (err) {
+			console.error('复制失败:', err)
+			// 作为最后手段，显示文本让用户手动复制
+			alert('复制失败，请手动复制：\n\n' + jsonStr.substring(0, 200) + (jsonStr.length > 200 ? '...' : ''))
+		}
 	}
 
 	const downloadMarkdown = (content: string, filename: string) => {
@@ -729,7 +757,7 @@ export function ExecutionFlowView({
 	return (
 		<div className="flex h-full min-h-0 flex-col">
 			{/* 步骤控制与导出 */}
-			<div className='flex items-center gap-4 rounded-lg border bg-muted/30 px-4 py-3 mx-6 mt-6 mb-4 shrink-0'>
+			<div className='flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 rounded-lg border bg-muted/30 px-3 sm:px-4 py-3 mx-3 sm:mx-6 mt-4 sm:mt-6 mb-3 sm:mb-4 shrink-0'>
 				{/* 步骤信息 */}
 				<div className='text-sm text-muted-foreground whitespace-nowrap'>
 					步骤 {currentStep}/{maxStep}
@@ -767,34 +795,36 @@ export function ExecutionFlowView({
 					<div className='flex-1' />
 				)}
 
-				<div className='flex items-center gap-2 whitespace-nowrap'>
+				<div className='flex flex-col sm:flex-row items-center gap-2 sm:gap-2 whitespace-nowrap'>
 					<Button
 						variant='outline'
 						size='sm'
-						className='gap-2'
+						className='gap-1 sm:gap-2 text-xs sm:text-sm w-full sm:w-auto'
 						onClick={handleExportCurrentStep}
 						disabled={isExportingCurrent}
 					>
 						{isExportingCurrent ? (
-							<Loader2 className='h-3.5 w-3.5 animate-spin' />
+							<Loader2 className='h-3 w-3 sm:h-3.5 sm:w-3.5 animate-spin' />
 						) : (
-							<FileText className='h-3.5 w-3.5' />
+							<FileText className='h-3 w-3 sm:h-3.5 sm:w-3.5' />
 						)}
-						导出当前步骤
+						<span className='hidden sm:inline'>导出当前步骤</span>
+						<span className='sm:hidden'>导出当前</span>
 					</Button>
 					<Button
 						variant='outline'
 						size='sm'
-						className='gap-2'
+						className='gap-1 sm:gap-2 text-xs sm:text-sm w-full sm:w-auto'
 						onClick={handleExportAllSteps}
 						disabled={isExportingAll || maxStep <= 0}
 					>
 						{isExportingAll ? (
-							<Loader2 className='h-3.5 w-3.5 animate-spin' />
+							<Loader2 className='h-3 w-3 sm:h-3.5 sm:w-3.5 animate-spin' />
 						) : (
-							<Download className='h-3.5 w-3.5' />
+							<Download className='h-3 w-3 sm:h-3.5 sm:w-3.5' />
 						)}
-						导出全部步骤
+						<span className='hidden sm:inline'>导出全部步骤</span>
+						<span className='sm:hidden'>导出全部</span>
 					</Button>
 				</div>
 			</div>
@@ -802,34 +832,34 @@ export function ExecutionFlowView({
 			{/* 内容区域 */}
 			{isLoading ? (
 				<div className="flex items-center justify-center flex-1">
-					<div className="text-center space-y-4">
-						<Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+					<div className="text-center space-y-3 sm:space-y-4">
+						<Loader2 className="h-6 w-6 sm:h-8 sm:w-8 animate-spin text-primary mx-auto" />
 						<p className="text-sm text-muted-foreground">加载执行流数据...</p>
 					</div>
 				</div>
 			) : error ? (
-				<div className="px-6">
+				<div className="px-3 sm:px-6">
 					<Alert variant="destructive">
-						<AlertDescription>{error}</AlertDescription>
+						<AlertDescription className="text-sm">{error}</AlertDescription>
 					</Alert>
 				</div>
 			) : nodeKeys.length === 0 ? (
-				<div className="px-6">
+				<div className="px-3 sm:px-6">
 					<Alert>
-						<AlertDescription>步骤 {currentStep} 暂无执行流数据</AlertDescription>
+						<AlertDescription className="text-sm">步骤 {currentStep} 暂无执行流数据</AlertDescription>
 					</Alert>
 				</div>
 			) : (
 				<div className="flex-1 min-h-0 overflow-y-auto">
-					<div className="p-6 pt-0">
-						<div className="flex items-center justify-between mb-6">
-							<h2 className="text-xl font-semibold">
+					<div className="p-3 sm:p-6 pt-0 w-full min-w-0">
+						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-2 w-full">
+							<h2 className="text-lg sm:text-xl font-semibold">
 								步骤 {currentStep} 执行流
 							</h2>
 						</div>
 
 						{/* 垂直流程图 - 糖葫芦式 */}
-						<div className="space-y-8">
+						<div className="space-y-4 sm:space-y-6 md:space-y-8 w-full min-w-0">
 							{nodeKeys.map((nodeKey, nodeIndex) => {
 								const node = nodes[nodeKey]
 								// 使用nodeKey作为主要标识符，因为checkpoint中可能没有node.id
@@ -862,13 +892,13 @@ export function ExecutionFlowView({
 								return (
 									<div key={nodeKey} className="relative">
 								{/* 环节背景框（第一层） */}
-								<div className="bg-slate-50/80 dark:bg-slate-900/30 rounded-xl p-6 border border-slate-200 dark:border-slate-800 relative">
+								<div className="bg-slate-50/80 dark:bg-slate-900/30 rounded-xl p-3 sm:p-4 lg:p-6 border border-slate-200 dark:border-slate-800 relative w-full min-w-0">
 									{/* 环节标注 */}
-									<div className="absolute top-3 left-3 px-3 py-1 bg-slate-200 dark:bg-slate-700 rounded text-sm font-semibold text-slate-700 dark:text-slate-300">
-										环节: {nodeDisplayName}
+									<div className="absolute top-2 sm:top-3 left-2 sm:left-3 px-2 sm:px-3 py-1 bg-slate-200 dark:bg-slate-700 rounded text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+	环节: {nodeDisplayName}
 									</div>
 
-									<div className="space-y-6 mt-8">
+									<div className="space-y-3 sm:space-y-4 lg:space-y-6 mt-6 sm:mt-8">
 										{operatorKeys.map((operatorKey, opIndex) => {
 											const operator = operators[operatorKey]
 											// 生成更友好的操作显示名称
@@ -894,19 +924,19 @@ export function ExecutionFlowView({
 											return (
 												<div key={operatorKey} className="relative">
 													{/* 操作背景框（第二层） */}
-													<div className="bg-white/60 dark:bg-slate-800/40 rounded-lg p-5 border border-slate-300 dark:border-slate-700 relative">
+													<div className="bg-white/60 dark:bg-slate-800/40 rounded-lg p-3 sm:p-4 lg:p-5 border border-slate-300 dark:border-slate-700 relative w-full min-w-0">
 														{/* 操作标注（左上角） */}
-														<div className="absolute top-3 left-3 px-3 py-1 bg-blue-100 dark:bg-blue-900/50 rounded text-sm font-semibold text-blue-700 dark:text-blue-300">
-															操作: {operatorDisplayName}
+														<div className="absolute top-2 sm:top-3 left-2 sm:left-3 px-2 sm:px-3 py-1 bg-blue-100 dark:bg-blue-900/50 rounded text-xs sm:text-sm font-semibold text-blue-700 dark:text-blue-300">
+						操作: {operatorDisplayName}
 														</div>
 
 														{/* 类型标注（左上角，操作标注下方） */}
-														<div className="absolute top-9 left-3 px-2 py-0.5 bg-purple-100 dark:bg-purple-900/50 rounded text-xs text-purple-700 dark:text-purple-300">
+														<div className="absolute top-10 sm:top-14 left-2 sm:left-3 px-1 sm:px-2 py-0.5 bg-purple-100 dark:bg-purple-900/50 rounded text-xs text-purple-700 dark:text-purple-300">
 															{operator.type}
 														</div>
 
 														{/* 执行流 - 糖葫芦式 */}
-														<div className="space-y-10 mt-16 pb-6">
+														<div className="space-y-8 sm:space-y-8 lg:space-y-10 mt-16 sm:mt-20 lg:mt-22 pb-6 sm:pb-4 lg:pb-6 w-full min-w-0">
 															{executions.map((execution, execIndex) => {
 																const executionId = `${nodeKey}-${operatorKey}-${execIndex}`
 																const isExpanded = expandedExecutions.has(executionId)
@@ -919,24 +949,24 @@ export function ExecutionFlowView({
 																	<div key={execIndex} className="relative">
 																		{/* 连接线（如果不是第一个） */}
 																		{execIndex > 0 && (
-																			<div className="absolute left-1/2 -translate-x-1/2 -top-10 w-0.5 h-10 bg-gradient-to-b from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-500" />
+																			<div className="absolute left-1/2 -translate-x-1/2 -top-8 sm:-top-8 lg:-top-10 w-0.5 h-8 sm:h-8 lg:h-10 bg-gradient-to-b from-slate-300 to-slate-400 dark:from-slate-600 dark:to-slate-500 z-0" />
 																		)}
 
 																		{/* 执行节点容器 */}
-																		<div className="flex items-center gap-10 justify-center">
+																		<div className="flex items-center gap-2 sm:gap-4 lg:gap-6 justify-center w-full">
 																			{/* 输入框 */}
-																			<div className="flex-1 max-w-[200px]">
+																			<div className="flex-1 sm:flex-1 min-w-[100px] sm:min-w-[120px]">
 																				<div className="relative">
 																					<div
-																						className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-sm cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-950/50 transition-colors"
+																						className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-2 sm:p-3 text-xs cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-950/50 transition-colors"
 																						onClick={() => openDialog('input', getExecutionData(execution).inputs, execution.agent_id)}
 																					>
 																						<div className="flex items-center justify-between mb-1">
-																							<span className="font-semibold text-blue-700 dark:text-blue-300">收到指示</span>
+																							<span className="font-semibold text-xs text-blue-700 dark:text-blue-300 truncate">收到指示</span>
 																							<Button
 																								size="sm"
 																								variant="ghost"
-																								className="h-4 w-4 p-0"
+																								className="h-4 w-4 p-0 flex-shrink-0"
 																								onClick={(e) => {
 																									e.stopPropagation()
 																									copyToClipboard(getExecutionData(execution).inputs)
@@ -945,12 +975,12 @@ export function ExecutionFlowView({
 																								<Copy className="h-2.5 w-2.5" />
 																							</Button>
 																						</div>
-																						<div className="text-xs text-muted-foreground">
-																							点击查看详情
+																						<div className="text-[10px] text-muted-foreground">
+																							点击查看
 																						</div>
 																					</div>
 																					{/* 箭头指向圆形 */}
-																					<div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full w-12 h-0.5 bg-blue-300 dark:bg-blue-700">
+																					<div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full w-8 sm:w-12 h-0.5 bg-blue-300 dark:bg-blue-700">
 																						<div className="absolute right-0 top-1/2 -translate-y-1/2 w-0 h-0 border-t-4 border-t-transparent border-b-4 border-b-transparent border-l-4 border-l-blue-300 dark:border-l-blue-700" />
 																					</div>
 																				</div>
@@ -963,7 +993,7 @@ export function ExecutionFlowView({
 																			>
 																				{/* 外圆环 - 状态指示 */}
 																				<div className={cn(
-																					"w-20 h-20 rounded-full flex items-center justify-center transition-all duration-200",
+																					"w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-200",
 																					isSuccess
 																						? "bg-green-500/20 ring-4 ring-green-500/40 hover:ring-green-500/60"
 																						: "bg-red-500/20 ring-4 ring-red-500/40 hover:ring-red-500/60",
@@ -971,7 +1001,7 @@ export function ExecutionFlowView({
 																				)}>
 																					{/* 内圆 - Agent */}
 																					<div className={cn(
-																						"w-14 h-14 rounded-full flex items-center justify-center font-medium text-xs text-white shadow-lg transition-all duration-200",
+																						"w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-medium text-xs text-white shadow-lg transition-all duration-200",
 																						isSuccess ? "bg-green-600" : "bg-red-600",
 																						animatingExecutions.has(executionId) ? "scale-95" : "scale-100"
 																					)}>
@@ -984,8 +1014,8 @@ export function ExecutionFlowView({
 																				</div>
 
 																				{/* Agent名称（在圆下方） */}
-																				<div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 whitespace-nowrap">
-																					<div className="text-xs font-medium text-center" title={getAgentFullDisplayName(execution.agent_id)}>
+																				<div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 whitespace-nowrap z-10">
+																					<div className="text-xs font-medium text-center bg-white/80 dark:bg-slate-900/80 px-1 rounded" title={getAgentFullDisplayName(execution.agent_id)}>
 																						{getAgentDisplayName(execution.agent_id)}
 																					</div>
 																				</div>
@@ -1001,11 +1031,11 @@ export function ExecutionFlowView({
 																			</div>
 
 																			{/* 输出框/错误框 */}
-																			<div className="flex-1 max-w-[200px]">
+																			<div className="flex-1 sm:flex-1 min-w-[100px] sm:min-w-[120px]">
 																				<div className="relative">
 																					{/* 箭头从圆形指出 */}
 																					<div className={cn(
-																						"absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full w-12 h-0.5",
+																						"absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full w-8 sm:w-12 h-0.5",
 																						isSuccess ? "bg-purple-300 dark:bg-purple-700" : "bg-red-300 dark:bg-red-700"
 																					)}>
 																						<div className={cn(
@@ -1015,7 +1045,7 @@ export function ExecutionFlowView({
 																					</div>
 																					<div
 																						className={cn(
-																							"rounded-lg p-3 text-xs cursor-pointer transition-colors border",
+																							"rounded-lg p-2 sm:p-3 text-xs cursor-pointer transition-colors border",
 																							isSuccess
 																								? "bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-950/50"
 																								: "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-950/50"
@@ -1028,7 +1058,7 @@ export function ExecutionFlowView({
 																					>
 																						<div className="flex items-center justify-between mb-1">
 																							<span className={cn(
-																								"font-semibold",
+																								"font-semibold text-xs truncate",
 																								isSuccess ? "text-purple-700 dark:text-purple-300" : "text-red-700 dark:text-red-300"
 																							)}>
 																								{isSuccess ? "发出响应" : "执行错误"}
@@ -1036,7 +1066,7 @@ export function ExecutionFlowView({
 																							<Button
 																								size="sm"
 																								variant="ghost"
-																								className="h-4 w-4 p-0"
+																								className="h-4 w-4 p-0 flex-shrink-0"
 																								onClick={(e) => {
 																									e.stopPropagation()
 																									const data = getExecutionData(execution)
@@ -1048,27 +1078,27 @@ export function ExecutionFlowView({
 																							</Button>
 																						</div>
 																						<div className="text-[10px] text-muted-foreground">
-																							{isSuccess ? "点击查看详情" : "点击查看错误信息"}
+																							{isSuccess ? "点击查看" : "点击查看"}
 																						</div>
 																						{/* 错误预览 */}
-																						{!isSuccess && (() => {
+																						{/* {!isSuccess && (() => {
 																							const execData = getExecutionData(execution)
 																							return execData.error_message ? (
 																								<div className="mt-1 space-y-1">
-																									<div className="flex items-center gap-1">
-																										<span className="text-[8px]">
+																									<div className="flex items-center gap-1 flex-wrap">
+																										<span className="text-[8px] flex-shrink-0">
 																											{getErrorTypeInfo(execData.error_message).icon}
 																										</span>
-																										<span className="text-[9px] font-medium text-red-600 dark:text-red-400">
+																										<span className="text-[8px] font-medium text-red-600 dark:text-red-400 truncate">
 																											{getErrorTypeInfo(execData.error_message).type}
 																										</span>
 																									</div>
-																									<div className="text-[9px] text-red-600 dark:text-red-400 line-clamp-2">
+																									<div className="text-[8px] text-red-600 dark:text-red-400 line-clamp-1 overflow-hidden">
 																										{execData.error_message}
 																									</div>
 																								</div>
 																							) : null
-																						})()}
+																						})()} */}
 																					</div>
 																				</div>
 																			</div>
@@ -1085,7 +1115,7 @@ export function ExecutionFlowView({
 																				marginTop: isExpanded ? "25px" : "0px"
 																			}}
 																		>
-																			<div className="space-y-3 pl-4 border-l-2 border-slate-200">
+																			<div className="space-y-3 pl-4 border-l-2 border-slate-200 w-full min-w-0">
 																				{/* 智能体信息 */}
 																				{(() => {
 																					const agentType = agentTypeMap.get(execution.agent_id)
@@ -1208,25 +1238,27 @@ export function ExecutionFlowView({
 
 			{/* 输入/输出/错误详情对话框 */}
 			<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-				<DialogContent className="min-w-[20vw] max-w-[45vw] sm:max-w-[45vw] md:max-w-[45vw] lg:max-w-[45vw] xl:max-w-[45vw] max-h-[90vh] overflow-hidden flex flex-col bg-white dark:bg-slate-800">
-					<DialogHeader>
-						<DialogTitle className="text-xl flex items-center gap-2">
+				<DialogContent
+					className="overflow-hidden flex flex-col bg-white dark:bg-slate-800 max-w-[90vw] sm:max-w-[85vw] md:max-w-[80vw] w-auto min-w-[300px] max-h-[80vh] min-h-[200px]"
+				>
+					<DialogHeader className="pb-2 sm:pb-4 flex-shrink-0">
+						<DialogTitle className="text-base sm:text-xl flex items-center gap-2 flex-wrap pr-2">
 							{dialogContent?.type === 'input' ? '收到指示' :
 							 dialogContent?.type === 'error' ? (
 								<>
-									<XCircle className="h-5 w-5 text-red-600" />
-									执行错误
+									<XCircle className="h-4 w-4 sm:h-5 sm:w-5 text-red-600 flex-shrink-0" />
+									<span className="truncate">执行错误</span>
 								</>
-							 ) : '发出响应'}
+							 ) : <span className="truncate">发出响应</span>}
 						</DialogTitle>
-						<DialogDescription>
+						<DialogDescription className="text-xs sm:text-base truncate">
 							Agent: {dialogContent?.agentId}
 						</DialogDescription>
 					</DialogHeader>
-					<div className="flex-1 overflow-auto mt-4">
-						<div className="bg-muted/30 rounded-lg p-3 h-full flex flex-col">
-							<div className="flex items-center justify-between mb-2">
-								<span className="text-base font-semibold">
+					<div className="flex-1 overflow-hidden min-h-0 mt-2 sm:mt-4">
+						<div className="bg-muted/30 rounded-lg p-2 sm:p-3 h-full flex flex-col max-h-[50vh] sm:max-h-[60vh]">
+							<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-2 sm:mb-3 flex-shrink-0">
+								<span className="text-sm sm:text-base font-semibold truncate">
 									{dialogContent?.type === 'input' ? '输入数据' :
 									 dialogContent?.type === 'error' ? '错误信息' : '输出数据'}
 								</span>
@@ -1234,16 +1266,20 @@ export function ExecutionFlowView({
 									size="sm"
 									variant="outline"
 									onClick={() => dialogContent && copyToClipboard(dialogContent.data)}
+									className="w-full sm:w-auto flex-shrink-0"
 								>
-									<Copy className="h-3.5 w-3.5 mr-2" />
-									复制
+									<Copy className="h-3.5 w-3.5 sm:mr-2 flex-shrink-0" />
+									<span className="hidden sm:inline">复制</span>
+									<span className="sm:hidden">Copy</span>
 								</Button>
 							</div>
-							{/* 添加双向滚动支持 */}
-							<div className="flex-1 min-h-0 max-h-[60vh] overflow-auto rounded border bg-background">
-								<pre className="text-sm p-3 min-w-max">
-									{dialogContent && JSON.stringify(dialogContent.data, null, 2)}
-								</pre>
+							{/* 内容区域 - 确保垂直和水平滚动 */}
+							<div className="flex-1 min-h-[100px] overflow-auto rounded border bg-background">
+								<div className="min-w-max max-w-full">
+									<pre className="text-xs sm:text-sm p-2 sm:p-4 font-mono whitespace-pre">
+										{dialogContent && JSON.stringify(dialogContent.data, null, 2)}
+									</pre>
+								</div>
 							</div>
 						</div>
 					</div>
