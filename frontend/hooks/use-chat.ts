@@ -266,25 +266,27 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 					)
 
 					// 如果是项目资产标签，还需要指定具体要显示的子标签
+					let props: Record<string, unknown> = {}
+
+					// 如果是项目资产标签，还需要指定具体要显示的子标签
 					if (config.tabId === "project-assets" && config.viewType === "ProjectAssets") {
 						const assetTypeMap: Record<string, "agents" | "environments" | "logics" | "schedules"> = {
 							agent_sets: "agents",
 							environments: "environments",
 							logics: "logics",
-							schedules: "schedules"
+							schedules: "schedules",
 						}
 						const specificAssetType = assetTypeMap[payload.target]
 						if (specificAssetType) {
-							eventBus.emit("project-assets:switch-tab", {
-								assetType: specificAssetType
-							})
+							// 直接通过 props 传递 assetType，避免事件竞争
+							props = { assetType: specificAssetType }
 						}
 					}
 
 					eventBus.emit("canvas:activate-tab", {
 						tabId: config.tabId,
 						viewType: config.viewType,
-						props: {},
+						props,
 					})
 				}
 			}
@@ -409,6 +411,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 						target: tracked.target,
 						operation: tracked.operation,
 						status: "started",
+						turn: turnCountRef.current,
 						resource_id: tracked.resourceId,
 						operation_key: tracked.operationKey,
 						metadata: {
@@ -428,6 +431,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 						target: tracked.target,
 						operation: tracked.operation,
 						status: chunk.error ? "failed" : "finished",
+						turn: turnCountRef.current,
 						resource_id: tracked.resourceId,
 						error: chunk.error ?? undefined,
 						operation_key: tracked.operationKey,
@@ -526,7 +530,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 				// 注意：不重置项目轮次计数，因为切换对话不应该重置项目总轮次
 			}
 
-			
+
 			setError(null)
 			onConversationChange?.(conversationId)
 			previousConversationIdRef.current = conversationId
@@ -746,19 +750,19 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 						...(typeof chunk.payload === "object" && chunk.payload ? chunk.payload : {}),
 						timestamp: chunk.timestamp,
 						finish: chunk.finish,
-						metadata: chunk.metadata,				
+						metadata: chunk.metadata,
 					}
 					eventBus.emit(chunk.name, enrichedPayload)
 					return
 				} else if (chunk.type === "plugin") {
 					if (chunk.channel === "resource") {
-						console.log("useChat: handleChunk received plugin resource chunk", chunk)				
+						console.log("useChat: handleChunk received plugin resource chunk", chunk)
 						try {
 							const raw = chunk.content
 							const payload =
 								typeof raw === "string" ? JSON.parse(raw) : (raw as unknown)
 							if (isResourceProcessPayload(payload)) {
-								handleResourceProcessPayload(payload)							
+								handleResourceProcessPayload(payload)
 							}
 						} catch (error) {
 							console.error("解析 resource_process_status 事件失败", error)
@@ -796,11 +800,11 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 							payload = raw as Record<string, unknown>
 						}
 						if (payload && typeof payload.name === "string") {
-							eventBus.emit(payload.name, payload.payload)							
+							eventBus.emit(payload.name, payload.payload)
 						}
 					}
 					return
-				}						
+				}
 
 			const current = assistantStreamRef.current
 			if (!current || current.messageId !== messageId) {
@@ -913,7 +917,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 							clearTimeout(loadingTimeoutRef.current)
 							loadingTimeoutRef.current = null
 						}
-						
+
 						if (toolOperationsRef.current.size > 0) {
 							flushActiveToolOperations("网络异常导致工具调用中断")
 						}
@@ -928,7 +932,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 							onError?.(
 								err instanceof Error ? err : new Error("发送消息失败")
 							)
-					
+
 						}
 						setLoadingState(false)
 						setStreamSessionState((prev) => {
@@ -954,10 +958,10 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 						if (loadingTimeoutRef.current) {
 							clearTimeout(loadingTimeoutRef.current)
 							loadingTimeoutRef.current = null
-						}	
-						
+						}
+
 						if (toolOperationsRef.current.size > 0) {
-							flushActiveToolOperations("会话已结束")	
+							flushActiveToolOperations("会话已结束")
 						}
 						setLoadingState(false)
 						setStreamSessionState((prev) => {
@@ -1023,7 +1027,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 	const cancelRequest = useCallback(() => {
 		if (toolOperationsRef.current.size > 0) {
 			flushActiveToolOperations("用户已中断生成")
-		}		
+		}
 		// 清除所有延迟定时器，确保loading状态被正确清除
 		if (streamCooldownRef.current) {
 			clearTimeout(streamCooldownRef.current)

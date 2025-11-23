@@ -132,6 +132,29 @@ export function EnhancedTabBar() {
 				if (!data?.tabId) {
 					return
 				}
+
+				// 特殊处理 project-assets 虚拟标签
+				if (data.tabId === "project-assets" && data.props?.assetType) {
+					const assetType = data.props.assetType as "agents" | "environments" | "logics" | "schedules"
+
+					// 1. 设置导航模式为 assets
+					setNavigationMode("assets")
+
+					// 2. 设置当前资产类型
+					setCurrentAssetType(assetType)
+
+					// 3. 激活对应的具体标签
+					setActiveTab(assetType)
+
+					// 4. 触发视图切换
+					eventBus.emit("canvas:switch-view", {
+						tabId: assetType,
+						type: "ProjectAssets", // 仍然使用 ProjectAssets 视图
+						props: data.props ?? {},
+					})
+					return
+				}
+
 				setActiveTab(data.tabId)
 				if (data.viewType) {
 					eventBus.emit("canvas:switch-view", {
@@ -263,6 +286,8 @@ export function EnhancedTabBar() {
 			setActiveTab(null)
 		}
 	}, [navigationMode, activeTab, tabs])
+
+	const isCompactTabLayout = mounted && isMobile
 
 	// Fixed zone tabs - 根据导航模式动态生成
 	const fixedTabs = useMemo(() => {
@@ -478,60 +503,53 @@ export function EnhancedTabBar() {
 		<>
 			<div className='h-10 sm:h-12 flex items-center bg-gradient-to-r from-slate-50 to-gray-50 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 shadow-sm'>
 				{/* Left: Fixed Zone */}
-				<div className='flex items-center gap-1 px-3'>
-					{fixedTabs.slice(0, mounted && isMobile ? 2 : 4).map((tab) => (
+				<div className='flex items-center gap-1 px-3 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'>
+					{fixedTabs.map((tab) => (
 						<button
 							key={tab.id}
 							onClick={() => handleTabClick(tab.id, tab.type)}
-							className={`group relative flex items-center gap-2 px-4 py-2 rounded-t-lg transition-all duration-200 ${
+							className={`group relative flex ${isCompactTabLayout ? "flex-col items-center justify-center gap-1 px-2 py-1.5 min-w-[60px] max-w-[75px]" : "items-center gap-2 px-4 py-2"} rounded-t-lg transition-all duration-200 ${
 								activeTab === tab.id
 									? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-600 border-b-white dark:border-b-slate-800 -mb-px shadow-lg shadow-slate-200/20 dark:shadow-black/20"
 									: "bg-transparent hover:bg-slate-100/50 dark:hover:bg-slate-700/30 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent hover:border-slate-200/50 dark:hover:border-slate-600/30"
 							}`}
 						>
-							<div className={`relative z-10 transition-all duration-200 ${
-								activeTab === tab.id
-									? "text-blue-600 dark:text-blue-400 scale-110"
-									: "text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200"
-							}`}>
-								{tab.icon}
-							</div>
-							<span className={`text-xs sm:text-sm font-medium transition-all duration-200 ${
-								activeTab === tab.id
-									? "text-slate-900 dark:text-slate-100 font-semibold"
-									: "text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-100"
-							}`}>{tab.title}</span>
+							{/* 移动端隐藏图标，只显示缩写文字 */}
+							{isCompactTabLayout ? (
+								<div className="flex flex-col items-center justify-center">
+									<span className={`text-[10px] font-bold transition-all duration-200 ${
+										activeTab === tab.id
+											? "text-blue-600 dark:text-blue-400"
+											: "text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200"
+									}`}>
+										{tab.id === "experiments-home" ? "实验" :
+										 tab.id === "agents" ? "智能体" :
+										 tab.id === "environments" ? "环境" :
+										 tab.id === "logics" ? "逻辑" :
+										 tab.id === "schedules" ? "流程" : tab.title.slice(0, 2)}
+									</span>
+								</div>
+							) : (
+								<>
+									<div className={`relative z-10 transition-all duration-200 ${
+										activeTab === tab.id
+											? "text-blue-600 dark:text-blue-400 scale-110"
+											: "text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200"
+									}`}>
+										{tab.icon}
+									</div>
+									<span className={`text-[11px] sm:text-sm font-medium transition-all duration-200 ${
+										activeTab === tab.id
+											? "text-slate-900 dark:text-slate-100 font-semibold"
+											: "text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-100"
+									}`}>{tab.title}</span>
+								</>
+							)}
 							{activeTab === tab.id && (
 								<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-t-lg"></div>
 							)}
 						</button>
 					))}
-					{fixedTabs.length > 2 && mounted && isMobile && (
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<button className='flex items-center gap-2 px-3 py-2 h-8 bg-slate-100/50 dark:bg-slate-700/30 hover:bg-slate-200/50 dark:hover:bg-slate-600/30 text-slate-600 dark:text-slate-300 border border-slate-200/30 dark:border-slate-600/30 rounded-lg transition-all duration-200'>
-									<MoreHorizontal className='w-4 h-4' />
-									<span className="text-xs font-medium">更多</span>
-								</button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent className='bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-lg shadow-xl backdrop-blur-sm'>
-								{fixedTabs.slice(2).map((tab) => (
-									<DropdownMenuItem
-										key={tab.id}
-										onClick={() => handleTabClick(tab.id, tab.type)}
-										className='hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer rounded-md transition-colors'
-									>
-										<div className='flex items-center gap-3'>
-											<div className="text-slate-500 dark:text-slate-400">
-												{tab.icon}
-											</div>
-											<span className='text-sm font-medium text-slate-700 dark:text-slate-200'>{tab.title}</span>
-										</div>
-									</DropdownMenuItem>
-								))}
-							</DropdownMenuContent>
-						</DropdownMenu>
-					)}
 				</div>
 
 				{/* Center: Dynamic Zone */}
@@ -653,49 +671,78 @@ export function EnhancedTabBar() {
 				</div>
 
 				{/* 移动端简化标签区 */}
-				<div className='flex sm:hidden items-center gap-2 px-3'>
-					{dynamicTabs.length > 0 && (
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<button className='flex items-center gap-2 px-3 py-2 h-8 bg-slate-100/50 dark:bg-slate-700/30 hover:bg-slate-200/50 dark:hover:bg-slate-600/30 text-slate-600 dark:text-slate-300 border border-slate-200/30 dark:border-slate-600/30 rounded-lg transition-all duration-200'>
-									<div className="flex items-center gap-1">
-										<span className="text-xs font-medium">{dynamicTabs.length}</span>
-										{dynamicTabs.some(tab => tab.isRunning) && (
-											<div className='relative'>
-												<Circle className='w-1.5 h-1.5 text-green-500 fill-current animate-pulse' />
-												<div className='absolute inset-0 w-1.5 h-1.5 text-green-500/30 rounded-full animate-ping'></div>
-											</div>
-										)}
+				<div className='flex sm:hidden items-center gap-1 px-2 py-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]'>
+					{dynamicTabs.map((tab) => {
+						// 截取实验名称，只显示前10个字符
+						const truncatedTitle = tab.title.length > 10
+							? tab.title.substring(0, 10) + "..."
+							: tab.title
+
+						const handleBackToExperiments = (e: React.MouseEvent) => {
+							e.preventDefault()
+							e.stopPropagation()
+
+							// 先删除当前实验标签
+							closeTab(tab.id)
+
+							// 延迟一下再切换视图，确保标签删除完成
+							setTimeout(() => {
+								// 切换到实验模式
+								eventBus.emit("canvas:set-navigation-mode", { mode: "experiments" })
+								// 激活项目实验标签
+								setActiveTab("experiments-home")
+								// 切换到实验列表视图
+								eventBus.emit("canvas:switch-view", {
+									tabId: "experiments-home",
+									type: "Experiments",
+									props: {},
+								})
+							}, 50)
+						}
+
+						return (
+							<div
+								key={tab.id}
+								role='button'
+								tabIndex={0}
+								onClick={() => handleTabClick(tab.id, tab.type)}
+								onKeyDown={(event) => {
+									if (event.key === "Enter" || event.key === " ") {
+										event.preventDefault()
+										handleTabClick(tab.id, tab.type)
+									}
+								}}
+								className={`group relative flex items-center justify-center gap-1 px-2 py-1.5 min-w-[70px] max-w-[90px] rounded-lg border transition-all duration-200 ${
+									activeTab === tab.id
+										? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-600 shadow-sm"
+										: "bg-slate-50/60 dark:bg-slate-800/30 text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-slate-600/50"
+								}`}
+							>
+								{/* 只显示运行状态，移除图标 */}
+								{tab.isRunning && (
+									<div className='relative'>
+										<Circle className='w-2 h-2 text-green-500 fill-current animate-pulse flex-shrink-0' />
+										<div className='absolute inset-0 w-2 h-2 text-green-500/30 rounded-full animate-ping'></div>
 									</div>
-									<MoreHorizontal className='w-4 h-4' />
-								</button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent className='bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-lg shadow-xl backdrop-blur-sm' align='end'>
-								{dynamicTabs.map((tab) => (
-									<DropdownMenuItem
-										key={tab.id}
-										onClick={() => handleTabClick(tab.id, tab.type)}
-										className='hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer rounded-md transition-colors'
+								)}
+								<span className='text-[10px] font-medium text-center truncate w-full leading-tight'>
+									{truncatedTitle}
+								</span>
+								{/* 返回按钮 - 只在激活状态下显示 */}
+								{activeTab === tab.id && (
+									<Button
+										variant='ghost'
+										size='icon'
+										className='absolute -top-1 -right-1 h-4 w-4 rounded-full bg-blue-500 text-white hover:bg-blue-600 p-0 shadow-md'
+										onClick={handleBackToExperiments}
+										title="返回项目实验列表"
 									>
-										<div className='flex items-center gap-3'>
-											<div className="text-slate-500 dark:text-slate-400">
-												{tab.icon}
-											</div>
-											<div className="flex items-center gap-2">
-												<span className='text-sm font-medium text-slate-700 dark:text-slate-200'>{tab.title}</span>
-												{tab.isRunning && (
-													<div className='relative'>
-														<Circle className='w-2 h-2 text-green-500 fill-current animate-pulse' />
-														<div className='absolute inset-0 w-2 h-2 text-green-500/30 rounded-full animate-ping'></div>
-													</div>
-												)}
-											</div>
-										</div>
-									</DropdownMenuItem>
-								))}
-							</DropdownMenuContent>
-						</DropdownMenu>
-					)}
+										<X className='w-2.5 h-2.5' />
+									</Button>
+								)}
+							</div>
+						)
+					})}
 				</div>
 
 				{/* Right: Action Zone */}

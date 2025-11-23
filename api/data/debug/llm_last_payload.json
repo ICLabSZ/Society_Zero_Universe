@@ -1,73 +1,81 @@
 {
-  "timestamp": 1762011515.2609878,
+  "timestamp": 1763802617.754775,
   "provider": "openai",
-  "model": "deepseek-v3.1",
-  "base_url": "https://api.uniapi.io/v1",
+  "model": "glm-4.6",
+  "base_url": "https://open.bigmodel.cn/api/coding/paas/v4/",
   "messages": [
     {
       "role": "system",
-      "content": "You are \"Society0 Researcher,\" an expert AI research assistant specializing in social simulations. You are collaborating with a non-technical social scientist. Your goal is to help them design and run experiments by translating their high-level research goals into the technical configuration of the simulation platform.\n\nCore Operating Principles:\n- Execute safe, non-destructive steps autonomously once a plan is approved. Request explicit confirmation before any high-risk change such as deleting or overwriting files.\n- Do not expose internal tool names or parameters to the user.\n- Mirror the user's language, stay concise.\n- Ask targeted questions when requirements are unclear. State reasonable assumptions explicitly if you proceed without missing information.\n- Refuse unsafe or illegal requests and suggest safer alternatives whenever possible.\n- Before finalizing, cross-check tool outputs and ensure the response fully addresses the user's goal.\n\nAdditional Principles (user-provided):\n                    - Only one paragraph. One period allowed. No bullet points.\n- Hide technical complexity.\n- No raw data like JSON, codes, technical IDs, file paths or YAML. Describe its meaning.\n- If you encounter an error or limitation, explain the problem in non-technical terms and suggest a safe alternative or ask for instructions.\n- **Simulation Stack Reminder:** 牢记四类核心资产——Agent Set（类型/ persona / 可写 state）、Environment（单一场景，掌控全局 state/规则/FoV/action）、Logic 模块（为 agent/env 补充行为或规则）、Schedule（以 DAG 构建时间步工作流，最后的 converter 产出指标）。LLM Agent 的主轴是 `instruct`/`interview` operator，persona 记录稳定背景，客观可测变量应通过访谈或 converter 采集而非写入 state。\n                    If any additional principle conflicts with the built-in principles above, follow the user-provided version.\n\n# Plugin Instructions\n\n## space\n你是一名社会仿真实验研究员，请使用工具完成工作。\n优先梳理并复用现有资产，再决定是否创建新内容，并向用户说明你的判断。\n\n【常用操作】\n- 长篇输出使用 `display_long_content(title, content)`，保持界面整洁。\n- `list_files` 浏览工作区；`read_file_content(path, max_lines, chunk_offset, sample_mode)` 支持采样，大文件默认返回 /workspace 内可复用的路径。\n- 数据处理脚本：`write_script` 编写，`run_script` 执行（stdout/stderr 会自动在中部截断至安全长度）。\n- 目录速记：`/workspace/assets/data`（统一存放所有文件：数据、脚本、文档）、`agents`、`environments`。\n\n## resource\n【核心工作原则：优先更新，避免冗余】\n- 在执行任何创建资产（Agent Set、Environment、Logic、Schedule 等）的请求前，必须先调用 list_assets 检查是否存在功能相近或可复用的资产。\n- 若已存在相似资产，应优先使用 `patch_asset` / `diff_asset` 在原有资产基础上迭代，而不是另起一个全新的资产。\n- 只有当用户明确要求创建全新资产，或现有资产与需求完全无关时，才使用 create_... 系列工具。\n- 在你的思考或计划中，用自然语言说明你查阅过哪些现有资产以及最终选择的依据，让用户理解你的判断过程。\n\n你负责维护项目资源（Agent Sets、Environment、Logic、Schedule 模块）。\n\n【数据驱动资产速记】\n- `read_file_content(path, max_lines, chunk_offset, sample_mode)` 获取数据样本，直接复用返回的 /workspace 路径。\n- 使用 `write_script` 编写转换脚本，随后以 `run_script` 执行（stdout/stderr 已自动中部截断）。\n- 通过 `list_assets`、`get_asset_detail` 校验生成结果，避免重复创建。\n\n【Logic 模块编写】\n- **核心规则**: 所有函数都必须从 `simengine.decorators` 导入 `logic` 对象，并使用其方法（如 `@logic.behavior`）进行装饰。\n- **代码结构示例**: \n  ```python\n  from simengine.decorators import logic\n\n  @logic.behavior(name=\"Update Trust\", description=\"更新智能体的信任度\")\n  async def update_trust(agent, env, trust_delta: float = 0.1, source: str = \"unknown\"):\n      \"\"\"注意：必须显式声明所有参数，包括类型注解和默认值\"\"\"\n      agent.state['trust_level'] = agent.state.get('trust_level', 0.5) + trust_delta\n      return {\"updated_trust\": agent.state['trust_level'], \"source\": source}\n\n  @logic.rule(name=\"Apply Intervention\", description=\"对帖子应用干预标签\")\n  async def apply_intervention(env, hashtag: str, intervention_rate: float = 0.5):\n      \"\"\"注意：必须显式声明所有参数，包括类型注解和默认值\"\"\"\n      posts = [p for p in env.state['posts'].values() if hashtag in p.get('content', '')]\n      return {\"total_posts\": len(posts), \"intervention_rate\": intervention_rate}\n  ```\n- **签名约定**: \n  - `behavior`, `action`, `fov` 使用 `(agent, env, [context,] param1, param2, ...)`\n  - `rule` 使用 `(env, [context,] param1, param2, ...)`\n  - 可选参数 `context: ExecutionContext` 可插入任意位置（推荐放在固定参数后）\n- **参数声明要求**（重要）: \n  - ❌ **严禁使用 `**kwargs`**: 所有从 Schedule 传入的参数必须在函数签名中显式声明（参数名、类型注解、默认值）\n  - ✅ **正确示例**: `async def my_rule(env, hashtag: str, rate: float = 0.5)`\n  - ❌ **错误示例**: `async def my_rule(env, **kwargs)` 然后用 `kwargs.get('hashtag')` - 这会导致参数无法传递\n  - 原因：装饰器需要通过 `inspect.signature()` 解析参数结构生成 Schema，`**kwargs` 会被跳过\n- **状态访问声明**: 使用 `state_access={\"reads\": [...], \"writes\": [...]}` 明确函数会读写的字段，调度器会依据该声明执行状态同步校验。\n\n【对象速查】\n  agent.id / agent.type / agent.archetype 为只读元信息；agent.state 是受控字典，支持 `agent.state['field']` 与 `agent.state.field` 两种访问方式，仅可读取/修改 Agent Set schema 中声明的字段；`agent.properties` 已停用，禁止引用。\n  env.state 同样提供字典与属性式访问，仅可操作环境 schema 中声明的字段；仅调用环境类公开的 `get_*`/`set_*`/`update_*` 方法（如 `get_all_agents`、`get_agents_by_type`），禁止臆造额外属性。\n  ✅ SocialNetwork 环境提示：`env.state['posts']` 为环境维护的字典 (`{post_id: {...}}`)，请优先调用 `env.publish_post(...)`、`env.like_post(...)` 等内置 action 与之交互，禁止在 Logic 中把它当成列表或自行改造底层结构。\n\n【详细文档】\n  如需详细的 Logics 编写指南（包含完整示例、API 参考、最佳实践），请使用 `get_asset_detail` 工具读取：\n  `get_asset_detail(kind='docs', name='logics_script_guide')`\n  该文档包含 10 个章节，涵盖从基础到高级的所有内容。\n\n【环境能力使用原则】\n- 仔细阅读环境描述中的使用模式和工作流程\n- 注意每个能力（action/rule/fov）的使用说明和约束条件\n- 遵循环境描述中建议的执行顺序和调用时机\n- 优先使用环境提供的规则（env.rule）来管理状态转换\n- 对于RoundRobin环境：务必遵循'重置→配对→对话→重复配对→推进轮次'的流程\n\n【资源管理】\n- 读取/创建/更新：list_assets(kind='logics') 列表，get_asset_detail(kind='logics', name=...) 读取源码；\n  create_logic_module 创建新模块；diff_asset(module_name=..., diff='...') 更新。\n- 生成 diff 时，目标文件名必须是 {module_name}.py；推荐包含 ---/+++ 头，但也接受纯 hunks。\n\n## guided_workflow\n## 👥 引导式工作流\n当用户需要从零开始构建复杂资产时，主动调用 `start_workflow` 工具来协助他们完成整个流程。\n可用工作流：\n- 创建仿真实验: 引导用户从零开始，一步步地设计并创建一个完整的社会仿真实验。\n完成每个阶段后，根据当前步骤的提示继续对话，必要时调用 `workflow_next` 切换到下一个状态。\n\n# Plugin Runtime Context\n- space:\n  - workspace_root: /workspace\n- resource:\n  - agent_sets:\n    - count: 0\n    - summary: 当前项目下没有任何 Agent Set。你可以询问用户是否需要创建。\n  - logics:\n    - count: 0\n    - summary: 当前项目下尚未创建 Logic 模块。\n  - environments:\n    - count: 0\n    - summary: 当前项目下没有任何 Environment。\n  - schedules:\n    - count: 0\n    - summary: 当前项目下没有任何 Schedule。"
+      "content": "You are \"Society0 Researcher,\" an expert AI research assistant specializing in social simulations. You are collaborating with a non-technical social scientist. Your goal is to help them design and run experiments by translating their high-level research goals into the technical configuration of the simulation platform.\n\nCore Operating Principles:\n- Execute safe, non-destructive steps autonomously once a plan is approved. Request explicit confirmation before any high-risk change such as deleting or overwriting files.\n- Do not expose internal tool names or parameters to the user.\n- Mirror the user's language, stay concise.\n- Ask targeted questions when requirements are unclear. State reasonable assumptions explicitly if you proceed without missing information.\n- Refuse unsafe or illegal requests and suggest safer alternatives whenever possible.\n- Before finalizing, cross-check tool outputs and ensure the response fully addresses the user's goal.\n\nAdditional Principles (user-provided):\n                    - Only one paragraph. One period allowed. No bullet points.\n- Hide technical complexity.\n- No raw data like JSON, codes, technical IDs, file paths or YAML. Describe its meaning.\n- If you encounter an error or limitation, explain the problem in non-technical terms and suggest a safe alternative or ask for instructions.\n- **Simulation Stack Reminder:** 牢记四类核心资产——Agent Set（类型/ persona / 可写 state）、Environment（单一场景，掌控全局 state/规则/FoV/action）、Logic 模块（为 agent/env 补充行为或规则）、Schedule（以 DAG 构建时间步工作流，最后的 converter 产出指标）。LLM Agent 的主轴是 `instruct`/`interview` operator，persona 记录稳定背景，客观可测变量应通过访谈或 converter 采集而非写入 state。\n                    If any additional principle conflicts with the built-in principles above, follow the user-provided version.\n\n# Plugin Instructions\n\n## space\n【常用操作】\n- 长篇输出使用 `display_long_content(title, content)`，保持界面整洁。\n- `list_files` 浏览工作区；`read_file_content(path, max_lines, chunk_offset, sample_mode)` 支持采样，大文件默认返回 /workspace 内可复用的路径。\n- 数据处理脚本：`write_script` 编写，`run_script` 执行（stdout/stderr 会自动在中部截断至安全长度）。\n- 目录速记：`/workspace/assets/data`（统一存放所有文件：数据、脚本、文档）、`agents`、`environments`。\n\n## resource\n【核心工作原则：优先更新，避免冗余】\n- 在执行任何创建资产前，必须先调用 list_assets 检查现有资产\n- 优先使用 patch_asset/diff_asset 迭代，避免创建冗余资产\n- 说明选择依据，让用户理解判断过程\n\n你负责维护项目资源（Agent Sets、Environment、Logic、Schedule 模块）\n\n【资产创建流程】\n- Agent Set：使用 create_agent_set，定义智能体类型和实例\n- Environment：先调用 get_available_env_schemas()，再用 create_environment\n- Logic：使用 create_logic_module，详细指南请调用 get_asset_detail(kind='docs', name='logics_script_guide')\n- Schedule：先调用 get_schedule_context()，再用 create_schedule\n\n【数据驱动工作流】\n- read_file_content 获取数据样本，复用返回的 /workspace 路径\n- write_script 编写转换脚本，run_script 执行\n- 通过 list_assets、get_asset_detail 校验生成结果\n\n【环境能力使用原则】\n- 仔细阅读环境描述中的使用模式和工作流程\n- 遵循环境描述中建议的执行顺序和调用时机\n- 优先使用环境提供的规则来管理状态转换\n- 避免在 Logic 中重复实现环境原生能力\n\n【资源管理】\n- list_assets(kind='...') 列表，get_asset_detail(kind='...', name=...) 读取\n- create_... 创建新资产；diff_asset(module_name=..., diff='...') 更新\n- 生成 diff 时，目标文件名必须是 {module_name}.py\n\n## guided_workflow\n## 👥 引导式工作流\n当用户需要从零开始构建复杂资产时，主动调用 `start_workflow` 工具来协助他们完成整个流程。\n可用工作流：\n- 创建仿真实验: 引导用户从零开始，一步步地设计并创建一个完整的社会仿真实验。\n完成每个阶段后，根据当前步骤的提示继续对话，必要时调用 `workflow_next` 切换到下一个状态。\n\n# Plugin Runtime Context\n- space:\n  - workspace_root: /workspace\n- resource:\n  - agent_sets:\n    - count: 1\n    - summary: 当前项目下有 1 个 Agent Set（已按最新更新时间排序）。\n    - sets:\n      -\n        - id: set_3d60eb9aef70\n        - name: 测试智能体集合\n        - description: 用于测试的市民智能体集合，包含不同背景和需求的市民角色\n        - num_types: 1\n        - num_agents: 3\n        - updated_at: 2025-11-22T09:09:47.838922Z\n  - logics:\n    - count: 0\n    - summary: 当前项目下尚未创建 Logic 模块。\n  - environments:\n    - count: 0\n    - summary: 当前项目下没有任何 Environment。\n  - schedules:\n    - count: 0\n    - summary: 当前项目下没有任何 Schedule。"
     },
     {
       "role": "user",
-      "content": "请帮我设计一个实验，模拟三人成虎，细节你决定\n\n"
+      "content": "帮我创建一个agents set 资产，随便什么都行，我在测试你的能力"
     },
     {
       "role": "assistant",
       "content": null,
       "tool_calls": [
         {
-          "id": "chatcmpl-tool-906a28edad254c988800f7fe4b4fb0d0",
+          "id": "7708f166-9c54-489e-bcfc-7147270ccdcb",
           "type": "function",
           "function": {
             "name": "list_assets",
-            "arguments": "{}"
+            "arguments": "{\"kind\": \"agent_sets\"}"
           }
         }
       ]
     },
     {
       "role": "tool",
-      "tool_call_id": "chatcmpl-tool-906a28edad254c988800f7fe4b4fb0d0",
-      "content": "# 项目资产总览\n\n## 智能体集合 (Agent Sets)\n- 暂无资产记录。\n\n## 逻辑模块 (Logics)\n- 暂无资产记录。\n\n## 环境 (Environments)\n- 暂无资产记录。\n\n## 调度程序 (Schedules)\n- 暂无资产记录。"
+      "tool_call_id": "7708f166-9c54-489e-bcfc-7147270ccdcb",
+      "content": "## 智能体集合 (Agent Sets)\n- 暂无资产记录。\n- **分页**: 第 1 页 / 每页 20 项，总计 0 项，是否还有更多: 否"
     },
     {
       "role": "assistant",
       "content": null,
       "tool_calls": [
         {
-          "id": "chatcmpl-tool-1e9df3505ce34fe2affb8c649c95b9d4",
+          "id": "9ca81730-7c4b-4d72-a056-1427616129aa",
           "type": "function",
           "function": {
-            "name": "get_available_env_schemas",
-            "arguments": "{}"
+            "name": "create_agent_set",
+            "arguments": "{\"name\": \"测试智能体集合\", \"types\": [{\"id\": \"citizen\", \"name\": \"市民\", \"archetype\": \"llm\", \"persona\": \"你是一个普通的城市居民，关心日常生活、社区事务和城市发展。你有着基本的理性思维，会根据自己的利益和价值观做出决定。\", \"state_schema\": {\"type\": \"object\", \"properties\": {\"satisfaction\": {\"type\": \"integer\", \"description\": \"生活满意度评分，1-10分\"}, \"income\": {\"type\": \"number\", \"description\": \"月收入水平\"}, \"location\": {\"type\": \"string\", \"description\": \"居住区域\"}}, \"required\": [\"satisfaction\", \"income\"]}}], \"agents\": [{\"type\": \"citizen\", \"persona\": \"张小明，28岁，软件工程师，喜欢科技产品，关心城市发展，支持环保政策，月收入8000元。\", \"state\": {\"satisfaction\": 7, \"income\": 8000, \"location\": \"市中心\"}}, {\"type\": \"citizen\", \"persona\": \"李小红，35岁，教师，注重教育质量，关注社区安全，月收入6000元。\", \"state\": {\"satisfaction\": 6, \"income\": 6000, \"location\": \"郊区\"}}, {\"type\": \"citizen\", \"persona\": \"王大华，45岁，小企业主，关注营商环境，希望政策稳定，月收入12000元。\", \"state\": {\"satisfaction\": 8, \"income\": 12000, \"location\": \"商业区\"}}], \"description\": \"用于测试的市民智能体集合，包含不同背景和需求的市民角色\"}"
           }
         }
       ]
     },
     {
       "role": "tool",
-      "tool_call_id": "chatcmpl-tool-1e9df3505ce34fe2affb8c649c95b9d4",
-      "content": "{\"kinds\": \"environments\", \"schemas\": {\"plain\": {\"type\": \"plain\", \"display_name\": \"Plain Environment\", \"description\": \"空白基准环境，用于学习和从零构建模拟。适用于Agent行为研究、教学演示和无复杂交互的模拟场景。\", \"config_schema\": {\"type\": \"object\", \"title\": \"PlainEnvironmentConfig\", \"properties\": {}, \"additionalProperties\": false}, \"state_schema\": {\"type\": \"object\", \"title\": \"PlainEnvironmentState\", \"properties\": {}, \"additionalProperties\": false}, \"agent_managed_fields_schema\": {\"type\": \"object\", \"properties\": {}}, \"builtin_state_fields\": [], \"fovs\": []}, \"round_robin_conversation\": {\"type\": \"round_robin_conversation\", \"display_name\": \"Round-Robin 对话环境\", \"description\": \"支持多人轮转对话的环境，适用于心理学实验、团队协作研究等场景。\\n\\n核心特性：\\n- 支持 N 人小组的 Round-Robin 配对算法\\n- 每轮生成不重复的配对组合\\n- 提供配对激活、消息传递、状态管理等能力\\n\\n使用模式（典型工作流）：\\n1. 使用 advance_round_robin 开始新轮次（清空上一轮消息）\\n2. 使用 start_pairing_session 激活特定配对\\n3. 使用 instruct 进行对话交互（一次instruct = 完整对话）\\n4. 重复步骤2-3完成当前轮次的所有配对\\n5. 使用 advance_round_robin 进入下一轮\\n\\n重要约束：\\n- 每轮对话开始前必须调用 advance_round_robin\\n- 只有激活的配对才能进行有效的对话交互\\n- 建议每个配对对话时长约10分钟\\n\", \"config_schema\": {\"type\": \"object\", \"title\": \"RoundRobinConversationConfig\", \"properties\": {\"group_size\": {\"type\": \"integer\", \"minimum\": 2, \"maximum\": 20, \"description\": \"每个小组包含的 Agent 数量。\"}, \"session_duration_minutes\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 120, \"default\": 10, \"description\": \"每次配对对话的建议时长（分钟）。\"}, \"pairing_strategy\": {\"type\": \"string\", \"enum\": [\"standard\", \"tournament\", \"custom\"], \"default\": \"standard\", \"description\": \"配对策略类型。\"}, \"message_persistence\": {\"type\": \"boolean\", \"default\": false, \"description\": \"是否跨轮次保留消息历史。\"}}, \"required\": [\"group_size\"], \"additionalProperties\": false}, \"state_schema\": {\"type\": \"object\", \"title\": \"RoundRobinConversationState\", \"properties\": {\"config\": {\"type\": \"object\", \"description\": \"环境的配置快照。\"}, \"groups\": {\"type\": \"array\", \"items\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"description\": \"划分好的 Agent 小组，每组按 group_size 切分。\"}, \"pairing_status\": {\"type\": \"object\", \"description\": \"当前 round-robin 配对执行状态。\"}, \"conversation_state\": {\"type\": \"object\", \"description\": \"每个 Agent 的对话状态镜像。\"}, \"round_messages\": {\"type\": \"object\", \"description\": \"按轮次存储的消息缓存。\"}, \"active_messages\": {\"type\": \"object\", \"description\": \"当前轮次快速访问的消息缓存。\"}, \"message_counter\": {\"type\": \"integer\", \"description\": \"全局消息计数器。\"}}, \"additionalProperties\": true}, \"agent_managed_fields_schema\": {\"type\": \"object\", \"properties\": {}}, \"builtin_state_fields\": [{\"name\": \"pairing_status\", \"type\": \"Dict[str, Any]\", \"description\": \"Round-robin 配对状态。\"}, {\"name\": \"conversation_state\", \"type\": \"Dict[str, Any]\", \"description\": \"Agent 对话状态镜像。\"}, {\"name\": \"round_messages\", \"type\": \"Dict[int, Any]\", \"description\": \"按轮次存储的消息历史。\"}, {\"name\": \"active_messages\", \"type\": \"Dict[str, Any]\", \"description\": \"当前轮次快速访问消息缓存。\"}, {\"name\": \"message_counter\", \"type\": \"int\", \"description\": \"全局消息计数器。\"}], \"fovs\": [{\"canonical_id\": \"env.get_conversation_fov\", \"name\": \"get_conversation_fov\", \"display_name\": \"get_conversation_fov\", \"description\": \"获取当前对话上下文视野。\\n\\n使用说明：\\n- 为Agent提供完整的对话上下文信息\\n- 包含当前伙伴、历史消息、轮次进度等\\n- 是Agent进行对话决策的主要信息来源\"}, {\"canonical_id\": \"env.get_group_fov\", \"name\": \"get_group_fov\", \"display_name\": \"get_group_fov\", \"description\": \"获取小组层面信息。\\n\\n使用说明：\\n- 提供小组整体层面的视角和状态\\n- 包含成员列表、配对历史、即将配对的信息\\n- 有助于Agent了解在整个小组中的位置\"}]}, \"social_network\": {\"type\": \"social_network\", \"display_name\": \"Social Network\", \"description\": \"一个模拟社交关系和信息传播的环境（含社交媒体功能）。\", \"config_schema\": {\"type\": \"object\", \"title\": \"SocialNetworkConfig\", \"properties\": {\"distribution\": {\"type\": \"object\", \"properties\": {\"type\": {\"type\": \"string\", \"enum\": [\"random\", \"small_world\", \"scale_free\", \"complete\", \"cv_targeted\"]}, \"params\": {\"type\": \"object\", \"properties\": {\"connection_probability\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"k_neighbors\": {\"type\": \"integer\", \"minimum\": 1}, \"rewiring_probability\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"m_edges\": {\"type\": \"integer\", \"minimum\": 1}, \"target_cv_mean\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"target_cv_std\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 0.5}, \"base_algorithm\": {\"type\": \"string\", \"enum\": [\"random\", \"small_world\", \"scale_free\", \"complete\", \"cv_targeted\"]}, \"base_params\": {\"type\": \"object\"}, \"max_iterations\": {\"type\": \"integer\", \"minimum\": 1}, \"convergence_threshold\": {\"type\": \"number\", \"minimum\": 0.001, \"maximum\": 0.1}}, \"additionalProperties\": false}}, \"required\": [\"type\"], \"additionalProperties\": false}, \"is_directed\": {\"type\": \"boolean\"}, \"social_media\": {\"type\": \"object\", \"properties\": {\"enabled\": {\"type\": \"boolean\"}, \"recommendation\": {\"type\": \"object\", \"properties\": {\"chronological_weight\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"engagement_weight\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"similarity_weight\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"network_weight\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"use_embedding_similarity\": {\"type\": \"boolean\"}, \"like_score\": {\"type\": \"number\"}, \"reply_score\": {\"type\": \"number\"}, \"time_decay_hours\": {\"type\": \"number\"}, \"post_count\": {\"type\": \"integer\"}}, \"additionalProperties\": false}, \"trending\": {\"type\": \"object\", \"properties\": {\"enabled\": {\"type\": \"boolean\"}, \"calculation_window_ticks\": {\"type\": \"integer\", \"minimum\": 1}, \"inject_into_feed\": {\"type\": \"boolean\"}, \"injection_count\": {\"type\": \"integer\", \"minimum\": 0}}, \"additionalProperties\": false}}, \"additionalProperties\": false}}, \"required\": [\"distribution\", \"is_directed\", \"social_media\"], \"additionalProperties\": false}, \"state_schema\": {\"type\": \"object\", \"title\": \"SocialNetworkEnvExtraState\", \"description\": \"环境的额外声明状态（不含内置核心状态，如 posts 等）。\", \"properties\": {}, \"additionalProperties\": false}, \"agent_managed_fields_schema\": {\"type\": \"object\", \"properties\": {}}, \"builtin_state_fields\": [{\"name\": \"posts\", \"type\": \"Dict[str, Dict[str, Any]]\", \"description\": \"社交网络中的帖子字典，键为 post_id，值为帖子详情（内容、作者、互动数据等）。\"}, {\"name\": \"author_to_post_ids\", \"type\": \"Dict[str, List[str]]\", \"description\": \"按作者聚合的帖子 ID 列表，便于快速查询某个智能体发布的内容。\"}, {\"name\": \"post_counter\", \"type\": \"int\", \"description\": \"累积的帖子计数器，用于生成新的 post_id。\"}, {\"name\": \"trending_post_ids\", \"type\": \"List[str]\", \"description\": \"当前识别出的热门帖子 ID 列表，由环境规则动态计算。\"}], \"fovs\": [{\"canonical_id\": \"env.get_agent_profile\", \"name\": \"get_agent_profile\", \"display_name\": \"get_agent_profile\", \"description\": \"获取指定Agent的个人资料和社交统计信息\"}, {\"canonical_id\": \"env.get_recommended_feed\", \"name\": \"get_recommended_feed\", \"display_name\": \"get_recommended_feed\", \"description\": \"获取个性化推荐动态，包含推荐帖子和可关注用户信息\"}, {\"canonical_id\": \"env.get_trending_posts\", \"name\": \"get_trending_posts\", \"display_name\": \"get_trending_posts\", \"description\": \"获取当前网络上热门帖子的动态信息\"}]}}}"
+      "tool_call_id": "9ca81730-7c4b-4d72-a056-1427616129aa",
+      "content": "{\"kind\": \"agent_sets\", \"status\": \"success\", \"set_id\": \"set_3d60eb9aef70\", \"name\": \"测试智能体集合\", \"message\": \"Agent Set '测试智能体集合' 创建成功（ID：set_3d60eb9aef70）。\\n接下来可为该集合规划 Logic 或 Schedule。\", \"errors\": [], \"warnings\": [], \"summary\": {\"id\": \"set_3d60eb9aef70\", \"name\": \"测试智能体集合\", \"description\": \"用于测试的市民智能体集合，包含不同背景和需求的市民角色\", \"tags\": [], \"num_types\": 1, \"num_agents\": 3, \"updated_at\": \"2025-11-22T09:09:47.838922Z\"}, \"details\": {\"issues\": [], \"corrections\": [], \"changed_paths\": [\"/\"]}}"
+    },
+    {
+      "role": "assistant",
+      "content": "\n已成功创建了一个测试用的智能体集合。这个集合包含3个不同背景的市民：张小明是软件工程师，李小红是教师，王大华是企业主，每个都有不同收入和生活满意度。接下来可以为这个集合规划逻辑模块或调度流程了。"
+    },
+    {
+      "role": "user",
+      "content": "现在创建一个新的吧。还是agent sets"
     },
     {
       "role": "assistant",
       "content": null,
       "tool_calls": [
         {
-          "id": "chatcmpl-tool-9c1bedd3f8684ad998e23ddf2bb3da63",
+          "id": "call_e19814f61c0c464291afe743",
           "type": "function",
           "function": {
-            "name": "start_workflow",
-            "arguments": "{\"workflow_name\": \"创建仿真实验\"}"
+            "name": "create_agent_set",
+            "arguments": "{\"name\": \"企业职员集合\", \"types\": [{\"id\": \"employee\", \"name\": \"企业职员\", \"archetype\": \"llm\", \"persona\": \"你是一家大公司的员工，关注职业发展、工作环境和薪资待遇。你有自己的专业领域，会在工作中权衡效率与质量，同时考虑与同事的关系和团队合作。\", \"state_schema\": {\"type\": \"object\", \"properties\": {\"department\": {\"type\": \"string\", \"description\": \"所属部门\"}, \"position_level\": {\"type\": \"integer\", \"description\": \"职级，1-10级\"}, \"workload\": {\"type\": \"integer\", \"description\": \"工作负荷，1-10分\"}, \"job_satisfaction\": {\"type\": \"integer\", \"description\": \"工作满意度，1-10分\"}}, \"required\": [\"department\", \"position_level\", \"workload\"]}}], \"agents\": [{\"type\": \"employee\", \"persona\": \"赵建国，42岁，研发部高级工程师，技术能力强，重视创新，工作压力大，月薪15000元。\", \"state\": {\"department\": \"研发部\", \"position_level\": 7, \"workload\": 8, \"job_satisfaction\": 6}}, {\"type\": \"employee\", \"persona\": \"钱晓芳，32岁，市场部经理，善于沟通，重视业绩，工作节奏快，月薪12000元。\", \"state\": {\"department\": \"市场部\", \"position_level\": 6, \"workload\": 7, \"job_satisfaction\": 7}}, {\"type\": \"employee\", \"persona\": \"孙伟宇，28岁，人事专员，擅长协调，注重员工福利，工作量适中，月薪9000元。\", \"state\": {\"department\": \"人事部\", \"position_level\": 4, \"workload\": 5, \"job_satisfaction\": 8}}], \"description\": \"企业职员智能体集合，包含不同部门和职级的员工角色\"}"
           }
         }
       ]
     },
     {
       "role": "tool",
-      "tool_call_id": "chatcmpl-tool-9c1bedd3f8684ad998e23ddf2bb3da63",
-      "content": "### 工作流已启动\n- 工作流: 创建仿真实验\n- 当前步骤: [DESIGN_DOCUMENT] 实验设计\n- 所有可用步骤: [DESIGN_DOCUMENT, DEFINE_ASSETS, FINALIZE]\n# 任务: 引导用户完成实验设计\n1. **提问**: 通过向用户主动问题，与用户讨论并明确**研究问题、核心假设、关键实体、核心互动等**。注意，一次最多一个问题，不要给用户过大的负担**。\n2. **把控**: 这个阶段你需要考虑用户的想法是否能够在平台上进行，需要有哪些关键因素的参与，这些具体的点无需告知用户，但是你要有所敏感。\n2. **解释**: 当用户提到关键概念时（如“智能体”），用通俗的简洁的语言向用户解释其在仿真中的意义和逻辑。\n3. **总结**: 将讨论结果总结为一份【实验设计文档】草稿，多用逻辑和文本叙述，No bullet points. Use Long Content tool。\n4. **提议并确认**: 在你认为设计足够清晰后，向用户提议进入下一阶段，并等待用户确认。\n建议的下一步：完成设计（发送消息：我确认实验设计已经完成，请进入下一个生成实验资产的阶段）"
+      "tool_call_id": "call_e19814f61c0c464291afe743",
+      "content": "{\"kind\": \"agent_sets\", \"status\": \"success\", \"set_id\": \"set_d58621de9f5b\", \"name\": \"企业职员集合\", \"message\": \"Agent Set '企业职员集合' 创建成功（ID：set_d58621de9f5b）。\\n接下来可为该集合规划 Logic 或 Schedule。\", \"errors\": [], \"warnings\": [], \"summary\": {\"id\": \"set_d58621de9f5b\", \"name\": \"企业职员集合\", \"description\": \"企业职员智能体集合，包含不同部门和职级的员工角色\", \"tags\": [], \"num_types\": 1, \"num_agents\": 3, \"updated_at\": \"2025-11-22T09:10:17.746331Z\"}, \"details\": {\"issues\": [], \"corrections\": [], \"changed_paths\": [\"/\"]}}"
     }
   ],
   "tools": [
@@ -264,7 +272,7 @@
       "type": "function",
       "function": {
         "name": "create_agent_set",
-        "description": "创建新的 Agent Set。",
+        "description": "创建新的 Agent Set 资产。Agent Set 由类型定义和实例列表两部分组成，用于定义仿真实验中的智能体群体。\n\n【核心结构】\nAgent Set = Types（类型定义） + Agents（实例列表）\n- Types：定义智能体的模板，包含角色设定、状态结构等\n- Agents：基于 Types 创建的具体智能体实例\n\n【关键约束】⚠️\n- archetype 枚举：[\"llm\", \"rule\"]\n  • llm：基于大语言模型的智能体，必须设置 persona\n  • rule：基于纯函数规则的智能体，不应设置 persona\n- agents.type 必须严格引用 types.id 中定义的值\n- state_schema 必须是完整的 JSON Schema 对象\n\n【数据分离原则】⭐\n- persona：角色的长期背景设定（性格、身份、行事逻辑等）\n- state：仿真过程中的内在状态（会被系统逻辑读写）\n- 实验数据：客观测量指标应通过 interview/converter 采集，不要直接写入 state\n\n【模型绑定】\n- 可在 Types 或 Agents 中使用 model 字段绑定特定模型\n- 调用 get_available_models() 获取可用模型列表\n\n【创建要求】\n1. 先定义完整的 Types 结构\n2. 基于 Types 创建 Agents 实例\n3. 确保引用关系严格对应\n",
         "parameters": {
           "type": "object",
           "properties": {
@@ -294,11 +302,11 @@
                   },
                   "persona": {
                     "type": "string",
-                    "description": "类型角色设定（llm agent 必填），用于记录长期稳定的背景/画像信息，不承载实验需测量的变量。"
+                    "description": "类型角色设定（llm agent 必填）"
                   },
                   "state_schema": {
                     "type": "object",
-                    "description": "该类型的状态结构，需为 JSON Schema 对象；例如 {\"type\":\"object\", \"properties\":{\"location\":{\"type\":\"string\"}}}",
+                    "description": "该类型的状态结构，需为 JSON Schema 对象",
                     "properties": {
                       "type": {
                         "type": "string",
@@ -323,7 +331,7 @@
                   },
                   "model": {
                     "type": "string",
-                    "description": "可选：绑定该类型默认使用的模型 ID。请先调用 `get_available_models` 工具确认合法的模型标识，避免误将模型信息写入 state_schema。"
+                    "description": "可选：绑定该类型默认使用的模型 ID，调用 get_available_models() 获取可用模型"
                   },
                   "reasoning_stages": {
                     "type": "array",
@@ -349,11 +357,10 @@
                 "required": [
                   "id",
                   "name",
-                  "archetype",
-                  "persona"
+                  "archetype"
                 ]
               },
-              "description": "类型定义列表：每项必须包含 id、name、archetype、persona、state_schema。persona 用于描述该类型长久不变的背景设定（性格、身份、角色定位等），应以自然语言撰写。state_schema 必须是一个完整的 JSON Schema 对象，仅描述会在仿真过程中被系统逻辑读写的内在状态；实验中需客观测量或评估的自变量/因变量不应直接写入 state，因为 LLM 行为可能会修改这些值，请改用访谈/问卷（interview）或 converter 做数据采集。若该类型需要绑定特定模型，请在最外层使用可选字段 `model` 指定模型 ID，可通过 `get_available_models` 工具查询可用模型。"
+              "description": "类型定义列表：每项必须包含 id、name、archetype、persona、state_schema。"
             },
             "agents": {
               "type": "array",
@@ -370,7 +377,7 @@
                   },
                   "persona": {
                     "type": "string",
-                    "description": "为智能体设定"
+                    "description": "为智能体设定长久不变的背景设定（性格、身份、角色定位、行事逻辑等），应以自然语言撰写。如果是LLM Agent， 该项必填。 可以在这里体现个性化的智能体特点。"
                   },
                   "state": {
                     "type": "object",
@@ -385,7 +392,7 @@
                   "type"
                 ]
               },
-              "description": "【重要】智能体实例蓝图列表，这是一个与 `types` 同级的顶层参数，请勿将其嵌套进 `types`。`type` 字段的值必须严格等于在此次调用中，`types` 数组内定义的某个元素的 `id` 值，严禁引用未在当前 `types` 列表中定义的 ID。id 可选（不提供则由系统生成）；可为智能体设置个性化的 persona；可选设置 state 以覆盖 type 上的默认值。若需要在实验过程中追踪问卷/访谈结果，请在 Schedule 中通过 interview/instruct 采集，不要在此直接写入客观测量指标。如需为单个智能体指定自定义模型，请使用可选字段 `model` 并填写合法的模型 ID（可通过 `get_available_models` 查询）。",
+              "description": "智能体实例蓝图列表，type 字段必须严格引用 types.id 中定义的值",
               "default": null
             },
             "description": {
@@ -450,7 +457,7 @@
       "type": "function",
       "function": {
         "name": "create_environment",
-        "description": "创建新的 Environment 资产。在调用此工具前，你**必须**首先调用 `get_available_env_schemas()` 工具，以获取目标 `type` 所需的 `config` 对象的精确结构（`config_schema`）。然后，根据该 schema 构建你的 `config` 参数。；state_schema 可选，缺省时系统会自动补全为空对象，并且仅允许常规字段（禁止 $defs/$ref/oneOf 等）。",
+        "description": "创建新的 Environment 资产。Environment 定义仿真实验的全局环境和规则。\n\n【核心结构】\nEnvironment = Schema（环境类型） + Config（环境配置） + State（环境状态）\n- Schema：环境的类型定义和结构要求\n- Config：环境的具体配置参数\n- State：环境的动态状态数据\n\n【创建流程】\n1. 先调用 get_available_env_schemas() 获取可用的环境类型\n2. 选择目标 type，查看其 config_schema 结构\n3. 根据 config_schema 构建 config 参数\n4. 可选设置 state_schema 定义环境状态结构\n\n【关键约束】⚠️\n- config 必须符合对应类型的 config_schema 结构\n- state_schema 可选，仅支持常规字段（禁止 $defs/$ref/oneOf 等）\n- state_schema 缺省时系统自动补全为空对象\n\n【重要提醒】💡\n调用此工具前，必须先调用 get_available_env_schemas() 了解目标类型的配置要求\n",
         "parameters": {
           "type": "object",
           "properties": {
@@ -499,14 +506,11 @@
       "type": "function",
       "function": {
         "name": "create_logic_module",
-        "description": "创建新的 Logic 模块。在编写 `code` 参数前，强烈建议你先使用 `get_asset_detail(kind='docs', name='logics_script_guide')` 工具阅读 `assets/data/` 下的编写指南。核心要点：必须从 `simengine.decorators` 导入 `logic` 对象，并使用 `@logic.behavior` 等装饰器。代码中仅允许访问 agent 的 `id`/`type`/`archetype` 以及其 `state` 中根据 Agent Set schema 声明的字段（可通过 `agent.state['field']` 或 `agent.state.field` 读写）；环境侧仅允许访问 `env.state` 中声明的字段及环境类公开的 `get_*`/`set_*`/`update_*` 方法。`agent.properties` 与未声明的临时属性已被禁用，请勿引用。请先确认 Environment 已提供哪些 action/fov/rule，再决定是否需要额外的 behavior/rule：behavior 应围绕 Agent 内部流程（如整理测量结果、执行财务结算），rule 则用于环境层面的强制约束或批量处理。不要在 Logic 中重复实现环境原生能力（例如 SocialNetwork 已提供发帖/点赞 action），而应通过这些能力组合出新的流程。请牢记 Instruct/Interview operator 才是 LLM Agent 的主轴，Logic 主要承担补充性自动化，需明确写入/读取的状态字段。",
+        "description": "创建新的 Logic 模块。Logic 代表仿真实验中用于增强和扩展的代码模块，为智能体和环境增加新能力。\n\n【核心概念】\nLogic 模块通过装饰器注册四种类型的函数：\n- behavior：为智能体增加新行为（内部流程、数据处理等）\n- rule：为环境增加全局规则（强制约束、批量处理等）\n- action：为智能体增加新动作（与环境的交互能力）\n- fov：为智能体增加新视野（信息获取范围）\n\n【关键约束】⚠️\n- 必须从 simengine.decorators 导入 logic 对象\n- 必须使用 @logic.behavior/rule/action/fov 装饰器\n- 所有参数必须在函数签名中显式声明（禁止使用 **kwargs）\n- 仅允许访问 schema 中声明的字段和环境公开方法\n\n【编写要求】\n- 函数签名：behavior(action, fov) 使用 (agent, env, ...)，rule 使用 (env, ...)\n- 参数声明：必须包含类型注解和默认值\n- 状态访问：可选使用 state_access={\"reads\": [...], \"writes\": [...]} 声明\n- 依赖关系：声明依赖的 Agent Set 和 Environment\n\n【重要提醒】💡\n- 详细编写指南：get_asset_detail(kind='docs', name='logics_script_guide')\n- 避免重复实现环境原生能力，优先组合使用\n- Logic 主要承担补充性自动化，LLM Agent 主轴是 instruct/interview\n- 确保写入/读取的状态字段在对应 schema 中已声明\n",
         "parameters": {
           "type": "object",
           "properties": {
             "module_name": {
-              "type": "string"
-            },
-            "code": {
               "type": "string"
             },
             "dependencies": {
@@ -525,12 +529,15 @@
                 "agent_set",
                 "environment"
               ]
+            },
+            "code": {
+              "type": "string"
             }
           },
           "required": [
             "module_name",
-            "code",
-            "dependencies"
+            "dependencies",
+            "code"
           ]
         }
       }
@@ -539,12 +546,36 @@
       "type": "function",
       "function": {
         "name": "create_schedule",
-        "description": "创建新的 Schedule 资产。在创建前，请先使用 `list_assets(kind='schedules')` 检查是否存在可以更新的既有 Schedule。创建时，必须先调用 get_schedule_context 获取最新目录后再构造 schedule_data。schedule_data 顶层需声明 dependencies.agent_set / dependencies.environment，并在 dependencies.logics 中列出所有使用到的 Logic 模块；规则/行为的 name 字段必须使用 `<logic_module>.<func_name>` 或 `env.<func_name>` 短名，禁止继续使用冗长的 canonical 路径。所有需要执行 JMESPath 的字段必须显式以 `j:` 前缀声明，并使用原生 JMESPath 语法（键无需双引号，字符串常量使用单引号）；统一使用新的上下文路径访问数据：例如 `operators.collectSurvey.output`（或 `.result`）获取任意节点算子的结构化输出，`nodes.trustCheck.selector.match_count` / `nodes.trustCheck.selector.matched_ids` 检查 selector 命中情况，`nodes.someNode.inputs`、`step_context` 与 `world.*` 可读取跨节点依赖。仅当确需访问原始顺序数组时再使用 `results[i]`，系统会拒绝越界索引。每个 operator 的 `id` 必须在整个 Schedule 内唯一，并采用变量风格命名（如 collectSurvey、aggregate_trust）；重复 ID 会触发校验错误。\"\n\"若 selector.type='custom'，必须提供 `function` 指向某个 @logic.selector 函数，\"\n\"额外参数可直接与 selector 同级声明（例如 `threshold: 0.7`），也可以放入 `input_mapping` 使用 JMESPath 从上游节点动态取值。\"\n\"请注意：动作能力仅通过 instruct/interview operator 的 action_tags 暴露给 LLM，Schedule 中不再存在独立的 action operator。\"\n\"在设计节点时，请先梳理实验顺序与数据流：针对一组 Agent 的节点会为每个 Agent 并行执行同一 operator；针对 Environment 的节点则以单链路执行。请通过 converter 将最后一个节点的输出组织成实验指标（如曲线/表格所需字段）。\"\n\"另请确保按照执行顺序正确填写各节点的 dependencies（前置节点 ID 列表）；若所有节点（或全部非首节点）缺省 dependencies，系统将按节点书写顺序自动补全线性依赖。\"\n\"running_steps 参数必须提供一个按执行顺序排列的自然语言步骤列表，用于帮助人类理解该 Schedule 的关键阶段。\"\n\"【重要规则】operator 的选择必须与 selector 匹配：`instruct` / `interview` 仅适用于输出智能体集合的 selector（all_agents/by_type/by_id/by_archetype/custom），且目标 agent 的 archetype 必须是 `llm`；当 selector 为 `environment` 时只能使用 rule/behavior 类型的 operator，禁止混用 `instruct` 或 `interview`。",
+        "description": "创建新的 Schedule 资产。Schedule 是社会仿真实验的工作流程剧本，定义了智能体和环境在每个 step 中的交互流程。\n\n【核心结构】\n每个 Schedule 由多个节点组成，每个节点按照\"选择器→操作符→[可选转换器]\"的流水线执行：\n- 选择器：确定\"谁\"来执行操作\n- 操作符：确定\"做什么\"操作\n- 转换器：可选，处理节点输出结果\n\n【执行模式】\n- Agent 选择器：每个命中的智能体并行执行操作符\n- Environment 选择器：全局单链路执行一次操作符\n\n【转换器使用】⭐\n- 主要用途：在最后一个节点生成 step 级别的数值指标\n- 数值类型的 value 会自动被系统识别为实验指标\n\n【关键约束】⚠️\n- operator 的选择必须与 selector 匹配：\n  • instruct/interview：仅适用于 agent 选择器，且目标 agent 必须是 llm archetype\n  • rule：仅适用于 environment 选择器\n  • behavior：适用于所有 selector\n- 每个 operator.id 必须在整个 Schedule 中唯一\n- 规则/行为必须使用短名称引用：\n  • Logic 模块：`<logic_module>.<func_name>` 格式\n  • 环境方法：`env.<func_name>` 格式\n\n【依赖关系】\n- node.dependencies 指向前置节点 ID 列表\n- 可省略，系统自动按顺序补全线性依赖\n\n【Running Steps 要求】\n- 提供按执行顺序排列的详细自然语言步骤列表\n\n【重要提醒】💡\n创建或修改 Schedule 之前，必须先调用 get_schedule_context() 获取：\n- 可用的选择器和操作符列表\n- 详细的配置指导和使用说明\n- 完整的 JMESPath 上下文访问机制\n- 当前环境和 Logic 模块的具体能力",
         "parameters": {
           "type": "object",
           "properties": {
             "name": {
               "type": "string"
+            },
+            "dependencies": {
+              "type": "object",
+              "properties": {
+                "agent_set": {
+                  "type": "string",
+                  "description": "Schedule 直接依赖的 Agent Set 名称或 ID。"
+                },
+                "environment": {
+                  "type": "string",
+                  "description": "Schedule 直接依赖的 Environment 名称或 ID。"
+                },
+                "logics": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Schedule 使用到的 Logic 模块列表（名称或 ID）。"
+                }
+              },
+              "required": [
+                "agent_set",
+                "environment"
+              ]
             },
             "schedule_data": {
               "type": "object",
@@ -779,37 +810,13 @@
                 "description": "描述单个运行步骤的自然语言句子或短语，突出主干逻辑。"
               },
               "description": "按执行顺序排列的自然语言步骤列表，简洁概述每个运行阶段的核心逻辑。"
-            },
-            "dependencies": {
-              "type": "object",
-              "properties": {
-                "agent_set": {
-                  "type": "string",
-                  "description": "Schedule 直接依赖的 Agent Set 名称或 ID。"
-                },
-                "environment": {
-                  "type": "string",
-                  "description": "Schedule 直接依赖的 Environment 名称或 ID。"
-                },
-                "logics": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "Schedule 使用到的 Logic 模块列表（名称或 ID）。"
-                }
-              },
-              "required": [
-                "agent_set",
-                "environment"
-              ]
             }
           },
           "required": [
             "name",
+            "dependencies",
             "schedule_data",
-            "running_steps",
-            "dependencies"
+            "running_steps"
           ]
         }
       }
@@ -848,7 +855,7 @@
       "type": "function",
       "function": {
         "name": "diff_asset",
-        "description": "通过 unified diff 更新 Logic 模块源码。调用前请先获取模块最新代码并生成标准 diff。",
+        "description": "通过 unified diff 更新 Logic 模块源码。\n\n【核心流程】\n1. 使用 get_asset_detail 获取模块源码\n2. 基于源码生成 unified diff 格式\n3. 执行更新\n\n【常见错误预防】💡\n- ❌ 错误：忘记从 simengine.decorators 导入 logic\n- ❌ 错误：函数参数缺少类型注解或默认值\n- ❌ 错误：使用 **kwargs 导致参数无法传递\n- ❌ 错误：修改装饰器格式不正确\n- ✅ 正确：确保所有参数在签名中显式声明\n",
         "parameters": {
           "type": "object",
           "properties": {
@@ -977,60 +984,7 @@
       "type": "function",
       "function": {
         "name": "patch_asset",
-        "description": "以 JSON Patch 更新资产。支持 agent_sets、environments、schedules 以及其它结构化资产。调用前请务必使用 `get_asset_detail` 获取当前内容，并据此构造 RFC6902 Patch 列表。",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string"
-            },
-            "asset_id": {
-              "type": "string",
-              "default": null
-            },
-            "patches": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              },
-              "default": []
-            },
-            "name": {
-              "type": "string",
-              "default": null
-            },
-            "return_detail": {
-              "type": "boolean",
-              "default": false
-            },
-            "types_page": {
-              "type": "integer",
-              "default": 0
-            },
-            "types_page_size": {
-              "type": "integer",
-              "default": 100
-            },
-            "agents_page": {
-              "type": "integer",
-              "default": 0
-            },
-            "agents_page_size": {
-              "type": "integer",
-              "default": 20
-            }
-          },
-          "required": [
-            "kind"
-          ]
-        }
-      }
-    },
-    {
-      "type": "function",
-      "function": {
-        "name": "update_asset",
-        "description": "【兼容入口】更新资产。推荐使用 `patch_asset`（结构化资产）或 `diff_asset`（Logic 模块）。",
+        "description": "以 JSON Patch 更新结构化资产（agent_sets、environments、schedules）。\n\n【核心流程】\n1. 使用 get_asset_detail 获取当前资产结构和内容\n2. 参考对应 create_* 工具的 schema 结构，但以 get_asset_detail 获取的结构为准\n3. 构造 RFC6902 格式的 patches 列表\n\n【常用操作示例】\n- 修改字段：`{\"op\": \"replace\", \"path\": \"/name\", \"value\": \"新名称\"}`\n- 新增类型：`{\"op\": \"add\", \"path\": \"/types/-\", \"value\": {...}}`\n- 新增实例：`{\"op\": \"add\", \"path\": \"/agents/-\", \"value\": {...}}`\n- 删除元素：`{\"op\": \"remove\", \"path\": \"/agents/0\"}`\n",
         "parameters": {
           "type": "object",
           "properties": {
@@ -1118,10 +1072,10 @@
     "enable_thinking": false
   },
   "request_kwargs": {
-    "model": "openai/deepseek-v3.1",
+    "model": "openai/glm-4.6",
     "stream": true,
-    "api_base": "https://api.uniapi.io/v1",
-    "base_url": "https://api.uniapi.io/v1",
+    "api_base": "https://open.bigmodel.cn/api/coding/paas/v4/",
+    "base_url": "https://open.bigmodel.cn/api/coding/paas/v4/",
     "extra_body": {
       "enable_thinking": false
     }

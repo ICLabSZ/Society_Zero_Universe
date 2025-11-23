@@ -2,7 +2,16 @@ import { NextRequest, NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 
 // 存储验证码的临时对象（生产环境建议使用Redis）
-const verificationCodes: { [email: string]: { code: string; expiry: number } } = {}
+// 使用 globalThis 确保在开发环境热重载时不丢失数据
+const globalForCodes = globalThis as unknown as {
+  verificationCodes: { [email: string]: { code: string; expiry: number } }
+}
+
+if (!globalForCodes.verificationCodes) {
+  globalForCodes.verificationCodes = {}
+}
+
+const verificationCodes = globalForCodes.verificationCodes
 
 // 创建邮件传输器（配置为QQ邮箱）
 const createTransporter = () => {
@@ -40,9 +49,8 @@ export async function POST(request: NextRequest) {
       }
 
       // 开发环境下输出验证码到控制台
-      if (process.env.NODE_ENV === 'development') {
-        console.log(`🔐 验证码发送到 ${email}: ${verificationCode}`)
-      }
+      console.log(`🔐 [Email API] 验证码发送到 ${email}: ${verificationCode}`)
+      console.log(`🔐 [Email API] 当前存储的所有验证码:`, Object.keys(verificationCodes))
 
       try {
         const transporter = createTransporter()
@@ -92,7 +100,10 @@ export async function POST(request: NextRequest) {
 
     if (action === "verify") {
       // 验证验证码
+      // 验证验证码
+      console.log(`🔍 [Email API] 收到验证请求: email=${email}, code=${code}`)
       const storedData = verificationCodes[email]
+      console.log(`🔍 [Email API] 存储的数据:`, storedData)
 
       if (!storedData) {
         return NextResponse.json({
