@@ -145,7 +145,7 @@ export function EnvironmentDetail({
         onValueChange={(value) => setActiveTab(value as TabKey)}
         className="flex flex-1 flex-col"
       >
-        <div className="border-b px-4 py-3 flex items-center gap-3">
+        <div className="border-b px-3 sm:px-4 py-3 flex items-center gap-3 overflow-x-auto">
           <TabsList>
             <TabsTrigger value="basic">基本信息</TabsTrigger>
             <TabsTrigger value="config">环境配置</TabsTrigger>
@@ -158,9 +158,9 @@ export function EnvironmentDetail({
           value="basic"
           forceMount
           hidden={activeTab !== "basic"}
-          className="flex flex-1 flex-col overflow-y-auto px-6 py-6 gap-4 data-[state=inactive]:hidden"
+          className="flex flex-1 flex-col overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 gap-4 data-[state=inactive]:hidden"
         >
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>名称</Label>
               <Input value={env.name} disabled />
@@ -197,9 +197,9 @@ export function EnvironmentDetail({
           value="config"
           forceMount
           hidden={activeTab !== "config"}
-          className="flex flex-1 flex-col overflow-y-auto px-6 py-6 gap-4 data-[state=inactive]:hidden"
+          className="flex flex-1 flex-col overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 gap-4 data-[state=inactive]:hidden"
         >
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>环境类型</Label>
               <Select value={env.type} onValueChange={(v) => onChangeType(env.name, v)}>

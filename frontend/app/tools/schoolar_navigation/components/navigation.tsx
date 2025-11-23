@@ -57,12 +57,12 @@ export function Navigation() {
   ]
 
   return (
-    <div className="mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">图书馆资源</h2>
+    <div className="mb-6 sm:mb-8">
+      <div className="flex items-center justify-between mb-4 sm:mb-6">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-900">图书馆资源</h2>
       </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {sites.map((site) => (
           <a
             key={site.name}
@@ -72,13 +72,13 @@ export function Navigation() {
             className="block group"
           >
             <Card className={`h-full transition-all duration-300 border-2 ${site.borderColor} ${site.hoverColor} transform group-hover:-translate-y-1`}>
-              <CardContent className={`p-6 ${site.bgColor}`}>
-                <div className="flex flex-col space-y-4">
-                  <div className={`${site.iconBg} p-6 rounded-lg w-full flex justify-center items-center h-[100px]`}>
+              <CardContent className={`p-4 sm:p-6 ${site.bgColor}`}>
+                <div className="flex flex-col space-y-3 sm:space-y-4">
+                  <div className={`${site.iconBg} p-4 sm:p-6 rounded-lg w-full flex justify-center items-center h-[80px] sm:h-[100px]`}>
                     <Image
                       src={site.logo}
                       alt={`${site.name} logo`}
-                      className="h-[60px] w-auto object-contain"
+                      className="h-[40px] sm:h-[60px] w-auto object-contain"
                       width={300}
                       height={100}
                       priority
@@ -86,23 +86,28 @@ export function Navigation() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-xl font-semibold text-gray-900">
+                      <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
                         {site.name}
                       </h3>
-                      <ExternalLink className="h-5 w-5 text-gray-400 group-hover:text-gray-600" />
+                      <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 group-hover:text-gray-600 flex-shrink-0" />
                     </div>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-gray-600 text-sm sm:text-base mb-3 sm:mb-4 line-clamp-2 sm:line-clamp-none">
                       {site.description}
                     </p>
-                    <div className="flex flex-wrap gap-2">
-                      {site.features.map((feature) => (
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                      {site.features.map((feature, index) => (
                         <span
                           key={feature}
-                          className={`px-2.5 py-0.5 rounded-full text-sm ${site.tagColor}`}
+                          className={`px-2 py-0.5 rounded-full text-xs sm:text-sm ${site.tagColor} ${index >= 3 ? 'hidden sm:inline-flex' : ''}`}
                         >
                           {feature}
                         </span>
                       ))}
+                      {site.features.length > 3 && (
+                        <span className="text-xs text-gray-500 px-2 py-0.5 sm:hidden">
+                          +{site.features.length - 3}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

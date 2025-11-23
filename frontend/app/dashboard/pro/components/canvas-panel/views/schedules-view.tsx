@@ -185,7 +185,7 @@ export function SchedulesView() {
 
   return (
     <div className='relative h-full overflow-hidden flex flex-col'>
-      <div className="px-6 pt-6 pb-2 flex-shrink-0">
+      <div className="px-3 sm:px-6 pt-6 pb-2 flex-shrink-0">
         <div>
           <h2 className="text-2xl font-bold">实验流程</h2>
           <p className="text-muted-foreground text-sm">实验进程的详情设计</p>
@@ -194,7 +194,7 @@ export function SchedulesView() {
 
       <SchedulesProcessingOverlay />
       {highlightInfo && (
-        <div className='px-6 pt-2 pb-4 flex-shrink-0'>
+        <div className='px-3 sm:px-6 pt-2 pb-4 flex-shrink-0'>
           <div className='rounded-md border bg-muted/20 px-3 py-2 text-sm text-muted-foreground'>
             {highlightInfo.message}
           </div>
@@ -219,7 +219,7 @@ export function SchedulesView() {
           <div className="h-full flex flex-col overflow-hidden">
             {/* Schedule 选择器 */}
             {state.schedules.length > 0 && (
-              <div className="px-6 flex-shrink-0">
+              <div className="px-3 sm:px-6 flex-shrink-0">
                 <div className="flex flex-col md:flex-row md:items-center gap-4 pt-2 pb-4">
                   <div className="flex items-center gap-2">
                     <Label htmlFor="schedule-selector">当前实验流程:</Label>

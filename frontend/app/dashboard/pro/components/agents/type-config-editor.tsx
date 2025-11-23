@@ -74,19 +74,20 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 	}
 
 	const modelOptions = Array.isArray(availableModels) ? availableModels : []
-	
+
 	return (
-		<div className="space-y-6">
+		<div className="space-y-6 min-w-0 max-w-full">
 			<Accordion type="multiple" defaultValue={["basic"]}>
 				<AccordionItem value="basic">
 					<AccordionTrigger>基础信息</AccordionTrigger>
-					<AccordionContent className="space-y-4 pt-4">
+					<AccordionContent className="space-y-3 pt-3 px-1">
 						<div className="space-y-2">
 							<Label htmlFor="type-name">类型名称</Label>
 							<Input
 								id="type-name"
 								value={type.name}
 								onChange={(e) => onUpdate({ name: e.target.value })}
+								className="w-full min-w-0"
 							/>
 						</div>
 						<div className="space-y-2">
@@ -95,7 +96,7 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 								id="archetype"
 								value={type.archetype}
 								disabled
-								className="bg-muted"
+								className="bg-muted w-full min-w-0"
 							/>
 						</div>
 						<div className="space-y-2">
@@ -109,8 +110,8 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 										onUpdate({ model: value.length > 0 ? value : undefined })
 									}}
 								>
-									<SelectTrigger id={`type-model-${type.id}`}>
-										<SelectValue placeholder="请选择模型（留空使用系统默认）" />
+									<SelectTrigger id={`type-model-${type.id}`} className="w-full min-w-0">
+										<SelectValue placeholder="请选择模型（留空使用默认）" />
 									</SelectTrigger>
 									<SelectContent>
 										{modelOptions.map((model) => (
@@ -129,12 +130,13 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 
 				<AccordionItem value="persona">
 					<AccordionTrigger>角色画像</AccordionTrigger>
-					<AccordionContent className="pt-4">
+					<AccordionContent className="pt-3 px-1">
 						<Textarea
 							placeholder="描述这个类型的智能体的角色、性格、行为特征..."
 							value={type.persona}
 							onChange={(e) => onUpdate({ persona: e.target.value })}
 							rows={6}
+							className="w-full min-w-0 resize-y"
 						/>
 						<p className="text-xs text-muted-foreground mt-2">
 							这是该类型所有实例的公共画像，可以在具体实例中覆盖
@@ -144,7 +146,7 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 
 				<AccordionItem value="schema">
 					<AccordionTrigger>字段定义</AccordionTrigger>
-					<AccordionContent className="pt-4">
+					<AccordionContent className="pt-3 px-1">
 						<SchemaEditor
 							properties={type.state_schema.properties}
 							required={type.state_schema.required || []}
@@ -157,7 +159,7 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 					<AccordionTrigger>
 						默认 State 值（可选）
 					</AccordionTrigger>
-					<AccordionContent className="space-y-4 pt-4">
+					<AccordionContent className="space-y-3 pt-3 px-1">
 						{Object.entries(type.state_schema.properties).map(([key, schema]) => (
 							<PropertyEditor
 								key={key}
@@ -177,7 +179,7 @@ export function TypeConfigEditor({ type, onUpdate, availableModels }: TypeConfig
 
 				<AccordionItem value="reasoning-stages">
 					<AccordionTrigger>推理阶段</AccordionTrigger>
-					<AccordionContent className="pt-4">
+					<AccordionContent className="pt-3 px-1">
 						<ReasoningStagesEditor
 							stages={type.reasoning_stages || []}
 							onChange={handleReasoningStagesChange}

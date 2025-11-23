@@ -105,7 +105,7 @@ export function ProjectCard({ project, onSelect, onDelete, viewMode }: ProjectCa
                   <Trash2 className="h-5 w-5" />
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="bg-white dark:bg-gray-800">
+              <AlertDialogContent className="bg-white dark:bg-gray-800 max-w-sm mx-4">
                 <AlertDialogHeader>
                   <AlertDialogTitle>确定要删除此项目吗？</AlertDialogTitle>
                   <AlertDialogDescription>
@@ -153,7 +153,7 @@ export function ProjectCard({ project, onSelect, onDelete, viewMode }: ProjectCa
               <Trash2 className="h-4 w-4" />
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="bg-white dark:bg-gray-800">
+          <AlertDialogContent className="bg-white dark:bg-gray-800 max-w-sm mx-4">
             <AlertDialogHeader>
               <AlertDialogTitle>确定要删除此项目吗？</AlertDialogTitle>
               <AlertDialogDescription>

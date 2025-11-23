@@ -169,6 +169,44 @@ export function ExperimentView({
 	const [isDownloadingProject, setIsDownloadingProject] = useState(false)
 	const [isDownloadingCheckpoints, setIsDownloadingCheckpoints] = useState(false)
 
+	// 来源判断：是否从实验管理页面进入
+	const [fromExperimentManagement, setFromExperimentManagement] = useState(false)
+
+	// 检查来源页面
+	useEffect(() => {
+		let shouldShowBackButton = false
+
+		// 检查 URL 参数
+		if (typeof window !== 'undefined') {
+			const urlParams = new URLSearchParams(window.location.search)
+			const fromParam = urlParams.get('from')
+			if (fromParam === 'management') {
+				shouldShowBackButton = true
+			}
+		}
+
+		// 检查 sessionStorage 中的来源标记
+		const storedSource = sessionStorage.getItem('experimentViewSource')
+		if (storedSource === 'management-page') {
+			shouldShowBackButton = true
+			sessionStorage.removeItem('experimentViewSource')
+		} else if (!shouldShowBackButton && typeof document !== 'undefined' && document.referrer) {
+			// 检查 document.referrer（备用方案）
+			try {
+				const referrerUrl = new URL(document.referrer)
+				if (referrerUrl.pathname.includes('/dashboard/management/experiments')) {
+					shouldShowBackButton = true
+					sessionStorage.setItem('experimentViewSource', 'management-page')
+				}
+			} catch (error) {
+				// URL 解析失败，忽略
+			}
+		}
+
+		setFromExperimentManagement(shouldShowBackButton)
+	}, [])
+
+	
 	// 已处理事件追踪
 	const processedEventIdsRef = useRef<Set<string>>(new Set())
 
@@ -860,7 +898,7 @@ export function ExperimentView({
 
 	return (
 		<div className='relative flex h-full min-h-0 flex-col'>
-			<div className='flex-1 flex min-h-0 flex-col gap-4 p-4'>
+			<div className='flex-1 flex min-h-0 flex-col gap-3 sm:gap-4 p-3 sm:p-4'>
 				{showConnectingMask ? (
 				<div className='absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-background/90 backdrop-blur'>
 					<Loader2 className='h-6 w-6 animate-spin text-muted-foreground' />
@@ -879,27 +917,29 @@ export function ExperimentView({
 			) : null}
 
 			{/* 顶部区域：返回按钮 + 视图标题 + 视图切换 */}
-			<div className='flex items-center justify-between gap-4'>
+			<div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4'>
 				{/* 左侧：返回按钮 + 视图标题和描述 */}
-				<div className='flex items-center gap-4'>
-					{/* 返回按钮 */}
-					<Button
-						variant='ghost'
-						size='sm'
-						onClick={handleGoBack}
-						className='flex items-center gap-2 text-muted-foreground hover:text-foreground'
-						title='返回实验管理'
-					>
-						<ArrowLeft className='w-4 h-4' />
-						返回
-					</Button>
+				<div className='flex items-center gap-3 sm:gap-4'>
+					{/* 返回按钮 - 仅在从实验管理进入时显示 */}
+					{fromExperimentManagement && (
+						<Button
+							variant='ghost'
+							size='sm'
+							onClick={handleGoBack}
+							className='flex items-center gap-1 sm:gap-2 text-muted-foreground hover:text-foreground text-sm sm:text-base px-2 sm:px-3'
+							title='返回实验管理'
+						>
+							<ArrowLeft className='w-3 h-3 sm:w-4 sm:h-4' />
+							<span className='hidden sm:inline'>返回</span>
+						</Button>
+					)}
 
 					{/* 视图标题和描述 */}
 					<div>
 						{viewMode === "monitor" ? (
 							<div>
 								<div className='flex items-center gap-3'>
-									<h1 className='text-2xl font-semibold tracking-tight'>实验监督</h1>
+									<h1 className='text-lg sm:text-2xl font-semibold tracking-tight'>实验监督</h1>
 									<CompactExperimentHeader
 										experimentId={experimentId}
 										experimentName={experimentName}
@@ -908,27 +948,27 @@ export function ExperimentView({
 										snapshot={activeSnapshot}
 									/>
 								</div>
-								<p className='text-base text-muted-foreground mt-1'>实时监控实验运行状态和智能体交互</p>
+								<p className='text-sm sm:text-base text-muted-foreground mt-1 hidden sm:block'>实时监控实验运行状态和智能体交互</p>
 								</div>
 						) : viewMode === "data" ? (
 							<div>
-								<h1 className='text-2xl font-semibold tracking-tight'>分步数据</h1>
-								<p className='text-base text-muted-foreground mt-1'>查看步骤指标并导出实验数据</p>
+								<h1 className='text-lg sm:text-2xl font-semibold tracking-tight'>分步数据</h1>
+								<p className='text-sm sm:text-base text-muted-foreground mt-1 hidden sm:block'>查看步骤指标并导出实验数据</p>
 							</div>
 						) : viewMode === "execution_flow" ? (
 							<div>
-								<h1 className='text-2xl font-semibold tracking-tight'>执行流</h1>
-								<p className='text-base text-muted-foreground mt-1'>查看实验执行的详细流程和智能体交互</p>
+								<h1 className='text-lg sm:text-2xl font-semibold tracking-tight'>执行流</h1>
+								<p className='text-sm sm:text-base text-muted-foreground mt-1 hidden sm:block'>查看实验执行的详细流程和智能体交互</p>
 							</div>
 						) : viewMode === "observation" ? (
 							<div>
-								<h1 className='text-2xl font-semibold tracking-tight'>观察</h1>
-								<p className='text-base text-muted-foreground mt-1'>查看实验快照和智能体详细状态</p>
+								<h1 className='text-lg sm:text-2xl font-semibold tracking-tight'>观察</h1>
+								<p className='text-sm sm:text-base text-muted-foreground mt-1 hidden sm:block'>查看实验快照和智能体详细状态</p>
 							</div>
 						) : (
 							<div>
-								<h1 className='text-2xl font-semibold tracking-tight'>实验记录本</h1>
-								<p className='text-base text-muted-foreground mt-1'>实验配置详情和完整记录</p>
+								<h1 className='text-lg sm:text-2xl font-semibold tracking-tight'>实验记录本</h1>
+								<p className='text-sm sm:text-base text-muted-foreground mt-1 hidden sm:block'>实验配置详情和完整记录</p>
 							</div>
 						)}
 					</div>
@@ -961,15 +1001,15 @@ export function ExperimentView({
 			{/* 主内容区域：根据 viewMode 渲染不同视图 */}
 			{viewMode === "monitor" ? (
 				// 监看视图：可视化 + 节点详情（下方独立区域）
-				<div className='flex-1 min-h-0 flex flex-col gap-4'>
-					<div className='flex-none h-[50vh] min-h-[240px] rounded-lg border overflow-hidden'>
+				<div className='flex-1 min-h-0 flex flex-col gap-3 sm:gap-4'>
+					<div className='flex-none h-[40vh] sm:h-[50vh] min-h-[200px] sm:min-h-[240px] rounded-lg border overflow-hidden'>
 						{isInitialLoading ? (
 							<div className='w-full h-full flex items-center justify-center bg-muted/20'>
-								<div className='text-center space-y-4'>
-									<Loader2 className='h-8 w-8 animate-spin text-primary mx-auto' />
-									<div className='space-y-2'>
-										<p className='text-lg font-medium'>加载实验数据中...</p>
-										<p className='text-base text-muted-foreground'>
+								<div className='text-center space-y-3 sm:space-y-4'>
+									<Loader2 className='h-6 w-6 sm:h-8 sm:w-8 animate-spin text-primary mx-auto' />
+									<div className='space-y-1 sm:space-y-2'>
+										<p className='text-sm sm:text-lg font-medium'>加载实验数据中...</p>
+										<p className='text-sm sm:text-base text-muted-foreground'>
 											正在获取实验环境信息
 										</p>
 									</div>
@@ -989,7 +1029,7 @@ export function ExperimentView({
 					</div>
 
 						{selectedNodeId && (
-							<div className='flex-1 min-h-0 rounded-lg border bg-background shadow-sm max-h-[420px] overflow-y-auto'>
+							<div className='flex-1 min-h-0 rounded-lg border bg-background shadow-sm max-h-[60vh] sm:max-h-[420px] overflow-y-auto'>
 							<NodeDetailPanel
 								nodeId={selectedNodeId}
 								nodeData={selectedNodeData}
@@ -1003,9 +1043,9 @@ export function ExperimentView({
 				</div>
 			) : viewMode === "data" ? (
 				// 数据视图：步骤指标（包含进度条） + 下载按钮
-				<div className='flex flex-col gap-4'>
+				<div className='flex flex-col gap-3 sm:gap-4'>
 					{/* 步骤指标（包含进度条） */}
-					<div className='max-h-[calc(100vh-20rem)] overflow-y-auto'>
+					<div className='max-h-[calc(100vh-16rem)] sm:max-h-[calc(100vh-20rem)] overflow-y-auto'>
 						<MetricsPanel
 							snapshot={activeSnapshot}
 							snapshots={metricsSnapshots}
@@ -1018,18 +1058,18 @@ export function ExperimentView({
 					</div>
 
 					{/* 下载按钮区域 - 靠右 */}
-					<div className='flex justify-end gap-3'>
+					<div className='flex flex-col sm:flex-row sm:justify-end gap-2 sm:gap-3'>
 						<Button
 							variant='outline'
 							size='sm'
 							onClick={handleDownloadProject}
 							disabled={isDownloadingProject || !resolvedProjectId}
-							className='gap-2'
+							className='gap-1 sm:gap-2 text-xs sm:text-sm w-full sm:w-auto'
 						>
 							{isDownloadingProject ? (
-								<Loader2 className='h-4 w-4 animate-spin' />
+								<Loader2 className='h-3 w-3 sm:h-4 sm:w-4 animate-spin' />
 							) : (
-								<FolderOutput className='h-4 w-4' />
+								<FolderOutput className='h-3 w-3 sm:h-4 sm:w-4' />
 							)}
 							导出实验
 						</Button>
@@ -1038,12 +1078,12 @@ export function ExperimentView({
 							size='sm'
 							onClick={handleDownloadCheckpoints}
 							disabled={isDownloadingCheckpoints || !resolvedProjectId}
-							className='gap-2'
+							className='gap-1 sm:gap-2 text-xs sm:text-sm w-full sm:w-auto'
 						>
 							{isDownloadingCheckpoints ? (
-								<Loader2 className='h-4 w-4 animate-spin' />
+								<Loader2 className='h-3 w-3 sm:h-4 sm:w-4 animate-spin' />
 							) : (
-								<Download className='h-4 w-4' />
+								<Download className='h-3 w-3 sm:h-4 sm:w-4' />
 							)}
 							下载实验数据
 						</Button>

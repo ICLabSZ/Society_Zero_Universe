@@ -326,7 +326,7 @@ export function AgentsView() {
 
 	return (
 		<div className="h-full flex flex-col bg-background">
-			<div className="px-6 pt-6 pb-2 flex-shrink-0">
+			<div className="px-3 sm:px-6 pt-6 pb-2 flex-shrink-0">
 				<div>
 					<h2 className="text-2xl font-bold">智能体</h2>
 					<p className="text-muted-foreground text-sm">项目中的智能体列表</p>

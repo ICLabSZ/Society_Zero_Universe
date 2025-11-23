@@ -3,7 +3,7 @@
 import type React from "react"
 
 import { useState, useRef, useEffect, useCallback } from "react"
-import { Send, Settings, X, Minimize2, Maximize2, Trash2, Star } from "lucide-react"
+import { Send, Settings, X, Minimize2, Maximize2, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
@@ -33,11 +33,9 @@ interface ModelChatProps {
   onClearMessages: () => void
   onRemove: () => void
   isDialog?: boolean
-  isFavorite?: boolean
-  onToggleFavorite?: () => void
 }
 
-export default function ModelChat({ config, messages, onUpdateConfig, onUpdateMessages, onClearMessages, onRemove, isDialog = false, isFavorite = false, onToggleFavorite }: ModelChatProps) {
+export default function ModelChat({ config, messages, onUpdateConfig, onUpdateMessages, onClearMessages, onRemove, isDialog = false }: ModelChatProps) {
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
@@ -209,48 +207,38 @@ export default function ModelChat({ config, messages, onUpdateConfig, onUpdateMe
   }
 
   return (
-    <Card className={`flex flex-col ${isMinimized ? "h-16" : isDialog ? "h-[70vh]" : "h-[600px]"} transition-all duration-300 bg-white dark:bg-gray-800/60`}>
-      <CardHeader className="flex-shrink-0 flex flex-row items-center justify-between space-y-0 pb-2">
-        <div className="flex items-center gap-2">
-          <CardTitle className="text-lg">{config.name}</CardTitle>
+    <Card className={`flex flex-col ${isMinimized ? "h-12 sm:h-14" : isDialog ? "h-[70vh] sm:h-[70vh]" : "h-[500px] sm:h-[600px]"} transition-all duration-300 bg-white dark:bg-gray-800/60`}>
+      <CardHeader className="flex-shrink-0 flex flex-row items-center justify-between space-y-0 pb-1 sm:pb-2 px-3 sm:px-6">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <CardTitle className="text-sm sm:text-lg truncate">{config.name}</CardTitle>
           {backgroundRequests.length > 0 && (
-            <Badge variant="secondary" className="text-xs">
+            <Badge variant="secondary" className="text-xs hidden sm:inline-flex">
               {backgroundRequests.length} 后台请求
             </Badge>
           )}
           {messages.length > 0 && (
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-xs hidden sm:inline-flex">
               {messages.length} 条消息
             </Badge>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          {onToggleFavorite && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`p-2 hover:bg-transparent ${isFavorite ? 'text-yellow-500' : 'text-gray-400 hover:text-yellow-500'}`}
-              onClick={onToggleFavorite}
-            >
-              <Star className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
-            </Button>
-          )}
+        <div className="flex items-center gap-1 sm:gap-2">
           {messages.length > 0 && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="hover:bg-destructive/10 hover:text-destructive hover:border-destructive text-xs"
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="hover:bg-destructive/10 hover:text-destructive hover:border-destructive text-xs px-1 sm:px-2 h-7 sm:h-8"
                 >
-                  <Trash2 className="w-3 h-3 mr-1" />
-                  清空对话
+                  <Trash2 className="w-3 h-3 sm:mr-1" />
+                  <span className="hidden sm:inline">清空对话</span>
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="bg-white dark:bg-gray-800">
+              <AlertDialogContent className="bg-white dark:bg-gray-800 max-w-[90vw] sm:max-w-md">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>确认清空聊天记录？</AlertDialogTitle>
-                  <AlertDialogDescription>
+                  <AlertDialogTitle className="text-sm sm:text-base">确认清空聊天记录？</AlertDialogTitle>
+                  <AlertDialogDescription className="text-xs sm:text-sm">
                     此操作将删除当前模型的所有对话记录，且无法恢复。
                     {isDialog ? (
                       <>
@@ -261,25 +249,25 @@ export default function ModelChat({ config, messages, onUpdateConfig, onUpdateMe
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>取消</AlertDialogCancel>
-                  <AlertDialogAction onClick={onClearMessages} className="bg-destructive text-destructive-foreground">
+                  <AlertDialogCancel className="text-xs sm:text-sm">取消</AlertDialogCancel>
+                  <AlertDialogAction onClick={onClearMessages} className="bg-destructive text-destructive-foreground text-xs sm:text-sm">
                     确认清空
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
           )}
-          <Button variant="ghost" size="sm" onClick={() => setShowSettings(!showSettings)}>
-            <Settings className="w-4 h-4" />
+          <Button variant="ghost" size="sm" onClick={() => setShowSettings(!showSettings)} className="p-1 sm:p-2">
+            <Settings className="w-3 h-3 sm:w-4 sm:h-4" />
           </Button>
           {!isDialog && (
-            <Button variant="ghost" size="sm" onClick={toggleMinimize}>
-              {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
+            <Button variant="ghost" size="sm" onClick={toggleMinimize} className="p-1 sm:p-2">
+              {isMinimized ? <Maximize2 className="w-3 h-3 sm:w-4 sm:h-4" /> : <Minimize2 className="w-3 h-3 sm:w-4 sm:h-4" />}
             </Button>
           )}
           {!isDialog && (
-            <Button variant="ghost" size="sm" onClick={onRemove}>
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="sm" onClick={onRemove} className="p-1 sm:p-2">
+              <X className="w-3 h-3 sm:w-4 sm:h-4" />
             </Button>
           )}
         </div>
@@ -288,37 +276,38 @@ export default function ModelChat({ config, messages, onUpdateConfig, onUpdateMe
       {!isMinimized && (
         <>
           {showSettings && (
-            <CardContent className="flex-shrink-0 border-b">
+            <CardContent className="flex-shrink-0 border-b px-3 py-2 sm:px-6 sm:py-4">
               <ModelSettings config={config} onUpdate={onUpdateConfig} />
             </CardContent>
           )}
 
           <div className="flex-1 flex flex-col min-h-0">
-            <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-              <div className="space-y-4">
+            <ScrollArea className="flex-1 p-2 sm:p-4" ref={scrollAreaRef}>
+              <div className="space-y-2 sm:space-y-4">
                 {messages.map((message) => (
                   <MessageRenderer key={message.id} message={message} />
                 ))}
               </div>
             </ScrollArea>
 
-            <div className="flex-shrink-0 p-4 border-t bg-background">
-              <div className="flex gap-2">
+            <div className="flex-shrink-0 p-2 sm:p-4 border-t bg-background">
+              <div className="flex gap-1 sm:gap-2">
                 <Textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="输入您的问题..."
-                  className="min-h-[40px] max-h-[120px] resize-none"
+                  className="min-h-[36px] sm:min-h-[40px] max-h-[100px] sm:max-h-[120px] resize-none text-xs sm:text-sm"
                   disabled={isLoading}
                 />
                 <div className="flex flex-col gap-1">
-                  <Button onClick={sendMessage} disabled={isLoading || !input.trim()} size="sm">
-                    <Send className="w-4 h-4" />
+                  <Button onClick={sendMessage} disabled={isLoading || !input.trim()} size="sm" className="p-1 sm:p-2">
+                    <Send className="w-3 h-3 sm:w-4 sm:h-4" />
                   </Button>
                   {isLoading && (
-                    <Button onClick={stopGeneration} variant="outline" size="sm">
-                      停止
+                    <Button onClick={stopGeneration} variant="outline" size="sm" className="p-1 sm:p-2 text-xs sm:text-sm">
+                      <span className="hidden sm:inline">停止</span>
+                      <span className="sm:hidden">■</span>
                     </Button>
                   )}
                 </div>

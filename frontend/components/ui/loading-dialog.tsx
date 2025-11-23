@@ -16,6 +16,7 @@ interface LoadingDialogProps {
     description?: string
     onClose?: () => void
     children?: React.ReactNode
+    isMobile?: boolean
 }
 
 export function LoadingDialog({
@@ -23,13 +24,20 @@ export function LoadingDialog({
     title = "正在创建新项目",
     description = "请稍候，系统正在为您准备中...",
     onClose,
-    children
+    children,
+    isMobile = false,
 }: LoadingDialogProps) {
     return (
         <DialogPrimitive.Root open={open}>
             <DialogPrimitive.Portal>
                 <DialogPrimitive.Content
-                    className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-50 w-full max-w-md gap-4 rounded-lg border bg-slate-100 dark:bg-slate-800 p-6 shadow-lg duration-200"
+                    className={`data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-50 gap-4 rounded-lg border bg-slate-100 dark:bg-slate-800 p-6 shadow-lg duration-200 ${
+                        isMobile ? 'mx-4 max-w-[calc(100vw-2rem)]' : 'w-full max-w-md'
+                    }`}
+                    style={{
+                        marginTop: isMobile ? 'env(safe-area-inset-top)' : 'auto',
+                        marginBottom: isMobile ? 'env(safe-area-inset-bottom)' : 'auto',
+                    }}
                     onInteractOutside={(e) => e.preventDefault()}
                 >
                     <DialogHeader>

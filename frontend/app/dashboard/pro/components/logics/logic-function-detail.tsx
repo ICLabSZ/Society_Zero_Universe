@@ -66,39 +66,41 @@ export function LogicFunctionDetail({ selectedFunction }: LogicFunctionDetailPro
 				</div>
 			</div>
 			{selectedFunction.parameters.length > 0 ? (
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead>参数</TableHead>
-							<TableHead>类型</TableHead>
-							<TableHead>可选</TableHead>
-							<TableHead>默认值</TableHead>
-							<TableHead>说明</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{selectedFunction.parameters.map((param: LogicParameter) => (
-							<TableRow key={param.name}>
-								<TableCell className="font-mono text-xs">{param.name}</TableCell>
-								<TableCell className="font-mono text-xs">{param.type}</TableCell>
-								<TableCell>{param.optional ? "是" : "否"}</TableCell>
-								<TableCell className="text-xs">
-									{param.default === undefined ? "-" : String(param.default)}
-								</TableCell>
-								<TableCell className="text-xs text-muted-foreground">
-									{param.description || ""}
-								</TableCell>
+				<div className="overflow-x-auto">
+					<Table>
+						<TableHeader>
+							<TableRow>
+								<TableHead className="whitespace-nowrap">参数</TableHead>
+								<TableHead className="whitespace-nowrap">类型</TableHead>
+								<TableHead className="whitespace-nowrap">可选</TableHead>
+								<TableHead className="whitespace-nowrap">默认值</TableHead>
+								<TableHead className="whitespace-nowrap">说明</TableHead>
 							</TableRow>
-						))}
-					</TableBody>
-				</Table>
+						</TableHeader>
+						<TableBody>
+							{selectedFunction.parameters.map((param: LogicParameter) => (
+								<TableRow key={param.name}>
+									<TableCell className="font-mono text-xs whitespace-nowrap">{param.name}</TableCell>
+									<TableCell className="font-mono text-xs whitespace-nowrap">{param.type}</TableCell>
+									<TableCell className="whitespace-nowrap">{param.optional ? "是" : "否"}</TableCell>
+									<TableCell className="text-xs whitespace-nowrap">
+										{param.default === undefined ? "-" : String(param.default)}
+									</TableCell>
+									<TableCell className="text-xs text-muted-foreground">
+										{param.description || ""}
+									</TableCell>
+								</TableRow>
+							))}
+						</TableBody>
+					</Table>
+				</div>
 			) : (
 				<p className="text-xs text-muted-foreground">该函数暂无对外暴露的参数。</p>
 			)}
 			{selectedFunction.source && (
 				<div className="rounded-md bg-muted p-3">
 					<p className="text-xs font-semibold mb-2">源码片段</p>
-					<pre className="text-xs whitespace-pre-wrap font-mono overflow-auto max-h-72">
+					<pre className="text-xs whitespace-pre-wrap font-mono overflow-x-auto">
 						{selectedFunction.source}
 					</pre>
 				</div>

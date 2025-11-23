@@ -293,7 +293,7 @@ export function AgentSetsList({
 	}
 
 	return (
-		<div className="h-full flex flex-col p-6 pt-4 space-y-6">
+		<div className="h-full flex flex-col px-3 sm:px-6 pt-4 pb-6 space-y-6">
 			{/* Header - 移除重复标题，父组件已包含 */}
 
 			{highlightMessage && (
@@ -389,7 +389,7 @@ export function AgentSetsList({
 				}}
 			>
 				{editingType && (
-					<DialogContent className="w-full max-w-3xl sm:max-w-[50vw] h-[85vh] max-h-[90vh] flex flex-col gap-6 bg-background">
+					<DialogContent className="w-[85vw] max-w-[85vw] sm:max-w-3xl h-[80vh] max-h-[85vh] flex flex-col gap-3 sm:gap-6 bg-background px-2 sm:px-4 py-3 overflow-x-auto">
 						<DialogHeader className="gap-4 pb-0">
 							<div className="space-y-1">
 								<DialogTitle>{editingType.name}</DialogTitle>
@@ -404,7 +404,7 @@ export function AgentSetsList({
 							</div>
 						</DialogHeader>
 
-						<div className="flex-1 min-h-0 rounded-lg border bg-card overflow-y-auto">
+						<div className="flex-1 min-h-0 rounded-lg border bg-card overflow-y-auto px-1 sm:px-2">
 							{activeSet && editingType ? (
 								<ArchetypeDetail
 									type={editingType}

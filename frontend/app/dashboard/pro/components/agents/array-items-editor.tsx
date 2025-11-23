@@ -78,7 +78,7 @@ export function ArrayItemsEditor({
 
 			{/* 如果数组元素是对象类型，递归渲染其结构 */}
 			{items.type === "object" && (
-				<div className="pl-3 space-y-2">
+				<div className="pl-1 sm:pl-2 space-y-2">
 					<Label className="text-xs text-muted-foreground font-medium">
 						数组元素的对象结构：
 					</Label>
@@ -103,7 +103,7 @@ export function ArrayItemsEditor({
 
 			{/* 如果数组元素是数组类型（嵌套数组），递归渲染 */}
 			{items.type === "array" && (
-				<div className="pl-3 space-y-2">
+				<div className="pl-1 sm:pl-2 space-y-2">
 					<Label className="text-xs text-muted-foreground font-medium">
 						嵌套数组的元素配置：
 					</Label>

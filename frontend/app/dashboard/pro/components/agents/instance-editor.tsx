@@ -85,7 +85,7 @@ export function InstanceEditor({
 
 	return (
 		<Dialog open={open} onOpenChange={onClose}>
-			<DialogContent className="max-w-2xl max-h-[80vh] flex flex-col">
+			<DialogContent className="max-w-xl w-[85vw] max-w-[85vw] max-h-[75vh] flex flex-col">
 				<DialogHeader>
 					<DialogTitle>{instance ? "编辑实例" : "添加实例"}</DialogTitle>
 					<DialogDescription>
@@ -93,7 +93,7 @@ export function InstanceEditor({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-6 py-4 overflow-y-auto flex-1">
+				<div className="space-y-6 py-4 overflow-y-auto flex-1 min-h-0">
 					<div className="space-y-2">
 						<Label htmlFor="instance-id">实例 ID</Label>
 						<Input

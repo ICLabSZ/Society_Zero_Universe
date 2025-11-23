@@ -87,7 +87,7 @@ export function McpSelector({ selectedMcps = [], onMcpsChange, placeholder = "Êê
             <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           </div>
         </PopoverTrigger>
-        <PopoverContent className="w-80 p-0" align="start">
+        <PopoverContent className="w-80 sm:w-96 p-0" align="start">
           <Command>
             <CommandInput placeholder="ÊêúÁ¥¢MCP..." value={searchValue} onValueChange={setSearchValue} />
             <CommandList>
@@ -98,10 +98,14 @@ export function McpSelector({ selectedMcps = [], onMcpsChange, placeholder = "Êê
                     key={mcp.id}
                     onSelect={() => handleSelect(mcp.name)}
                     disabled={selectedMcps.includes(mcp.name)}
-                    className="flex flex-col items-start gap-1"
+                    className="flex flex-col items-start gap-1 py-2"
                   >
-                    <div className="font-medium">{mcp.name}</div>
-                    <div className="text-xs text-gray-500">{mcp.description}</div>
+                    <div className="font-medium text-sm">{mcp.name}</div>
+                    <div className="text-xs text-gray-500 leading-relaxed max-w-[200px] sm:max-w-[250px] break-words">
+                      {mcp.description.length > 40
+                        ? mcp.description.slice(0, 40) + "..."
+                        : mcp.description}
+                    </div>
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -114,13 +118,19 @@ export function McpSelector({ selectedMcps = [], onMcpsChange, placeholder = "Êê
         <div className="flex flex-wrap gap-2">
           {selectedMcps.map((mcp) => {
             const mcpInfo = AVAILABLE_MCPS.find((m) => m.name === mcp)
+            const displayName = mcp.length > 12 ? mcp.slice(0, 12) + "..." : mcp
             return (
-              <Badge key={mcp} variant="secondary" className="flex items-center gap-1 text-xs">
-                {mcp}
+              <Badge
+                key={mcp}
+                variant="secondary"
+                className="flex items-center gap-1 text-xs max-w-[120px] sm:max-w-[200px] pr-1"
+                title={`${mcp} - ${mcpInfo?.description}`}
+              >
+                <span className="truncate">{displayName}</span>
                 <button
                   onClick={() => removeMcp(mcp)}
-                  className="ml-1 hover:bg-gray-300 rounded-full p-0.5"
-                  title={mcpInfo?.description}
+                  className="ml-1 hover:bg-gray-300 rounded-full p-0.5 flex-shrink-0"
+                  title={`ÁßªÈô§ ${mcp}`}
                 >
                   <X className="w-3 h-3" />
                 </button>

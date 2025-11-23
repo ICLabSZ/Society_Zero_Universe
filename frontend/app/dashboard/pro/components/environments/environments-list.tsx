@@ -236,12 +236,12 @@ function EnvironmentCard({
             <span className="text-sm font-medium text-foreground">基础信息</span>
           </AccordionTrigger>
           <AccordionContent className="space-y-4 border-t border-border/60 bg-background/80 px-4 py-4 text-sm">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>名称</Label>
                 <Input value={env.name} disabled />
               </div>
-              <div className="space-y-1.5 md:col-span-2">
+              <div className="space-y-1.5 sm:col-span-2">
                 <Label>描述</Label>
                 <Textarea
                   value={metaDraft.description}
@@ -261,7 +261,7 @@ function EnvironmentCard({
             <span className="text-sm font-medium text-foreground">环境配置</span>
           </AccordionTrigger>
           <AccordionContent className="space-y-4 border-t border-border/60 bg-background/80 px-4 py-4 text-sm">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>环境类型</Label>
                 <Select
@@ -427,7 +427,7 @@ export function EnvironmentsList({
   )
 
   const renderLoadingSkeleton = () => (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 3 }).map((_, index) => (
         <Skeleton key={index} className="h-52 rounded-lg" />
       ))}
@@ -435,7 +435,7 @@ export function EnvironmentsList({
   )
 
   return (
-    <div className="h-full flex flex-col p-6 pt-4 space-y-6">
+    <div className="h-full flex flex-col p-3 sm:p-6 pt-4 space-y-6">
       {/* Header - 移除重复标题，父组件已包含 */}
 
       {/* Environment Selector */}
@@ -477,7 +477,7 @@ export function EnvironmentsList({
             const detail = envDetailsMap?.get(env.name)
             const isDetailLoading = !!loadingDetails[env.name] && !detail
             return (
-              <div className="h-full overflow-auto pb-6">
+              <div className="h-full overflow-auto overflow-x-auto pb-6">
                 <EnvironmentCard
                   key={env.id}
                   env={env}

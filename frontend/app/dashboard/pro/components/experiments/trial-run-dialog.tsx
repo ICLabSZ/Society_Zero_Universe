@@ -86,7 +86,7 @@ export function TrialRunDialog(props: TrialRunDialogProps) {
         if (!open) onClose()
       }}
     >
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="max-w-xl w-[85vw] max-w-[85vw] max-h-[80vh] flex flex-col">
         <DialogHeader>
           <p className="text-xs uppercase text-muted-foreground">Trial Run</p>
           <DialogTitle>快速试运行</DialogTitle>
@@ -95,7 +95,7 @@ export function TrialRunDialog(props: TrialRunDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-6 flex-1 overflow-y-auto min-h-0 py-4">
           <div className="space-y-2">
             <Label>选择 Schedule</Label>
             {isLoadingOptions ? (
@@ -104,7 +104,7 @@ export function TrialRunDialog(props: TrialRunDialogProps) {
               </div>
             ) : scheduleOptions.length > 0 ? (
               <ScrollArea className="h-60">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3 grid-cols-1">
                   {scheduleOptions.map((option) => {
                     const isSelected = selectedSchedule === option.name
                     return (
@@ -138,7 +138,7 @@ export function TrialRunDialog(props: TrialRunDialogProps) {
             {loadError && <p className="text-sm text-destructive">{loadError}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="trial-steps">步数</Label>
               <Input

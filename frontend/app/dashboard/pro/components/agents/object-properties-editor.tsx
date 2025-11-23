@@ -145,14 +145,15 @@ export function ObjectPropertiesEditor({
 	}
 
 	return (
-		<div className="space-y-3">
-			<div className="flex items-center justify-between">
-				<Label className="text-sm font-medium">对象属性</Label>
+		<div className="space-y-2 min-w-0 max-w-full">
+			<div className="flex items-center justify-between flex-wrap gap-2">
+				<Label className="text-sm font-medium whitespace-nowrap">对象属性</Label>
 				<Button
 					type="button"
 					size="sm"
 					variant="outline"
 					onClick={() => setShowAddDialog(true)}
+					className="whitespace-nowrap"
 				>
 					<Plus className="h-4 w-4 mr-2" />
 					添加属性
@@ -164,42 +165,45 @@ export function ObjectPropertiesEditor({
 					该对象还没有属性，点击"添加属性"开始定义
 				</p>
 			) : (
-				<div className="space-y-3 pl-3">
-					{propertyKeys.map((propKey, index) => {
-						// 动态导入 SchemaField 以避免循环依赖
-						// 我们需要在这里延迟导入
-						const SchemaField =
-							require("./schema-field").SchemaField
+				<div className="space-y-2 pl-0.5 sm:pl-2 min-w-0 max-w-full overflow-x-auto pb-2">
+					<div className="min-w-[320px] max-w-full space-y-2">
+						{propertyKeys.map((propKey, index) => {
+							// 动态导入 SchemaField 以避免循环依赖
+							// 我们需要在这里延迟导入
+							const SchemaField =
+								require("./schema-field").SchemaField
 
-						return (
-							<SchemaField
-								key={propKey}
-								path={[...path, "properties", propKey]}
-								fieldKey={propKey}
-								schema={properties[propKey]}
-								parentRequired={required}
-								canDelete={true}
-								canMoveUp={index > 0}
-								level={level + 1}
-								onUpdate={(
-									subPath: (string | number)[],
-									newSchema: JSONSchemaProperty
-								) => {
-									// 只更新这个子属性
-									handleSubPropertyUpdate(propKey, newSchema)
-								}}
-								onDelete={() => handleDeleteProperty(propKey)}
-								onToggleRequired={handleToggleRequired}
-								onMoveUp={() => handleMoveUp(propKey)}
-							/>
-						)
-					})}
+							return (
+								<div key={propKey} className="min-w-0 max-w-full">
+									<SchemaField
+										path={[...path, "properties", propKey]}
+										fieldKey={propKey}
+										schema={properties[propKey]}
+										parentRequired={required}
+										canDelete={true}
+										canMoveUp={index > 0}
+										level={level + 1}
+										onUpdate={(
+											subPath: (string | number)[],
+											newSchema: JSONSchemaProperty
+										) => {
+											// 只更新这个子属性
+											handleSubPropertyUpdate(propKey, newSchema)
+										}}
+										onDelete={() => handleDeleteProperty(propKey)}
+										onToggleRequired={handleToggleRequired}
+										onMoveUp={() => handleMoveUp(propKey)}
+									/>
+								</div>
+							)
+						})}
+					</div>
 				</div>
 			)}
 
 			{/* 添加属性对话框 */}
 			<Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-				<DialogContent>
+				<DialogContent className="max-w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto">
 					<DialogHeader>
 						<DialogTitle>添加对象属性</DialogTitle>
 						<DialogDescription>
@@ -220,6 +224,7 @@ export function ObjectPropertiesEditor({
 										handleAddProperty()
 									}
 								}}
+								className="w-full min-w-0"
 							/>
 						</div>
 						<div className="space-y-2">
@@ -230,7 +235,7 @@ export function ObjectPropertiesEditor({
 									setNewPropertyType(v as JSONSchemaProperty["type"])
 								}
 							>
-								<SelectTrigger id="property-type">
+								<SelectTrigger id="property-type" className="w-full min-w-0">
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>

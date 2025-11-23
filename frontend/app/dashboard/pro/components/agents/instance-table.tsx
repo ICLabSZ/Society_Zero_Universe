@@ -84,24 +84,28 @@ export function InstanceTable({
 
     return (
         <div className="space-y-4 h-full flex flex-col">
-			<div className="flex items-center justify-between">
+			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<h4 className="text-sm font-semibold">实例列表</h4>
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						size="sm"
 						variant="outline"
 						onClick={onDownloadTemplate}
+						className="flex-shrink-0"
 					>
-						<Download className="h-4 w-4 mr-2" />
-						下载模板
+						<Download className="h-4 w-4 mr-1 sm:mr-2" />
+						<span className="hidden sm:inline">下载模板</span>
+						<span className="sm:hidden">模板</span>
 					</Button>
-					<Button size="sm" variant="outline" onClick={onUpload}>
-						<Upload className="h-4 w-4 mr-2" />
-						批量上传
+					<Button size="sm" variant="outline" onClick={onUpload} className="flex-shrink-0">
+						<Upload className="h-4 w-4 mr-1 sm:mr-2" />
+						<span className="hidden sm:inline">批量上传</span>
+						<span className="sm:hidden">上传</span>
 					</Button>
-					<Button size="sm" onClick={onAddInstance}>
-						<Plus className="h-4 w-4 mr-2" />
-						添加实例
+					<Button size="sm" onClick={onAddInstance} className="flex-shrink-0">
+						<Plus className="h-4 w-4 mr-1 sm:mr-2" />
+						<span className="hidden sm:inline">添加实例</span>
+						<span className="sm:hidden">添加</span>
 					</Button>
 				</div>
 			</div>
@@ -115,35 +119,39 @@ export function InstanceTable({
                 </div>
             ) : (
                 <div className="border rounded-lg h-full flex flex-col">
-                    {/* 表头 */}
-                    <div
-                        className="grid border-b bg-muted/30 text-sm font-medium px-3 py-2"
-                        style={{ gridTemplateColumns: gridTemplateColumns }}
-                    >
-                        <div className="truncate pr-2">实例 ID</div>
-                        <div className="truncate pr-2">模型</div>
-                        <div className="truncate pr-2">Persona</div>
-                        {stateKeys.map((key) => (
-                            <div key={key} className="truncate pr-2">{key}</div>
-                        ))}
-                        <div className="truncate text-right pr-2">操作</div>
-                    </div>
-
-                    {/* 内容 */}
+                    {/* 统一的滚动容器 - 包含表头和内容 */}
                     <div
                         ref={bodyRef}
-                        className="flex-1 overflow-auto"
+                        className="flex-1 overflow-auto overflow-x-auto"
                         onScroll={onScroll}
                     >
                         {/* 占位整体高度 */}
-                        <div style={{ height: total * rowHeight }}>
-                            {/* 上部偏移 */}
+                        <div style={{ height: total * rowHeight + 40 }}> {/* 额外40px用于表头 */}
+                            {/* 上部偏移 + 固定表头 */}
                             <div style={{ height: offsetY }} />
+
+                            {/* 固定表头 */}
+                            <div
+                                className="sticky top-0 z-10 grid border-b bg-muted/30 text-sm font-medium px-3 py-2"
+                                style={{
+                                    gridTemplateColumns: gridTemplateColumns,
+                                    height: 40,
+                                }}
+                            >
+                                <div className="truncate pr-2">实例 ID</div>
+                                <div className="truncate pr-2">模型</div>
+                                <div className="truncate pr-2">Persona</div>
+                                {stateKeys.map((key) => (
+                                    <div key={key} className="truncate pr-2">{key}</div>
+                                ))}
+                                <div className="truncate text-right pr-2">操作</div>
+                            </div>
+
                             {/* 可见项 */}
                             {visibleItems.map((instance) => (
                                 <div
                                     key={instance.id}
-                                    className="grid items-center px-3"
+                                    className="grid items-center px-3 border-b border-border/50"
                                     style={{
                                         gridTemplateColumns: gridTemplateColumns,
                                         height: rowHeight,

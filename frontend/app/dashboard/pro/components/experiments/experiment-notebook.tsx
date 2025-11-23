@@ -359,62 +359,54 @@ export function ExperimentNotebook({
   }
 
   return (
-    <div className={`flex flex-col ${fixedHeight ? 'h-[calc(100vh-8rem)]' : 'h-auto min-h-0'}`}>
-      <div className="flex-1 min-h-0">
-        {compact ? (
-          <div className="h-full">
-            <div className={cn("flex flex-col gap-4 p-1")}>
-              <NotebookSummaryCard view={viewModel} compact={compact} />
-              <ParticipantsSection view={viewModel} />
-              <EnvironmentSection view={viewModel} />
-              <WorkflowSection view={viewModel} />
-              {showTechnicalDetails ? (
-                <TechnicalSection
-                  view={viewModel}
-                  assetStates={assetStates}
-                  onToggleAsset={handleToggleAsset}
-                  enableRemote={enableRemote}
-                />
-              ) : null}
-            </div>
+    <div className="flex flex-col gap-4 sm:gap-6 pr-2 sm:pr-4 pb-6">
+      <NotebookSummaryCard view={viewModel} compact={compact} />
+      {compact ? (
+        <>
+          <ParticipantsSection view={viewModel} />
+          <EnvironmentSection view={viewModel} />
+          <WorkflowSection view={viewModel} />
+          {showTechnicalDetails ? (
+            <TechnicalSection
+              view={viewModel}
+              assetStates={assetStates}
+              onToggleAsset={handleToggleAsset}
+              enableRemote={enableRemote}
+            />
+          ) : null}
+        </>
+      ) : (
+        <>
+          <div className={cn("grid gap-4 sm:gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0")}>
+            <ParticipantsSection view={viewModel} />
+            <EnvironmentSection view={viewModel} />
           </div>
-        ) : (
-          <ScrollArea className="h-full">
-            <div className={cn("flex flex-col gap-6 pr-4 pb-4")}>
-              <NotebookSummaryCard view={viewModel} compact={compact} />
-              <div className={cn("grid gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0")}>
-                <ParticipantsSection view={viewModel} />
-                <EnvironmentSection view={viewModel} />
-              </div>
-              <WorkflowSection view={viewModel} />
-              {showTechnicalDetails ? (
-                <TechnicalSection
-                  view={viewModel}
-                  assetStates={assetStates}
-                  onToggleAsset={handleToggleAsset}
-                  enableRemote={enableRemote}
-                />
-              ) : null}
-            </div>
-          </ScrollArea>
-        )}
-      </div>
-
-      {/* 底部操作按钮区域 */}
+          <WorkflowSection view={viewModel} />
+          {showTechnicalDetails ? (
+            <TechnicalSection
+              view={viewModel}
+              assetStates={assetStates}
+              onToggleAsset={handleToggleAsset}
+              enableRemote={enableRemote}
+            />
+          ) : null}
+        </>
+      )}
+      {/* 融合到内容区域的导出按钮 */}
       {showExportButton && (
-        <div className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 p-4">
-          <div className="flex justify-center">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownload}
-              disabled={isExporting}
-              className="gap-2"
-            >
-              <Download className="h-4 w-4" />
-              {isExporting ? "正在导出..." : "导出"}
-            </Button>
-          </div>
+        <div className="flex justify-center pt-4 border-t">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDownload}
+            disabled={isExporting}
+            className="gap-2"
+          >
+            <div className="h-4 w-4 flex-shrink-0">
+              <Download />
+            </div>
+            <span>{isExporting ? "正在导出..." : "导出"}</span>
+          </Button>
         </div>
       )}
     </div>
@@ -536,11 +528,11 @@ function EnvironmentSection({ view }: { view: ExperimentNotebookViewModel }) {
             <div className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               初始状态
             </div>
-            <ScrollArea className="max-h-32 rounded-md bg-muted">
+            <div className="max-h-32 overflow-y-auto rounded-md bg-muted">
               <pre className="whitespace-pre-wrap break-words px-2 py-1 text-xs">
                 {JSON.stringify(environment.initialState, null, 2)}
               </pre>
-            </ScrollArea>
+            </div>
           </div>
         ) : null}
       </CardContent>
@@ -651,11 +643,9 @@ function AssetContent({ asset }: { asset: ExperimentNotebookAsset }) {
         <span className="truncate">{asset.path}</span>
         <span>{syntaxLabel}</span>
       </div>
-      <ScrollArea className="max-h-[240px]">
-        <pre className="whitespace-pre-wrap px-3 py-2 text-xs leading-relaxed">
+      <pre className="whitespace-pre-wrap px-3 py-2 text-xs leading-relaxed break-all">
           {asset.content}
         </pre>
-      </ScrollArea>
     </div>
   )
 }

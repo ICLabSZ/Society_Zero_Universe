@@ -30,88 +30,115 @@ export default function VersionSelector() {
   }
 
   return (
-    <div className="flex w-full justify-center px-6 py-10">
-      <div className="w-full max-w-5xl">
-        <div className="mb-10 text-center">
-          <h1 className="mb-2 text-4xl font-bold text-foreground">选择实验版本</h1>
-          <p className="text-lg text-muted-foreground">选择适合您需求的实验环境版本</p>
+    <div className="flex w-full justify-center px-3 sm:px-4 md:px-6 py-4 sm:py-6 lg:py-8">
+      <div className="w-full max-w-4xl sm:max-w-5xl">
+        <div className="mb-4 sm:mb-6 lg:mb-8 text-center">
+          <h1 className="mb-2 text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground">选择实验版本</h1>
+          <p className="text-sm sm:text-base lg:text-lg text-muted-foreground max-w-xl sm:max-w-2xl mx-auto px-2 sm:px-4">选择适合您需求的实验环境版本</p>
         </div>
 
-        <div className="grid w-full gap-8 md:grid-cols-2">
+        <div className="grid w-full gap-3 sm:gap-4 md:gap-6 lg:gap-8 md:grid-cols-2">
           {/* Basic Version */}
-          <Card className="relative flex h-full flex-col overflow-hidden border-2 transition-all hover:border-primary/50">
-            <CardHeader>
-              <div className="mb-2 flex items-center justify-between">
-                <Badge variant="secondary" className="text-xs">
-                  基础版
-                </Badge>
-                <Zap className="h-5 w-5 text-muted-foreground" />
+          <div className="relative group">
+            <div className="h-[280px] sm:h-[400px] bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 overflow-hidden flex flex-col">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-3 sm:p-4 md:p-5 text-white">
+                <div className="flex items-center justify-between mb-2">
+                  <Badge className="bg-white/20 text-white text-xs font-medium px-2 py-1">
+                    基础版
+                  </Badge>
+                  <Zap className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <div className="flex items-baseline gap-1">
+                  <h2 className="text-base sm:text-lg font-bold">Basic</h2>
+                </div>
+                <p className="text-xs opacity-90">适合入门用户的基础实验</p>
               </div>
-              <CardTitle className="text-2xl">Basic</CardTitle>
-              <CardDescription className="text-base">适合入门用户和简单实验场景</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-between space-y-6">
-              <div className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">体验仿真实验运行</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">问卷调查</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">多种基础学术工具</span>
+
+              {/* Content */}
+              <div className="p-3 sm:p-4 md:p-5 flex-1 flex flex-col justify-center">
+                <div className="space-y-2 sm:space-y-3 mb-6">
+                  {[
+                    "体验仿真实验运行",
+                    "问卷调查系统",
+                    "基础学术工具",
+                    "简洁易用界面"
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <div className="w-3 h-3 sm:w-4 sm:h-4 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <Check className="h-2 w-2 sm:h-3 sm:w-3 text-blue-600" />
+                      </div>
+                      <span className="text-xs sm:text-sm text-gray-700">{feature}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <Button className="w-full bg-transparent" variant="outline" onClick={() => selectVersion("basic")}>
-                选择 Basic 版本
-              </Button>
-            </CardContent>
-          </Card>
+
+              {/* Button - Fixed position at bottom */}
+              <div className="p-3 sm:p-4 md:p-5 pt-0">
+                <Button
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 sm:py-3 rounded-lg transition-colors"
+                  onClick={() => selectVersion("basic")}
+                >
+                  选择 Basic 版本
+                </Button>
+              </div>
+            </div>
+          </div>
 
           {/* Pro Version */}
-          <Card className="relative flex h-full flex-col overflow-hidden border-2 border-primary transition-all hover:border-primary/80">
-            <div className="absolute right-0 top-0 bg-primary px-3 py-1">
-              <span className="text-xs font-semibold text-primary-foreground">推荐</span>
+          <div className="relative group">
+            <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 z-10">
+              <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-3 sm:px-4 py-1 rounded-full text-xs font-medium shadow-lg">
+                ⭐ 推荐选择
+              </div>
             </div>
-            <CardHeader>
-              <div className="mb-2 flex items-center justify-between">
-                <Badge className="bg-primary text-xs text-primary-foreground">专业版</Badge>
-                <Sparkles className="h-5 w-5 text-primary" />
+            <div className="h-[280px] sm:h-[400px] bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 border border-purple-300 overflow-hidden flex flex-col">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-3 sm:p-4 md:p-5 text-white">
+                <div className="flex items-center justify-between mb-2">
+                  <Badge className="bg-white/20 text-white text-xs font-medium px-2 py-1">
+                    专业版
+                  </Badge>
+                  <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <div className="flex items-baseline gap-1">
+                  <h2 className="text-base sm:text-lg font-bold">Pro</h2>
+                </div>
+                <p className="text-xs opacity-90">专业用户的进阶功能</p>
               </div>
-              <CardTitle className="text-2xl">Pro</CardTitle>
-              <CardDescription className="text-base">适合专业用户和复杂实验需求</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-1 flex-col justify-between space-y-6">
-              <div className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">所有 Basic 功能</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">即对话即生成的体验</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">定制化实验设计</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">实验记录本功能</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-5 w-5 text-primary" />
-                  <span className="text-sm text-foreground">高级数据分析和报表</span>
+
+              {/* Content */}
+              <div className="p-3 sm:p-4 md:p-5 flex-1 flex flex-col justify-center">
+                <div className="space-y-1 sm:space-y-1.5 mb-4">
+                  {[
+                    "所有 Basic 版功能",
+                    "AI对话式实验设计",
+                    "高级数据分析工具",
+                    "实验记录本功能",
+                    "专业技术支持"
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <div className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <Check className="h-2 w-2 sm:h-3 sm:w-3 text-purple-600" />
+                      </div>
+                      <span className="text-xs sm:text-sm text-gray-700">{feature}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <Button className="w-full bg-transparent" variant="outline" onClick={() => selectVersion("pro")}>
-                选择 Pro 版本
-              </Button>
-            </CardContent>
-          </Card>
+
+              {/* Button - Fixed position at bottom */}
+              <div className="p-3 sm:p-4 md:p-5 pt-0">
+                <Button
+                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium py-2 sm:py-3 rounded-lg transition-all transform hover:scale-105"
+                  onClick={() => selectVersion("pro")}
+                >
+                  选择 Pro 版本
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

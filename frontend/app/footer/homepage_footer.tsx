@@ -23,7 +23,7 @@ const Footer = () => {
           <div className="space-y-4 md:col-span-2 lg:col-span-1">
             <div className="flex items-center space-x-3">
               <div className="w-20 h-16 flex">
-                <img src="./logo/logo.ico"  className="h-12 w-12 rounded-lg" />
+                <img src="/logo/logob.png"  className="h-12 w-12 rounded-lg" />
                 </div> 
               <div>
                 <h2 className="text-xl font-bold text-foreground sm:text-2xl">Society Zero Universe</h2>

@@ -180,8 +180,8 @@ export function SchemaField({
 	return (
 		<div
 			className={cn(
-				"rounded-lg p-3 space-y-3",
-				level > 0 ? "ml-4 bg-muted/20" : "border"
+				"rounded-lg p-2 sm:p-3 space-y-2 sm:space-y-3",
+				level > 0 ? "ml-1 sm:ml-4 bg-muted/20" : "border"
 			)}
 		>
 			{/* 顶部：字段名 + 折叠按钮 */}
@@ -242,65 +242,66 @@ export function SchemaField({
 			</div>
 
 			{/* 核心配置区域 */}
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl">
-				{/* 类型选择 */}
-				<div className="space-y-1.5">
-					<Label className="text-xs text-muted-foreground">类型</Label>
-					<Select value={schema.type} onValueChange={handleTypeChange}>
-						<SelectTrigger>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent position="popper">
-							{Object.entries(TYPE_LABELS).map(([type, label]) => (
-								<SelectItem key={type} value={type}>
-									{label.zh}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-				</div>
-
-				{/* 描述 */}
-				<div className="space-y-1.5 md:col-span-2">
-					<div className="flex items-center gap-1.5">
-						<Label className="text-xs text-muted-foreground">描述</Label>
-						{schema.description && (
-							<HoverCard>
-								<HoverCardTrigger>
-									<Info className="h-3 w-3 text-muted-foreground" />
-								</HoverCardTrigger>
-								<HoverCardContent className="text-sm">
-									{schema.description}
-								</HoverCardContent>
-							</HoverCard>
-						)}
+			<div className="min-w-0">
+				<div className="space-y-3">
+					{/* 类型选择 */}
+					<div className="space-y-1.5 w-full sm:w-auto">
+						<Label className="text-xs text-muted-foreground">类型</Label>
+						<Select value={schema.type} onValueChange={handleTypeChange}>
+							<SelectTrigger className="w-full min-w-0 max-w-sm">
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent position="popper">
+								{Object.entries(TYPE_LABELS).map(([type, label]) => (
+									<SelectItem key={type} value={type}>
+										{label.zh}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
 					</div>
-					<Input
-						placeholder="字段描述..."
-						value={schema.description || ""}
-						onChange={(e) => handleDescriptionChange(e.target.value)}
-					/>
-				</div>
 
-				{/* 必填开关 - 移除，放到顶部 */}
+					{/* 描述 */}
+					<div className="space-y-1.5 w-full">
+						<div className="flex items-center gap-1.5">
+							<Label className="text-xs text-muted-foreground">描述</Label>
+							{schema.description && (
+								<HoverCard>
+									<HoverCardTrigger>
+										<Info className="h-3 w-3 text-muted-foreground" />
+									</HoverCardTrigger>
+									<HoverCardContent className="text-sm">
+										{schema.description}
+									</HoverCardContent>
+								</HoverCard>
+							)}
+						</div>
+						<Input
+							placeholder="字段描述..."
+							value={schema.description || ""}
+							onChange={(e) => handleDescriptionChange(e.target.value)}
+							className="w-full min-w-0"
+						/>
+					</div>
+				</div>
 			</div>
 
 			{/* 条件渲染区域：根据类型显示不同的配置 */}
 			{!isCollapsed && (
-				<div className="space-y-3">
+				<div className="space-y-2 sm:space-y-3">
 					{/* Enum/Const 开关（仅 string 类型） */}
 					{schema.type === "string" && (
-						<div className="grid grid-cols-2 gap-3 max-w-md">
-							<div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/50">
-								<Label htmlFor="enum-toggle" className="text-sm">启用枚举</Label>
+						<div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+							<div className="flex items-center justify-between p-2 sm:p-2.5 rounded-lg bg-muted/50 flex-1 min-w-0">
+								<Label htmlFor="enum-toggle" className="text-sm flex-shrink-0">启用枚举</Label>
 								<Switch
 									id="enum-toggle"
 									checked={enumEnabled}
 									onCheckedChange={handleEnumToggle}
 								/>
 							</div>
-							<div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/50">
-								<Label htmlFor="const-toggle" className="text-sm">启用常量</Label>
+							<div className="flex items-center justify-between p-2 sm:p-2.5 rounded-lg bg-muted/50 flex-1 min-w-0">
+								<Label htmlFor="const-toggle" className="text-sm flex-shrink-0">启用常量</Label>
 								<Switch
 									id="const-toggle"
 									checked={constEnabled}
@@ -312,8 +313,8 @@ export function SchemaField({
 
 					{/* 其他类型的常量开关 */}
 					{schema.type !== "string" && schema.type !== "object" && schema.type !== "array" && (
-						<div className="flex items-center justify-between p-2.5 rounded-lg bg-muted/50 max-w-md">
-							<Label htmlFor="const-toggle" className="text-sm">启用常量</Label>
+						<div className="flex items-center justify-between p-2 sm:p-2.5 rounded-lg bg-muted/50 w-full">
+							<Label htmlFor="const-toggle" className="text-sm flex-shrink-0">启用常量</Label>
 							<Switch
 								id="const-toggle"
 								checked={constEnabled}
@@ -354,7 +355,7 @@ export function SchemaField({
 
 					{/* Number/Integer 范围配置 */}
 					{(schema.type === "number" || schema.type === "integer") && (
-						<div className="grid grid-cols-2 gap-3 max-w-md">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 							<div className="space-y-1.5">
 								<Label className="text-xs text-muted-foreground">最小值</Label>
 								<Input
@@ -368,13 +369,14 @@ export function SchemaField({
 											minimum: value ? parseFloat(value) : undefined,
 										})
 									}}
+									className="w-full min-w-0"
 								/>
 							</div>
 							<div className="space-y-1.5">
 								<Label className="text-xs text-muted-foreground">最大值</Label>
 								<Input
 									type="number"
-									placeholder="最小值..."
+									placeholder="最大值..."
 									value={schema.maximum?.toString() || ""}
 									onChange={(e) => {
 										const value = e.target.value
@@ -383,6 +385,7 @@ export function SchemaField({
 											maximum: value ? parseFloat(value) : undefined,
 										})
 									}}
+									className="w-full min-w-0"
 								/>
 							</div>
 						</div>

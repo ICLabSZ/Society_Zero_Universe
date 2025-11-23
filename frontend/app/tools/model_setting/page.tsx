@@ -273,102 +273,104 @@ function ModelCard({
   return (
     <Card className={cardClasses}>
       <div>
-        <CardHeader className="flex flex-col items-center justify-center pt-6 pb-4">
+        <CardHeader className="flex flex-col items-center justify-center pt-3 sm:pt-6 pb-2 sm:pb-4 px-2 sm:px-0">
           {model.image ? (
-            <img src={model.image} alt={model.provider} className="w-12 h-12 rounded-full mb-3 object-contain" />
+            <img src={model.image} alt={model.provider} className="w-8 h-8 sm:w-12 sm:h-12 rounded-full mb-2 sm:mb-3 object-contain" />
           ) : (
-            <div className="w-12 h-12 rounded-full mb-3 bg-gray-200" />
+            <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-full mb-2 sm:mb-3 bg-gray-200" />
           )}
-          <p className="text-sm font-medium text-gray-600">{model.provider}</p>
+          <p className="text-xs sm:text-sm font-medium text-gray-600">{model.provider}</p>
         </CardHeader>
         
-        <CardContent className="text-center py-2">
-          <p className="text-lg font-bold text-gray-800 h-14 flex items-center justify-center">{model.name}</p>
+        <CardContent className="text-center py-1 sm:py-2 px-2 sm:px-0">
+          <p className="text-sm sm:text-base font-bold text-gray-800 h-10 sm:h-12 sm:h-14 flex items-center justify-center">{model.name}</p>
         </CardContent>
 
-          <CardContent className="pt-4">
-          <div className="space-y-3">
+          <CardContent className="pt-2 sm:pt-4 px-3 sm:px-0">
+          <div className="space-y-2 sm:space-y-3">
             <div className="space-y-2">
-              <Label htmlFor={`api-key-${model.id}`} className="text-xs font-medium text-gray-500">API Key</Label>
+              <Label htmlFor={`api-key-${model.id}`} className="text-xs font-medium text-gray-500 ml-2 sm:mx-4">API Key</Label>
               {isPaid ? (
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Input
-                      id={`api-key-${model.id}`}
-                      type="text"
-                      value={isKeyVisible ? (apiKey || cachedApiKey || "") : (hasApiKey ? "••••••••" : (apiKey || ""))}
-                      onChange={(e) => setApiKey(e.target.value)}
-                      placeholder={hasApiKey ? "已保存，点击眼睛查看" : "Enter your API Key"}
-                      className="h-9 text-sm pr-10"
-                      onFocus={() => {
-                        if (hasApiKey && !apiKey && !isKeyVisible) {
-                          setApiKey(cachedApiKey || "")
-                        }
-                      }}
-                    />
-                    <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 hover:bg-transparent p-0"
-                        onClick={() => setIsKeyVisible(!isKeyVisible)}
-                      >
-                        {isKeyVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                      </Button>
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 ml-2 sm:mx-4">
+                    <div className="relative flex-1 sm:flex-auto">
+                      <Input
+                        id={`api-key-${model.id}`}
+                        type="text"
+                        value={isKeyVisible ? (apiKey || cachedApiKey || "") : (hasApiKey ? "••••••••" : (apiKey || ""))}
+                        onChange={(e) => setApiKey(e.target.value)}
+                        placeholder={hasApiKey ? "已保存，点击眼睛查看" : "Enter your API Key"}
+                        className="h-7 sm:h-8 text-xs pr-10 sm:w-full"
+                        onFocus={() => {
+                          if (hasApiKey && !apiKey && !isKeyVisible) {
+                            setApiKey(cachedApiKey || "")
+                          }
+                        }}
+                      />
+                      <div className="absolute right-2 top-1/2 transform -translate-y-1/2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 sm:h-7 sm:w-7 hover:bg-transparent p-0"
+                          onClick={() => setIsKeyVisible(!isKeyVisible)}
+                        >
+                          {isKeyVisible ? <EyeOff className="h-2 w-2 sm:h-3 sm:w-3" /> : <Eye className="h-2 w-2 sm:h-3 sm:w-3" />}
+                        </Button>
+                      </div>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 sm:h-8 sm:h-9 w-7 sm:w-8 sm:w-9 flex-shrink-0"
+                      onClick={handleRemove}
+                      disabled={!hasApiKey}
+                    >
+                      <Trash2 className="h-3 w-3 sm:h-4 sm:h-4 sm:w-4 text-red-500" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 sm:h-8 sm:h-9 w-7 sm:w-8 sm:w-9 flex-shrink-0 border"
+                      onClick={handleSave}
+                      disabled={saving}
+                    >
+                      <Save className="h-3 w-3 sm:h-4 sm:h-4 sm:w-4 text-blue-600" />
+                    </Button>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9 flex-shrink-0"
-                    onClick={handleRemove}
-                    disabled={!hasApiKey}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-500" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9 flex-shrink-0 border"
-                    onClick={handleSave}
-                    disabled={saving}
-                  >
-                    <Save className="h-4 w-4 text-blue-600" />
-                  </Button>
                 </div>
               ) : (
-                <div className="flex items-center justify-center text-xs text-gray-400 bg-gray-50 h-9 rounded-md">
+                <div className="flex items-center justify-center text-xs text-gray-400 bg-gray-50 h-8 sm:h-9 rounded-md">
                   无需配置
                 </div>
               )}
             </div>
 
             {isPaid && (
-              <div className="space-y-2">
-                <Label className="text-xs font-medium text-gray-500">Base URL</Label>
-                <div className="flex items-center gap-2">
+              <div className="space-y-1 sm:space-y-2">
+                <Label className="text-xs font-medium text-gray-500 ml-2 sm:mx-4">Base URL</Label>
+                <div className="flex items-center gap-2 ml-2 sm:mx-4">
                   <Input
                     value={isEditingBaseUrl ? tempBaseUrl : currentBaseUrl}
                     readOnly={!isEditingBaseUrl}
                     onChange={(e) => setTempBaseUrl(e.target.value)}
-                    className={`h-8 text-xs ${!isEditingBaseUrl ? 'bg-gray-50' : ''}`}
+                    className={`h-6 sm:h-7 sm:h-8 text-xs sm:w-full ${!isEditingBaseUrl ? 'bg-gray-50' : ''}`}
                     placeholder="未设置"
                   />
                   {!isEditingBaseUrl ? (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 flex-shrink-0"
+                      className="h-7 sm:h-7 sm:h-8 w-7 sm:w-7 sm:w-8 flex-shrink-0"
                       onClick={handleEditBaseUrl}
                     >
-                      <Edit className="h-3 w-3" />
+                      <Edit className="h-3 w-3 sm:h-3 w-3" />
                     </Button>
                   ) : (
-                    <>
+                    <div className="flex gap-1">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 w-12 text-xs px-1"
+                        className="h-7 sm:h-7 sm:h-8 w-8 sm:w-10 sm:w-12 text-xs px-1"
                         onClick={handleCancelBaseUrl}
                         disabled={saving}
                       >
@@ -376,13 +378,13 @@ function ModelCard({
                       </Button>
                       <Button
                         size="sm"
-                        className="h-8 w-12 text-xs px-1"
+                        className="h-7 sm:h-7 sm:h-8 w-8 sm:w-10 sm:w-12 text-xs px-1"
                         onClick={handleSaveBaseUrl}
                         disabled={saving}
                       >
                         {saving ? "保存中" : "保存"}
                       </Button>
-                    </>
+                    </div>
                   )}
                 </div>
               </div>
@@ -393,11 +395,12 @@ function ModelCard({
 
       <div>
         {isPaid && model.purchaseUrl && (
-          <CardContent className="pt-2">
+          <CardContent className="pt-1 sm:pt-2 px-3 sm:px-0 flex justify-center">
             <a href={model.purchaseUrl} target="_blank" rel="noopener noreferrer">
-                <Button variant="secondary" className="w-full h-9">
-                    <ExternalLink className="w-4 h-4 mr-2" />
-                    前往获取API Key
+                <Button variant="secondary" className="w-32 sm:w-40 h-6 sm:h-8 sm:h-9 text-xs sm:text-sm">
+                    <ExternalLink className="w-2 h-2 sm:w-3 sm:w-4 sm:h-3 sm:h-4 mr-1" />
+                    <span className="hidden sm:inline">前往获取API Key</span>
+                    <span className="sm:hidden">获取</span>
                 </Button>
             </a>
           </CardContent>
@@ -426,22 +429,22 @@ function AddModelCard({
 
   return (
     <Card className={cardClasses} onClick={onOpenDialog}>
-      <div className="flex flex-col items-center justify-center h-full min-h-[320px] py-6">
+      <div className="flex flex-col items-center justify-center h-full min-h-[280px] sm:min-h-[320px] py-4 sm:py-6">
         {/* Plus Icon Circle */}
-        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-50 to-blue-100 group-hover:from-blue-100 group-hover:to-blue-200 flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110">
-          <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-blue-50 to-blue-100 group-hover:from-blue-100 group-hover:to-blue-200 flex items-center justify-center mb-3 sm:mb-4 transition-all duration-300 group-hover:scale-110">
+          <svg className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
         </div>
 
         {/* Text Content */}
         <CardContent className="text-center py-0">
-          <p className="text-lg font-bold text-gray-800 mb-2">新增自定义模型</p>
-          <p className="text-sm text-gray-600">添加任何兼容OpenAI API格式的模型</p>
+          <p className="text-base sm:text-lg font-bold text-gray-800 mb-2">新增自定义模型</p>
+          <p className="text-xs sm:text-sm text-gray-600">添加任何兼容OpenAI API格式的模型</p>
         </CardContent>
 
         {/* Hover Hint */}
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3 sm:pt-4">
           <div className="text-xs text-gray-400 group-hover:text-blue-600 transition-colors duration-300">
             点击添加模型配置
           </div>
@@ -844,20 +847,20 @@ function ModelSettingsContent() {
     <>
       <main className="flex flex-col flex-grow px-[3%] overflow-y-auto">
         <div className="flex-1 py-6 pt-[3%]">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6 sm:mb-8">
           <div className="flex items-center gap-4">
             <div>
-              <h1 className="text-3xl font-bold">模型市场</h1>
-              <p className="text-muted-foreground">探索并配置适合您研究的模型</p>
+              <h1 className="text-2xl sm:text-3xl font-bold">模型市场</h1>
+              <p className="text-sm sm:text-base text-muted-foreground">探索并配置适合您研究的模型</p>
               </div>
             </div>
           </div>
 
           <div className="relative mb-12">
             <div className="absolute left-0 top-1 h-7 w-1 bg-green-500 rounded-full"></div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-800 mb-2 pl-4">提供的模型</h2>
-            <p className="text-sm text-gray-500 mb-6 pl-4">我们提供了一系列高性能的开源模型供您免费使用。</p>
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-800 mb-2 pl-4">提供的模型</h2>
+            <p className="text-xs sm:text-sm text-gray-500 mb-4 sm:mb-6 pl-4">我们提供了一系列高性能的开源模型供您免费使用。</p>
+            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {initialProvidedModels.map(model => (
                 <ModelCard
                   key={model.id}
@@ -869,13 +872,13 @@ function ModelSettingsContent() {
             </div>
           </div>
 
-          <div className="relative mt-12">
+          <div className="relative mt-8 sm:mt-12">
             <div className="absolute left-0 top-1 h-7 w-1 bg-blue-500 rounded-full"></div>
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold tracking-tight text-gray-800 pl-4">付费模型</h2>
-              <p className="text-sm text-gray-500 pl-4">集成行业领先的商业模型，需要您提供自己的API密钥以使用。</p>
+            <div className="mb-4 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-800 pl-4">付费模型</h2>
+              <p className="text-xs sm:text-sm text-gray-500 pl-4">集成行业领先的商业模型，需要您提供自己的API密钥以使用。</p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">
+            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {initialPaidModels.map(model => {
                 const normalize = (val?: string) => (val || "").replace(/\s+/g, "").toLowerCase()
                 const userModel = userModels.find(um =>
@@ -904,11 +907,11 @@ function ModelSettingsContent() {
             const normalize = (val?: string) => (val || "").replace(/\s+/g, "").toLowerCase()
             return normalize(um.model) === normalize(ipm.model) || normalize(um.name) === normalize(ipm.name)
           })).length > 0 && (
-            <div className="relative mt-12">
+            <div className="relative mt-8 sm:mt-12">
               <div className="absolute left-0 top-1 h-7 w-1 bg-purple-500 rounded-full"></div>
-              <h2 className="text-2xl font-bold tracking-tight text-gray-800 mb-2 pl-4">自定义模型</h2>
-              <p className="text-sm text-gray-500 mb-6 pl-4">您添加的自定义模型</p>
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-800 mb-2 pl-4">自定义模型</h2>
+              <p className="text-xs sm:text-sm text-gray-500 mb-4 sm:mb-6 pl-4">您添加的自定义模型</p>
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {userModels.filter(um => um.modelId !== "system_llm" && !initialPaidModels.some(ipm => {
                   const normalize = (val?: string) => (val || "").replace(/\s+/g, "").toLowerCase()
                   return normalize(um.model) === normalize(ipm.model) || normalize(um.name) === normalize(ipm.name)
@@ -940,17 +943,17 @@ function ModelSettingsContent() {
         </div>
 
         {/* 免责声明 */}
-        <div className="mt-16 mb-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+        <div className="mt-12 sm:mt-16 mb-6 sm:mb-8 p-4 sm:p-6 bg-gray-50 rounded-lg border border-gray-200">
           <div className="flex items-start gap-3">
             <div className="flex-shrink-0 mt-1">
-              <svg className="w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
               </svg>
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-medium text-gray-900 mb-3">服务说明与免责声明</h3>
+              <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-2 sm:mb-3">服务说明与免责声明</h3>
 
-              <div className="space-y-3 text-sm text-gray-600">
+              <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-gray-600">
                 <div>
                   <h4 className="font-medium text-gray-900 mb-1">API服务获取方式</h4>
                   <ul className="list-disc list-inside space-y-1 text-gray-600">

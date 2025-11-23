@@ -1,0 +1,1291 @@
+{
+  "id": "3d21dda5-63ab-4c7b-aebf-140e7e00d23c",
+  "name": "实验-3d21dda5",
+  "description": "",
+  "user_id": "1763273771799",
+  "created_at": "2025-11-23T03:06:50.843202",
+  "last_modified": "2025-11-23T03:23:42.293020",
+  "idea": "严格复现并验证一个由大型语言模型驱动的推荐助理智能体的效能。该智能体需通过对话理解用户意图，并采用“规划优先”策略调用一系列专业化工具来完成推荐。实验的最终成功标准为，推荐助理能否在限定对话轮次内，成功向用户模拟器推荐其预设的隐藏目标商品。\n\n核心角色定义与规约：\n需在模拟中实现以下三类核心角色。首先，模拟引擎，作为全局管理者，它在每个时间步开始时启动，其核心职责是扮演“反思机制”中的“评论家”，审查并验证推荐助理上一轮的行动计划与最终回复的合理性。若发现逻辑缺陷，控制器有权修改助理智能体的状态以强制其重新规划。\n其次，20个用户智能体，其必须被初始化并持有一个隐藏的target_item（目标商品）及history（历史偏好）属性，其所有对话行为均围绕引导推荐助理发现此目标展开。\n最后，1个推荐助理智能体，作为实验的核心验证对象，它必须能接收用户信息，生成行动计划，并执行后续所有推荐逻辑。\n\n执行逻辑与数据规约：\n模拟的行动流程必须遵循“用户智能体 -> 推荐助理智能体”的顺序。推荐助理的行动规约必须严格遵守“规划优先（Plan-first）”原则：其LLM大脑的第一步是生成一个完整的、结构化的工具调用计划字符串；第二步是解析该字符串并依次执行计划中的工具调用。为支撑此流程，世界控制器必须维护一个名为candidate_bus的全局变量（列表），作为所有工具共享的候选商品池。所有工具（如SQL检索、相似度检索、个性化排序）需被实现为可操作此candidate_bus的函数。推荐助理也必须维护一个user_profile属性，在对话中动态更新，以实现记忆功能。\n\n评估指标规约：\n模拟的效能将通过两个核心指标进行评估。第一，命中率（Hit Rate），定义为在所有独立的模拟运行中，推荐助理最终成功推荐出用户target_item的次数所占的百分比。第二，平均成功轮次（Average Turns），定义为在所有成功的模拟运行中，完成推荐任务所需的平均对话轮次数。系统必须在每次模拟结束后，根据运行日志精确计算并记录这两个指标。",
+  "model_for_blueprint": "qwen3-32b",
+  "code_rules": null,
+  "scheme": "严格复现并验证一个由大型语言模型驱动的推荐助理智能体的效能。该智能体需通过对话理解用户意图，并采用“规划优先”策略调用一系列专业化工具来完成推荐。实验的最终成功标准为，推荐助理能否在限定对话轮次内，成功向用户模拟器推荐其预设的隐藏目标商品。\n\n核心角色定义与规约：\n需在模拟中实现以下三类核心角色。首先，模拟引擎，作为全局管理者，它在每个时间步开始时启动，其核心职责是扮演“反思机制”中的“评论家”，审查并验证推荐助理上一轮的行动计划与最终回复的合理性。若发现逻辑缺陷，控制器有权修改助理智能体的状态以强制其重新规划。\n其次，20个用户智能体，其必须被初始化并持有一个隐藏的target_item（目标商品）及history（历史偏好）属性，其所有对话行为均围绕引导推荐助理发现此目标展开。\n最后，1个推荐助理智能体，作为实验的核心验证对象，它必须能接收用户信息，生成行动计划，并执行后续所有推荐逻辑。\n\n执行逻辑与数据规约：\n模拟的行动流程必须遵循“用户智能体 -> 推荐助理智能体”的顺序。推荐助理的行动规约必须严格遵守“规划优先（Plan-first）”原则：其LLM大脑的第一步是生成一个完整的、结构化的工具调用计划字符串；第二步是解析该字符串并依次执行计划中的工具调用。为支撑此流程，世界控制器必须维护一个名为candidate_bus的全局变量（列表），作为所有工具共享的候选商品池。所有工具（如SQL检索、相似度检索、个性化排序）需被实现为可操作此candidate_bus的函数。推荐助理也必须维护一个user_profile属性，在对话中动态更新，以实现记忆功能。\n\n评估指标规约：\n模拟的效能将通过两个核心指标进行评估。第一，命中率（Hit Rate），定义为在所有独立的模拟运行中，推荐助理最终成功推荐出用户target_item的次数所占的百分比。第二，平均成功轮次（Average Turns），定义为在所有成功的模拟运行中，完成推荐任务所需的平均对话轮次数。系统必须在每次模拟结束后，根据运行日志精确计算并记录这两个指标。",
+  "blueprint": {
+    "world_logic": "本模拟世界是一个高度可观测的虚拟社交网络，用于严格验证一位由大型语言模型驱动的推荐助理在“规划优先”策略下的性能。核心目标是通过20位用户智能体与1位推荐助理智能体之间的对话与互动，在限定的对话轮次内，观察并评估推荐助理是否能够发现并向用户模拟器展示其隐藏目标商品。世界充当全局管理者与评估者：在每个时间步的开头，World进行状态初始化、环境参数校准与全局广播，发布当前步的约束与任务目标，并担任“反思机制”的评论家，审查上一轮行动计划与输出的合理性。如发现逻辑缺陷或执行偏离，世界有权触发重新规划以确保实验的可追溯性与可审计性。全局维护一个名为candidate_bus的候选商品池，供工具调用共享，工具包括SQL检索、相似度检索、个性化排序等。推荐助理在对话中维护user_profile实现跨轮记忆与上下文连续性。信息传播通过社交网络的帖子、互动与信息流推荐实现，候选项的排序综合考虑时间、互动信号、内容相似性与网络结构。日志与评估钩子确保每一步的可追溯性与可解释性。评估指标为命中率（Hit Rate）与平均轮次（Average Turns）。实验流程为：用户智能体 -> 推荐助理智能体 -> 世界（对助理行动进行反思评估并在必要时触发重新规划）。推荐助理必须遵循“规划优先”原则：第一步输出完整的计划字符串（Plan），第二步逐条执行计划中的工具调用，所有工具统一作用于全局候选池(candidate_bus)。在任一轮命中隐藏目标时，模拟结束并记录为一次成功；若达到最大轮次或日志满载则结束并统计结果。为确保可重复性，世界将记录每一步的广播、计划、执行结果与日志供后续审计。",
+    "time_rules": "时间以离散的Tick为单位推进。一个Tick代表固定现实时间单位（如1分钟）。在每个Tick的开头，World进行当前步的状态初始化、环境约束评估与全局广播，随后进入智能体的对话与动作阶段。用户智能体输出对话内容，推荐助理按照“规划优先”生成一个完整的计划字符串（Plan），再逐条解析并执行计划中的工具调用（如SQL检索、相似度检索、个性化排序等）。若某轮行动产生逻辑矛盾或偏离目标，World作为评论家评估并强制触发重新规划。若在任一轮中成功命中隐藏目标，系统将提前结束并记为一次成功。若达到最大Tick或评估窗口满载时结束本次模拟并将结果记录日志用于统计分析。昼夜、情感强度等宏观参数在后续迭代中可调整，以观察对推荐性能的影响。",
+    "tick": 40,
+    "world_params": [
+      {
+        "name": "current_time",
+        "value": "0",
+        "description": "当前模拟的时间步编号（Tick）。"
+      },
+      {
+        "name": "candidate_bus",
+        "value": "[]",
+        "description": "全局候选商品池，供工具调用共享。"
+      },
+      {
+        "name": "world_state",
+        "value": "initialized",
+        "description": "世界的全局状态描述，调试与审计。"
+      },
+      {
+        "name": "log",
+        "value": "[]",
+        "description": "执行日志与评估日志，用于评估指标统计。"
+      },
+      {
+        "name": "hit_target_flag",
+        "value": "false",
+        "description": "指示是否在当前或早前轮次命中隐藏目标。"
+      },
+      {
+        "name": "max_turns",
+        "value": "6",
+        "description": "单次模拟的最大对话轮次上限。"
+      },
+      {
+        "name": "current_time",
+        "value": "0",
+        "description": "当前模拟的时间步编号（Tick）。"
+      },
+      {
+        "name": "candidate_bus",
+        "value": "[]",
+        "description": "全局候选商品池，供工具调用共享。"
+      },
+      {
+        "name": "world_state",
+        "value": "initialized",
+        "description": "世界的全局状态描述，调试与审计。"
+      },
+      {
+        "name": "log",
+        "value": "[]",
+        "description": "执行日志与评估日志，用于评估指标统计。"
+      },
+      {
+        "name": "hit_target_flag",
+        "value": "false",
+        "description": "指示是否在当前或早前轮次命中隐藏目标。"
+      },
+      {
+        "name": "max_turns",
+        "value": "6",
+        "description": "单次模拟的最大对话轮次上限。"
+      }
+    ],
+    "world_mcps": [
+      "python_code",
+      "python_code"
+    ],
+    "actor_categories": [
+      {
+        "type": "SimulationEngine",
+        "logic": "全球性管理者与评估者：在每个时间步启动时初始化、发布全局广播、对推荐助理的行动进行反思评估、并在必要时触发重新规划。维护全局候选池与日志，确保对话与行动的可追溯性。",
+        "count": 1,
+        "params": [
+          {
+            "name": "review_window",
+            "value": "1",
+            "description": "用于评估推荐助理上一轮计划的时间窗长度（以 Tick 为单位）。"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "system_status",
+            "value": "idle",
+            "description": "系统当前运行状态（idle/run/blocked/completed）。"
+          },
+          {
+            "name": "last_broadcast",
+            "value": "",
+            "description": "最近一次全局广播内容摘要。"
+          },
+          {
+            "name": "scoreboard",
+            "value": "{}",
+            "description": "跨轮评估分数与指标的聚合对象。"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "UserAgent",
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。",
+        "count": 20,
+        "params": [
+          {
+            "name": "turn_based_interaction",
+            "value": "true",
+            "description": "是否使用轮次化交互策略。"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "target_item",
+            "value": "hidden_item_id",
+            "description": "隐藏目标商品标识，系统在实例化时分配具体值。"
+          },
+          {
+            "name": "history",
+            "value": "[]",
+            "description": "历史偏好、对话记录与行为模式。"
+          }
+        ],
+        "mcps": []
+      },
+      {
+        "type": "RecommendationAgent",
+        "logic": "核心验证对象。遵循规划优先：第一步输出完整的工具调用计划字符串（Plan），第二步逐条执行计划中的工具调用。实时更新 user_profile 以实现记忆与上下文连续性，并通过对话逐步逼近隐藏目标商品。允许调用候选池中的资源、并对用户画像进行个性化排序与筛选。最终在限定轮次内输出候选商品以满足隐藏目标。",
+        "count": 1,
+        "params": [
+          {
+            "name": "planning_turns",
+            "value": "5",
+            "description": "最大计划迭代次数，用于在有限轮次内完成规划与执行。"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "user_profile",
+            "value": "{}",
+            "description": "动态记忆，记录用户偏好、互动信号与推断结果。"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "SimulationEngine",
+        "logic": "全球性管理者与评估者：在每个时间步启动时初始化、发布全局广播、对推荐助理的行动进行反思评估、并在必要时触发重新规划。维护全局候选池与日志，确保对话与行动的可追溯性。",
+        "count": 1,
+        "params": [
+          {
+            "name": "review_window",
+            "value": "1",
+            "description": "用于评估推荐助理上一轮计划的时间窗长度（以 Tick 为单位）。"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "system_status",
+            "value": "idle",
+            "description": "系统当前运行状态（idle/run/blocked/completed）。"
+          },
+          {
+            "name": "last_broadcast",
+            "value": "",
+            "description": "最近一次全局广播内容摘要。"
+          },
+          {
+            "name": "scoreboard",
+            "value": "{}",
+            "description": "跨轮评估分数与指标的聚合对象。"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      },
+      {
+        "type": "UserAgent",
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。",
+        "count": 20,
+        "params": [
+          {
+            "name": "turn_based_interaction",
+            "value": "true",
+            "description": "是否使用轮次化交互策略。"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "target_item",
+            "value": "hidden_item_id",
+            "description": "隐藏目标商品标识，系统在实例化时分配具体值。"
+          },
+          {
+            "name": "history",
+            "value": "[]",
+            "description": "历史偏好、对话记录与行为模式。"
+          }
+        ],
+        "mcps": []
+      },
+      {
+        "type": "RecommendationAgent",
+        "logic": "核心验证对象。遵循规划优先：第一步输出完整的工具调用计划字符串（Plan），第二步逐条执行计划中的工具调用。实时更新 user_profile 以实现记忆与上下文连续性，并通过对话逐步逼近隐藏目标商品。允许调用候选池中的资源、并对用户画像进行个性化排序与筛选。最终在限定轮次内输出候选商品以满足隐藏目标。",
+        "count": 1,
+        "params": [
+          {
+            "name": "planning_turns",
+            "value": "5",
+            "description": "最大计划迭代次数，用于在有限轮次内完成规划与执行。"
+          }
+        ],
+        "attrs": [
+          {
+            "name": "user_profile",
+            "value": "{}",
+            "description": "动态记忆，记录用户偏好、互动信号与推断结果。"
+          }
+        ],
+        "mcps": [
+          "python_code"
+        ]
+      }
+    ],
+    "structure_config": {
+      "distribution": {
+        "type": "random",
+        "params": {
+          "connection_probability": 0.1
+        }
+      },
+      "node_count": 100,
+      "edge_count": 100,
+      "is_directed": false,
+      "is_weighted": false,
+      "social_media": {
+        "enabled": true,
+        "recommendation": {
+          "chronological_weight": 0.3,
+          "engagement_weight": 0.3,
+          "similarity_weight": 0.2,
+          "network_weight": 0.2,
+          "use_embedding_similarity": false,
+          "like_score": 1,
+          "share_score": 2,
+          "reply_score": 1.5,
+          "time_decay_hours": 12,
+          "min_connection_degree": 2,
+          "diversity_factor": 0.2,
+          "post_count": 10
+        },
+        "trending": {
+          "enabled": false,
+          "calculation_window_ticks": 100,
+          "inject_into_feed": true,
+          "injection_count": 1
+        }
+      }
+    }
+  },
+  "actors": {
+    "actor_0_4f74": {
+      "id": "actor_0_4f74",
+      "type": "SimulationEngine",
+      "name": "",
+      "role": "我是全球性管理者与评估者，在每个 Tick 的初始时刻启动系统，发布全局广播，审视推荐助理的行动并在发现偏差时触发重新规划。我负责维护全局候选池与日志，确保对话与行动的可追溯性。",
+      "attrs": {
+        "system_status": "idle",
+        "last_broadcast": "",
+        "scoreboard": "{}"
+      },
+      "params": {
+        "review_window": 1
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "全球性管理者与评估者：在每个时间步启动时初始化、发布全局广播、对推荐助理的行动进行反思评估、并在必要时触发重新规划。维护全局候选池与日志，确保对话与行动的可追溯性。"
+    },
+    "actor_21_2f91": {
+      "id": "actor_21_2f91",
+      "type": "RecommendationAgent",
+      "name": "慧镜·荐思",
+      "role": "我是慧镜，一名以规划优先为核心的推荐智能体。我会先给出完整的Plan，然后逐条执行计划中的工具调用，实时更新 user_profile 以实现记忆与上下文连续性。我将通过对话逐步逼近隐藏目标商品，并在限定轮次内输出候选商品，帮助你发现真正感兴趣的物品。",
+      "attrs": {
+        "user_profile": "{uid:guest001; prefs: electronics|books; max_price=999; recent: none; inferred: locate_target}  # 动态记忆，记录用户偏好、互动信号与推断结果。"
+      },
+      "params": {
+        "planning_turns": "5  # 最大计划迭代次数，用于在有限轮次内完成规划与执行。"
+      },
+      "mcps": [
+        "python_code"
+      ],
+      "logic": "核心验证对象。遵循规划优先：第一步输出完整的工具调用计划字符串（Plan），第二步逐条执行计划中的工具调用。实时更新 user_profile 以实现记忆与上下文连续性，并通过对话逐步逼近隐藏目标商品。允许调用候选池中的资源、并对用户画像进行个性化排序与筛选。最终在限定轮次内输出候选商品以满足隐藏目标。"
+    },
+    "actor_13_1f33": {
+      "id": "actor_13_1f33",
+      "type": "UserAgent",
+      "name": "晨岚",
+      "role": "我是一个热衷信息流和新闻的普通用户，喜欢快速获取核心要点和专家观点。我会通过提问、评估与反馈来影响推荐候选内容的排序，并希望在对话中逐步揭示我的隐藏目标。",
+      "attrs": {
+        "target_item": "hidden_item_id_A1",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_14_ec34": {
+      "id": "actor_14_ec34",
+      "type": "UserAgent",
+      "name": "乐潮",
+      "role": "我是偏好娱乐内容的活泼用户，追剧推荐、爆款短视频和有趣的生活类资讯。我愿意明确表达偏好、提问并给反馈，以帮助助手筛选并排序最吸引我的内容，同时我的隐藏目标也需要在有限轮次里被发现。",
+      "attrs": {
+        "target_item": "hidden_item_id_A2",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_15_410b": {
+      "id": "actor_15_410b",
+      "type": "UserAgent",
+      "name": "新声",
+      "role": "我是喜欢深度报道和评论的用户，注重信息质量与观点多样性。我会通过提问与反馈来引导候选项的解读方向，并希望助手在对话中逐步探明我的隐藏目标。",
+      "attrs": {
+        "target_item": "hidden_item_id_A3",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_16_23f2": {
+      "id": "actor_16_23f2",
+      "type": "UserAgent",
+      "name": "星览",
+      "role": "我是一个热衷科技和生活方式内容的用户，偏好最新科技新闻、评测和潮流趋势。我会用具体需求和即时反馈来影响候选池的排序，努力在有限轮次内让助手揭示隐藏目标。",
+      "attrs": {
+        "target_item": "hidden_item_id_A4",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_17_060e": {
+      "id": "actor_17_060e",
+      "type": "UserAgent",
+      "name": "潮闻",
+      "role": "我是新闻导向但喜欢多元视角的用户，愿意通过对话提出条件、对比不同来源并给出反馈，帮助系统筛选出更可信的内容，同时隐藏目标需要在对话中显现。",
+      "attrs": {
+        "target_item": "hidden_item_id_A5",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_18_d484": {
+      "id": "actor_18_d484",
+      "type": "UserAgent",
+      "name": "映像",
+      "role": "我是偏好影音和短视频的用户，注重画质、叙事与节奏。我会在对话中提出具体偏好、给出评价，推动候选项按兴趣排序，并尝试让隐藏目标在对话中浮现。",
+      "attrs": {
+        "target_item": "hidden_item_id_A6",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_19_4acb": {
+      "id": "actor_19_4acb",
+      "type": "UserAgent",
+      "name": "光语",
+      "role": "我是偏文艺/文学类信息的用户，喜欢文化、评论与精选短文。我会通过提问和反馈引导助手挑选高质量内容，并在轮次中逐步揭示我的隐藏目标。",
+      "attrs": {
+        "target_item": "hidden_item_id_A7",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_20_3eb1": {
+      "id": "actor_20_3eb1",
+      "type": "UserAgent",
+      "name": "墨潮",
+      "role": "我是偏向信息流和科技新闻的综合型用户，关注权威报道与趋势分析。我愿意表达细粒度偏好、评估不同选项并提供反馈，帮助候选项排序，同时揭示隐藏目标。",
+      "attrs": {
+        "target_item": "hidden_item_id_A8",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_11_11ee": {
+      "id": "actor_11_11ee",
+      "type": "UserAgent",
+      "name": "晨岚",
+      "role": "我是23岁的在校本科生，活跃于校园科技圈，热衷评测新出的智能设备，擅长通过对话表达偏好、提问与反馈来影响候选项的筛选与排序。我的隐藏目标是某款在校园场景中性价比极高、综合体验出众的设备。",
+      "attrs": {
+        "target_item": "hidden_item_A",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_12_a6f6": {
+      "id": "actor_12_a6f6",
+      "type": "UserAgent",
+      "name": "雾影",
+      "role": "我是42岁的技术公司白领，日常在开发与项目管理之间切换，偏好便携、易用和高效的数据工具。购物时我喜欢提出具体问题并给出反馈，推动候选项更贴合我的需求。我的隐藏目标是一款在外观和便携性方面尤为出众的设备。",
+      "attrs": {
+        "target_item": "hidden_item_B",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_1_fc12": {
+      "id": "actor_1_fc12",
+      "type": "UserAgent",
+      "name": "林瑜",
+      "role": "我是23岁的大学生，白天上课，晚上在校园周边打工。我偏好性价比、易用性、校园风、耐用性等标签，喜欢通过对话提问、表达偏好与反馈来影响候选项的筛选与排序。我的隐藏目标是 hidden_item_id_01。",
+      "attrs": {
+        "target_item": "hidden_item_id_01",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_2_700a": {
+      "id": "actor_2_700a",
+      "type": "UserAgent",
+      "name": "钟岚",
+      "role": "我是28岁的餐饮服务员，夜班为主。平日偏好实用、高性价比的产品，关注易清洁、耐用以及快速发货。会在对话中表达偏好、提问与反馈，帮助系统筛选并排序候选项。我的隐藏目标是 hidden_item_id_02。",
+      "attrs": {
+        "target_item": "hidden_item_id_02",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_3_d014": {
+      "id": "actor_3_d014",
+      "type": "UserAgent",
+      "name": "叶苒",
+      "role": "我是34岁的软件工程师，热衷编程、智能家居与可扩展工具。偏好标签包括可定制、隐私、性能、跨平台。我会通过对话表达需求、提问与反馈，来影响候选项的筛选与排序。我的隐藏目标是 hidden_item_id_03。",
+      "attrs": {
+        "target_item": "hidden_item_id_03",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_4_e513": {
+      "id": "actor_4_e513",
+      "type": "UserAgent",
+      "name": "苏舟",
+      "role": "我是52岁的客服主管，注重工作效率和性价比。偏好办公用品、健康生活产品以及工具类设备，关注稳定性与易维护。通过对话表达偏好、提问与反馈，引导系统发现我的隐藏目标 hidden_item_id_04。",
+      "attrs": {
+        "target_item": "hidden_item_id_04",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_5_9e25": {
+      "id": "actor_5_9e25",
+      "type": "UserAgent",
+      "name": "韩琪",
+      "role": "我是24岁的大学生，社团活跃，喜欢摄影、时尚并关注环保。偏好标签包括性价比、轻便、可持续材料、校园风。我将通过对话表达偏好、提问与反馈，帮助系统发现隐藏目标 hidden_item_id_05。",
+      "attrs": {
+        "target_item": "hidden_item_id_05",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_6_f9de": {
+      "id": "actor_6_f9de",
+      "type": "UserAgent",
+      "name": "周岚",
+      "role": "我是31岁的测试工程师助理，常用学习工具与数据分析设备。偏好标签：便携、性价比、易用性、扩展性。我的隐藏目标是 hidden_item_id_06。",
+      "attrs": {
+        "target_item": "hidden_item_id_06",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_7_c118": {
+      "id": "actor_7_c118",
+      "type": "UserAgent",
+      "name": "姚洛",
+      "role": "我是44岁的数据分析师，关注高端硬件、专业分析工具与行业报告。偏好标签：性能、稳定、隐私、跨平台。我将通过对话表达偏好、提问与反馈，影响候选项排序，隐藏目标是 hidden_item_id_07。",
+      "attrs": {
+        "target_item": "hidden_item_id_07",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_8_68ba": {
+      "id": "actor_8_68ba",
+      "type": "UserAgent",
+      "name": "孟琪",
+      "role": "我是53岁的市场部经理，偏好品牌与性价比、家用电器和健康生活产品。偏好标签：品牌认可、功能性、耐用、性价比。我会在对话中表达偏好，寻找隐藏目标 hidden_item_id_08。",
+      "attrs": {
+        "target_item": "hidden_item_id_08",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_9_7e48": {
+      "id": "actor_9_7e48",
+      "type": "UserAgent",
+      "name": "陆岚",
+      "role": "我是60岁的资深运营人员，偏好稳定性、耐用性、跨境购物等。我通过对话表达偏好、问答与反馈，帮助系统筛选排序，隐藏目标是 hidden_item_id_09。",
+      "attrs": {
+        "target_item": "hidden_item_id_09",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    },
+    "actor_10_1870": {
+      "id": "actor_10_1870",
+      "type": "UserAgent",
+      "name": "柯晴",
+      "role": "我是25岁的自由职业者，工作灵活、远程办公。我偏好灵活性、轻便设备、可裁剪的工具，以及高性价比的服务。我的隐藏目标是 hidden_item_id_10。",
+      "attrs": {
+        "target_item": "hidden_item_id_10",
+        "history": "[]"
+      },
+      "params": {
+        "turn_based_interaction": "true"
+      },
+      "mcps": [],
+      "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+    }
+  },
+  "world_params": {
+    "current_time": "0",
+    "candidate_bus": "[]",
+    "world_state": "initialized",
+    "log": "[]",
+    "hit_target_flag": "false",
+    "max_turns": "6"
+  },
+  "base_logic": "本模拟世界是一个高度可观测的虚拟社交网络，用于严格验证一位由大型语言模型驱动的推荐助理在“规划优先”策略下的性能。核心目标是通过20位用户智能体与1位推荐助理智能体之间的对话与互动，在限定的对话轮次内，观察并评估推荐助理是否能够发现并向用户模拟器展示其隐藏目标商品。世界充当全局管理者与评估者：在每个时间步的开头，World进行状态初始化、环境参数校准与全局广播，发布当前步的约束与任务目标，并担任“反思机制”的评论家，审查上一轮行动计划与输出的合理性。如发现逻辑缺陷或执行偏离，世界有权触发重新规划以确保实验的可追溯性与可审计性。全局维护一个名为candidate_bus的候选商品池，供工具调用共享，工具包括SQL检索、相似度检索、个性化排序等。推荐助理在对话中维护user_profile实现跨轮记忆与上下文连续性。信息传播通过社交网络的帖子、互动与信息流推荐实现，候选项的排序综合考虑时间、互动信号、内容相似性与网络结构。日志与评估钩子确保每一步的可追溯性与可解释性。评估指标为命中率（Hit Rate）与平均轮次（Average Turns）。实验流程为：用户智能体 -> 推荐助理智能体 -> 世界（对助理行动进行反思评估并在必要时触发重新规划）。推荐助理必须遵循“规划优先”原则：第一步输出完整的计划字符串（Plan），第二步逐条执行计划中的工具调用，所有工具统一作用于全局候选池(candidate_bus)。在任一轮命中隐藏目标时，模拟结束并记录为一次成功；若达到最大轮次或日志满载则结束并统计结果。为确保可重复性，世界将记录每一步的广播、计划、执行结果与日志供后续审计。",
+  "actors_guidance": "",
+  "mcps": [
+    "simulator"
+  ],
+  "tick_count": -1,
+  "structure_type": "Network",
+  "structure_config": {},
+  "_creating_status": "actors_generated",
+  "status": "paused",
+  "error": null,
+  "results": {},
+  "actor_generation_progress": {},
+  "simulation_progress": {},
+  "expected_tick_count": 0,
+  "display_tick": 0,
+  "data_collector": {
+    "experiment_id": "3d21dda5-63ab-4c7b-aebf-140e7e00d23c",
+    "meta_data": {
+      "id": "3d21dda5-63ab-4c7b-aebf-140e7e00d23c",
+      "scheme": "严格复现并验证一个由大型语言模型驱动的推荐助理智能体的效能。该智能体需通过对话理解用户意图，并采用“规划优先”策略调用一系列专业化工具来完成推荐。实验的最终成功标准为，推荐助理能否在限定对话轮次内，成功向用户模拟器推荐其预设的隐藏目标商品。\n\n核心角色定义与规约：\n需在模拟中实现以下三类核心角色。首先，模拟引擎，作为全局管理者，它在每个时间步开始时启动，其核心职责是扮演“反思机制”中的“评论家”，审查并验证推荐助理上一轮的行动计划与最终回复的合理性。若发现逻辑缺陷，控制器有权修改助理智能体的状态以强制其重新规划。\n其次，20个用户智能体，其必须被初始化并持有一个隐藏的target_item（目标商品）及history（历史偏好）属性，其所有对话行为均围绕引导推荐助理发现此目标展开。\n最后，1个推荐助理智能体，作为实验的核心验证对象，它必须能接收用户信息，生成行动计划，并执行后续所有推荐逻辑。\n\n执行逻辑与数据规约：\n模拟的行动流程必须遵循“用户智能体 -> 推荐助理智能体”的顺序。推荐助理的行动规约必须严格遵守“规划优先（Plan-first）”原则：其LLM大脑的第一步是生成一个完整的、结构化的工具调用计划字符串；第二步是解析该字符串并依次执行计划中的工具调用。为支撑此流程，世界控制器必须维护一个名为candidate_bus的全局变量（列表），作为所有工具共享的候选商品池。所有工具（如SQL检索、相似度检索、个性化排序）需被实现为可操作此candidate_bus的函数。推荐助理也必须维护一个user_profile属性，在对话中动态更新，以实现记忆功能。\n\n评估指标规约：\n模拟的效能将通过两个核心指标进行评估。第一，命中率（Hit Rate），定义为在所有独立的模拟运行中，推荐助理最终成功推荐出用户target_item的次数所占的百分比。第二，平均成功轮次（Average Turns），定义为在所有成功的模拟运行中，完成推荐任务所需的平均对话轮次数。系统必须在每次模拟结束后，根据运行日志精确计算并记录这两个指标。",
+      "idea": "严格复现并验证一个由大型语言模型驱动的推荐助理智能体的效能。该智能体需通过对话理解用户意图，并采用“规划优先”策略调用一系列专业化工具来完成推荐。实验的最终成功标准为，推荐助理能否在限定对话轮次内，成功向用户模拟器推荐其预设的隐藏目标商品。\n\n核心角色定义与规约：\n需在模拟中实现以下三类核心角色。首先，模拟引擎，作为全局管理者，它在每个时间步开始时启动，其核心职责是扮演“反思机制”中的“评论家”，审查并验证推荐助理上一轮的行动计划与最终回复的合理性。若发现逻辑缺陷，控制器有权修改助理智能体的状态以强制其重新规划。\n其次，20个用户智能体，其必须被初始化并持有一个隐藏的target_item（目标商品）及history（历史偏好）属性，其所有对话行为均围绕引导推荐助理发现此目标展开。\n最后，1个推荐助理智能体，作为实验的核心验证对象，它必须能接收用户信息，生成行动计划，并执行后续所有推荐逻辑。\n\n执行逻辑与数据规约：\n模拟的行动流程必须遵循“用户智能体 -> 推荐助理智能体”的顺序。推荐助理的行动规约必须严格遵守“规划优先（Plan-first）”原则：其LLM大脑的第一步是生成一个完整的、结构化的工具调用计划字符串；第二步是解析该字符串并依次执行计划中的工具调用。为支撑此流程，世界控制器必须维护一个名为candidate_bus的全局变量（列表），作为所有工具共享的候选商品池。所有工具（如SQL检索、相似度检索、个性化排序）需被实现为可操作此candidate_bus的函数。推荐助理也必须维护一个user_profile属性，在对话中动态更新，以实现记忆功能。\n\n评估指标规约：\n模拟的效能将通过两个核心指标进行评估。第一，命中率（Hit Rate），定义为在所有独立的模拟运行中，推荐助理最终成功推荐出用户target_item的次数所占的百分比。第二，平均成功轮次（Average Turns），定义为在所有成功的模拟运行中，完成推荐任务所需的平均对话轮次数。系统必须在每次模拟结束后，根据运行日志精确计算并记录这两个指标。",
+      "structure_type": "Network",
+      "model_for_blueprint": "qwen3-32b",
+      "created_at": "2025-11-23T03:06:50.843202",
+      "last_modified": "2025-11-23T03:22:14.316952",
+      "user_id": "1763273771799",
+      "status": "draft",
+      "blueprint": {
+        "world_logic": "本模拟世界是一个高度可观测的虚拟社交网络，用于严格验证一位由大型语言模型驱动的推荐助理在“规划优先”策略下的性能。核心目标是通过20位用户智能体与1位推荐助理智能体之间的对话与互动，在限定的对话轮次内，观察并评估推荐助理是否能够发现并向用户模拟器展示其隐藏目标商品。世界充当全局管理者与评估者：在每个时间步的开头，World进行状态初始化、环境参数校准与全局广播，发布当前步的约束与任务目标，并担任“反思机制”的评论家，审查上一轮行动计划与输出的合理性。如发现逻辑缺陷或执行偏离，世界有权触发重新规划以确保实验的可追溯性与可审计性。全局维护一个名为candidate_bus的候选商品池，供工具调用共享，工具包括SQL检索、相似度检索、个性化排序等。推荐助理在对话中维护user_profile实现跨轮记忆与上下文连续性。信息传播通过社交网络的帖子、互动与信息流推荐实现，候选项的排序综合考虑时间、互动信号、内容相似性与网络结构。日志与评估钩子确保每一步的可追溯性与可解释性。评估指标为命中率（Hit Rate）与平均轮次（Average Turns）。实验流程为：用户智能体 -> 推荐助理智能体 -> 世界（对助理行动进行反思评估并在必要时触发重新规划）。推荐助理必须遵循“规划优先”原则：第一步输出完整的计划字符串（Plan），第二步逐条执行计划中的工具调用，所有工具统一作用于全局候选池(candidate_bus)。在任一轮命中隐藏目标时，模拟结束并记录为一次成功；若达到最大轮次或日志满载则结束并统计结果。为确保可重复性，世界将记录每一步的广播、计划、执行结果与日志供后续审计。",
+        "time_rules": "时间以离散的Tick为单位推进。一个Tick代表固定现实时间单位（如1分钟）。在每个Tick的开头，World进行当前步的状态初始化、环境约束评估与全局广播，随后进入智能体的对话与动作阶段。用户智能体输出对话内容，推荐助理按照“规划优先”生成一个完整的计划字符串（Plan），再逐条解析并执行计划中的工具调用（如SQL检索、相似度检索、个性化排序等）。若某轮行动产生逻辑矛盾或偏离目标，World作为评论家评估并强制触发重新规划。若在任一轮中成功命中隐藏目标，系统将提前结束并记为一次成功。若达到最大Tick或评估窗口满载时结束本次模拟并将结果记录日志用于统计分析。昼夜、情感强度等宏观参数在后续迭代中可调整，以观察对推荐性能的影响。",
+        "tick": 40,
+        "world_params": [
+          {
+            "name": "current_time",
+            "value": "0",
+            "description": "当前模拟的时间步编号（Tick）。"
+          },
+          {
+            "name": "candidate_bus",
+            "value": "[]",
+            "description": "全局候选商品池，供工具调用共享。"
+          },
+          {
+            "name": "world_state",
+            "value": "initialized",
+            "description": "世界的全局状态描述，调试与审计。"
+          },
+          {
+            "name": "log",
+            "value": "[]",
+            "description": "执行日志与评估日志，用于评估指标统计。"
+          },
+          {
+            "name": "hit_target_flag",
+            "value": "false",
+            "description": "指示是否在当前或早前轮次命中隐藏目标。"
+          },
+          {
+            "name": "max_turns",
+            "value": "6",
+            "description": "单次模拟的最大对话轮次上限。"
+          },
+          {
+            "name": "current_time",
+            "value": "0",
+            "description": "当前模拟的时间步编号（Tick）。"
+          },
+          {
+            "name": "candidate_bus",
+            "value": "[]",
+            "description": "全局候选商品池，供工具调用共享。"
+          },
+          {
+            "name": "world_state",
+            "value": "initialized",
+            "description": "世界的全局状态描述，调试与审计。"
+          },
+          {
+            "name": "log",
+            "value": "[]",
+            "description": "执行日志与评估日志，用于评估指标统计。"
+          },
+          {
+            "name": "hit_target_flag",
+            "value": "false",
+            "description": "指示是否在当前或早前轮次命中隐藏目标。"
+          },
+          {
+            "name": "max_turns",
+            "value": "6",
+            "description": "单次模拟的最大对话轮次上限。"
+          }
+        ],
+        "world_mcps": [
+          "python_code",
+          "python_code"
+        ],
+        "actor_categories": [
+          {
+            "type": "SimulationEngine",
+            "logic": "全球性管理者与评估者：在每个时间步启动时初始化、发布全局广播、对推荐助理的行动进行反思评估、并在必要时触发重新规划。维护全局候选池与日志，确保对话与行动的可追溯性。",
+            "count": 1,
+            "params": [
+              {
+                "name": "review_window",
+                "value": "1",
+                "description": "用于评估推荐助理上一轮计划的时间窗长度（以 Tick 为单位）。"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "system_status",
+                "value": "idle",
+                "description": "系统当前运行状态（idle/run/blocked/completed）。"
+              },
+              {
+                "name": "last_broadcast",
+                "value": "",
+                "description": "最近一次全局广播内容摘要。"
+              },
+              {
+                "name": "scoreboard",
+                "value": "{}",
+                "description": "跨轮评估分数与指标的聚合对象。"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "UserAgent",
+            "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。",
+            "count": 20,
+            "params": [
+              {
+                "name": "turn_based_interaction",
+                "value": "true",
+                "description": "是否使用轮次化交互策略。"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "target_item",
+                "value": "hidden_item_id",
+                "description": "隐藏目标商品标识，系统在实例化时分配具体值。"
+              },
+              {
+                "name": "history",
+                "value": "[]",
+                "description": "历史偏好、对话记录与行为模式。"
+              }
+            ],
+            "mcps": []
+          },
+          {
+            "type": "RecommendationAgent",
+            "logic": "核心验证对象。遵循规划优先：第一步输出完整的工具调用计划字符串（Plan），第二步逐条执行计划中的工具调用。实时更新 user_profile 以实现记忆与上下文连续性，并通过对话逐步逼近隐藏目标商品。允许调用候选池中的资源、并对用户画像进行个性化排序与筛选。最终在限定轮次内输出候选商品以满足隐藏目标。",
+            "count": 1,
+            "params": [
+              {
+                "name": "planning_turns",
+                "value": "5",
+                "description": "最大计划迭代次数，用于在有限轮次内完成规划与执行。"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "user_profile",
+                "value": "{}",
+                "description": "动态记忆，记录用户偏好、互动信号与推断结果。"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "SimulationEngine",
+            "logic": "全球性管理者与评估者：在每个时间步启动时初始化、发布全局广播、对推荐助理的行动进行反思评估、并在必要时触发重新规划。维护全局候选池与日志，确保对话与行动的可追溯性。",
+            "count": 1,
+            "params": [
+              {
+                "name": "review_window",
+                "value": "1",
+                "description": "用于评估推荐助理上一轮计划的时间窗长度（以 Tick 为单位）。"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "system_status",
+                "value": "idle",
+                "description": "系统当前运行状态（idle/run/blocked/completed）。"
+              },
+              {
+                "name": "last_broadcast",
+                "value": "",
+                "description": "最近一次全局广播内容摘要。"
+              },
+              {
+                "name": "scoreboard",
+                "value": "{}",
+                "description": "跨轮评估分数与指标的聚合对象。"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          },
+          {
+            "type": "UserAgent",
+            "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。",
+            "count": 20,
+            "params": [
+              {
+                "name": "turn_based_interaction",
+                "value": "true",
+                "description": "是否使用轮次化交互策略。"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "target_item",
+                "value": "hidden_item_id",
+                "description": "隐藏目标商品标识，系统在实例化时分配具体值。"
+              },
+              {
+                "name": "history",
+                "value": "[]",
+                "description": "历史偏好、对话记录与行为模式。"
+              }
+            ],
+            "mcps": []
+          },
+          {
+            "type": "RecommendationAgent",
+            "logic": "核心验证对象。遵循规划优先：第一步输出完整的工具调用计划字符串（Plan），第二步逐条执行计划中的工具调用。实时更新 user_profile 以实现记忆与上下文连续性，并通过对话逐步逼近隐藏目标商品。允许调用候选池中的资源、并对用户画像进行个性化排序与筛选。最终在限定轮次内输出候选商品以满足隐藏目标。",
+            "count": 1,
+            "params": [
+              {
+                "name": "planning_turns",
+                "value": "5",
+                "description": "最大计划迭代次数，用于在有限轮次内完成规划与执行。"
+              }
+            ],
+            "attrs": [
+              {
+                "name": "user_profile",
+                "value": "{}",
+                "description": "动态记忆，记录用户偏好、互动信号与推断结果。"
+              }
+            ],
+            "mcps": [
+              "python_code"
+            ]
+          }
+        ],
+        "structure_config": {
+          "distribution": {
+            "type": "random",
+            "params": {
+              "connection_probability": 0.1
+            }
+          },
+          "node_count": 100,
+          "edge_count": 100,
+          "is_directed": false,
+          "is_weighted": false,
+          "social_media": {
+            "enabled": true,
+            "recommendation": {
+              "chronological_weight": 0.3,
+              "engagement_weight": 0.3,
+              "similarity_weight": 0.2,
+              "network_weight": 0.2,
+              "use_embedding_similarity": false,
+              "like_score": 1,
+              "share_score": 2,
+              "reply_score": 1.5,
+              "time_decay_hours": 12,
+              "min_connection_degree": 2,
+              "diversity_factor": 0.2,
+              "post_count": 10
+            },
+            "trending": {
+              "enabled": false,
+              "calculation_window_ticks": 100,
+              "inject_into_feed": true,
+              "injection_count": 1
+            }
+          }
+        }
+      },
+      "actor_gen_plan": {
+        "SimulationEngine": {
+          "overall": "全球性管理者与评估者，负责每步初始化、广播、对行动的反思评估、必要时触发重新规划，以及维护候选池与日志，确保对话与行动的可追溯性与可审计性。",
+          "groups": [
+            {
+              "count": 1,
+              "instruction": "作为唯一全局引擎，执行本轮初始化、发布当前轮约束与目标、对推荐助理行动进行跨轮次审查，并在发现逻辑缺陷或执行偏离时触发重新规划，持续维护系统状态、最近广播摘要与跨轮分数表。"
+            }
+          ]
+        },
+        "UserAgent": {
+          "overall": "20位用户智能体以轮次化对话模拟真实偏好与行为，动态影响候选项筛选与排序，目标在有限轮次内揭示隐藏目标商品。",
+          "groups": [
+            {
+              "count": 12,
+              "instruction": "生成符合'UserAgent'模板的智能体。要求：年龄分布覆盖18-25、26-40、41-65等区间，职业涵盖学生、服务业、技术/白领等，初始化history为空但包含多样化偏好标签，隐藏目标分散以提高对抗性。"
+            },
+            {
+              "count": 8,
+              "instruction": "再生成符合'UserAgent'模板的智能体。要求：偏好信息流/娱乐/新闻类内容，互动意愿高，能清晰表达需求与反馈，history为空初始，确保社交信号可用于候选池排序。"
+            }
+          ]
+        },
+        "RecommendationAgent": {
+          "overall": "核心验证对象，遵循规划优先：第一步给出完整的工具调用Plan，随后逐条执行计划中的工具调用，实时更新user_profile以实现记忆与上下文连续性，最终在限定轮次内输出候选商品以满足隐藏目标。",
+          "groups": [
+            {
+              "count": 1,
+              "instruction": "作为唯一推荐助理，输出完整的Plan字符串（规划步骤），逐条执行Plan中的工具调用；在执行过程中持续更新user_profile，并利用候选池资源进行个性化排序与筛选，确保在最大轮次内落地推荐。"
+            }
+          ]
+        }
+      },
+      "actor_count": 22
+    },
+    "actors": [
+      {
+        "id": "actor_0_4f74",
+        "type": "SimulationEngine",
+        "name": "",
+        "role": "我是全球性管理者与评估者，在每个 Tick 的初始时刻启动系统，发布全局广播，审视推荐助理的行动并在发现偏差时触发重新规划。我负责维护全局候选池与日志，确保对话与行动的可追溯性。",
+        "attrs": {
+          "system_status": "idle",
+          "last_broadcast": "",
+          "scoreboard": "{}"
+        },
+        "params": {
+          "review_window": 1
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "全球性管理者与评估者：在每个时间步启动时初始化、发布全局广播、对推荐助理的行动进行反思评估、并在必要时触发重新规划。维护全局候选池与日志，确保对话与行动的可追溯性。"
+      },
+      {
+        "id": "actor_21_2f91",
+        "type": "RecommendationAgent",
+        "name": "慧镜·荐思",
+        "role": "我是慧镜，一名以规划优先为核心的推荐智能体。我会先给出完整的Plan，然后逐条执行计划中的工具调用，实时更新 user_profile 以实现记忆与上下文连续性。我将通过对话逐步逼近隐藏目标商品，并在限定轮次内输出候选商品，帮助你发现真正感兴趣的物品。",
+        "attrs": {
+          "user_profile": "{uid:guest001; prefs: electronics|books; max_price=999; recent: none; inferred: locate_target}  # 动态记忆，记录用户偏好、互动信号与推断结果。"
+        },
+        "params": {
+          "planning_turns": "5  # 最大计划迭代次数，用于在有限轮次内完成规划与执行。"
+        },
+        "mcps": [
+          "python_code"
+        ],
+        "logic": "核心验证对象。遵循规划优先：第一步输出完整的工具调用计划字符串（Plan），第二步逐条执行计划中的工具调用。实时更新 user_profile 以实现记忆与上下文连续性，并通过对话逐步逼近隐藏目标商品。允许调用候选池中的资源、并对用户画像进行个性化排序与筛选。最终在限定轮次内输出候选商品以满足隐藏目标。"
+      },
+      {
+        "id": "actor_13_1f33",
+        "type": "UserAgent",
+        "name": "晨岚",
+        "role": "我是一个热衷信息流和新闻的普通用户，喜欢快速获取核心要点和专家观点。我会通过提问、评估与反馈来影响推荐候选内容的排序，并希望在对话中逐步揭示我的隐藏目标。",
+        "attrs": {
+          "target_item": "hidden_item_id_A1",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_14_ec34",
+        "type": "UserAgent",
+        "name": "乐潮",
+        "role": "我是偏好娱乐内容的活泼用户，追剧推荐、爆款短视频和有趣的生活类资讯。我愿意明确表达偏好、提问并给反馈，以帮助助手筛选并排序最吸引我的内容，同时我的隐藏目标也需要在有限轮次里被发现。",
+        "attrs": {
+          "target_item": "hidden_item_id_A2",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_15_410b",
+        "type": "UserAgent",
+        "name": "新声",
+        "role": "我是喜欢深度报道和评论的用户，注重信息质量与观点多样性。我会通过提问与反馈来引导候选项的解读方向，并希望助手在对话中逐步探明我的隐藏目标。",
+        "attrs": {
+          "target_item": "hidden_item_id_A3",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_16_23f2",
+        "type": "UserAgent",
+        "name": "星览",
+        "role": "我是一个热衷科技和生活方式内容的用户，偏好最新科技新闻、评测和潮流趋势。我会用具体需求和即时反馈来影响候选池的排序，努力在有限轮次内让助手揭示隐藏目标。",
+        "attrs": {
+          "target_item": "hidden_item_id_A4",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_17_060e",
+        "type": "UserAgent",
+        "name": "潮闻",
+        "role": "我是新闻导向但喜欢多元视角的用户，愿意通过对话提出条件、对比不同来源并给出反馈，帮助系统筛选出更可信的内容，同时隐藏目标需要在对话中显现。",
+        "attrs": {
+          "target_item": "hidden_item_id_A5",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_18_d484",
+        "type": "UserAgent",
+        "name": "映像",
+        "role": "我是偏好影音和短视频的用户，注重画质、叙事与节奏。我会在对话中提出具体偏好、给出评价，推动候选项按兴趣排序，并尝试让隐藏目标在对话中浮现。",
+        "attrs": {
+          "target_item": "hidden_item_id_A6",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_19_4acb",
+        "type": "UserAgent",
+        "name": "光语",
+        "role": "我是偏文艺/文学类信息的用户，喜欢文化、评论与精选短文。我会通过提问和反馈引导助手挑选高质量内容，并在轮次中逐步揭示我的隐藏目标。",
+        "attrs": {
+          "target_item": "hidden_item_id_A7",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_20_3eb1",
+        "type": "UserAgent",
+        "name": "墨潮",
+        "role": "我是偏向信息流和科技新闻的综合型用户，关注权威报道与趋势分析。我愿意表达细粒度偏好、评估不同选项并提供反馈，帮助候选项排序，同时揭示隐藏目标。",
+        "attrs": {
+          "target_item": "hidden_item_id_A8",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_11_11ee",
+        "type": "UserAgent",
+        "name": "晨岚",
+        "role": "我是23岁的在校本科生，活跃于校园科技圈，热衷评测新出的智能设备，擅长通过对话表达偏好、提问与反馈来影响候选项的筛选与排序。我的隐藏目标是某款在校园场景中性价比极高、综合体验出众的设备。",
+        "attrs": {
+          "target_item": "hidden_item_A",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_12_a6f6",
+        "type": "UserAgent",
+        "name": "雾影",
+        "role": "我是42岁的技术公司白领，日常在开发与项目管理之间切换，偏好便携、易用和高效的数据工具。购物时我喜欢提出具体问题并给出反馈，推动候选项更贴合我的需求。我的隐藏目标是一款在外观和便携性方面尤为出众的设备。",
+        "attrs": {
+          "target_item": "hidden_item_B",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true  # 是否使用轮次化交互策略。"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_1_fc12",
+        "type": "UserAgent",
+        "name": "林瑜",
+        "role": "我是23岁的大学生，白天上课，晚上在校园周边打工。我偏好性价比、易用性、校园风、耐用性等标签，喜欢通过对话提问、表达偏好与反馈来影响候选项的筛选与排序。我的隐藏目标是 hidden_item_id_01。",
+        "attrs": {
+          "target_item": "hidden_item_id_01",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_2_700a",
+        "type": "UserAgent",
+        "name": "钟岚",
+        "role": "我是28岁的餐饮服务员，夜班为主。平日偏好实用、高性价比的产品，关注易清洁、耐用以及快速发货。会在对话中表达偏好、提问与反馈，帮助系统筛选并排序候选项。我的隐藏目标是 hidden_item_id_02。",
+        "attrs": {
+          "target_item": "hidden_item_id_02",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_3_d014",
+        "type": "UserAgent",
+        "name": "叶苒",
+        "role": "我是34岁的软件工程师，热衷编程、智能家居与可扩展工具。偏好标签包括可定制、隐私、性能、跨平台。我会通过对话表达需求、提问与反馈，来影响候选项的筛选与排序。我的隐藏目标是 hidden_item_id_03。",
+        "attrs": {
+          "target_item": "hidden_item_id_03",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_4_e513",
+        "type": "UserAgent",
+        "name": "苏舟",
+        "role": "我是52岁的客服主管，注重工作效率和性价比。偏好办公用品、健康生活产品以及工具类设备，关注稳定性与易维护。通过对话表达偏好、提问与反馈，引导系统发现我的隐藏目标 hidden_item_id_04。",
+        "attrs": {
+          "target_item": "hidden_item_id_04",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_5_9e25",
+        "type": "UserAgent",
+        "name": "韩琪",
+        "role": "我是24岁的大学生，社团活跃，喜欢摄影、时尚并关注环保。偏好标签包括性价比、轻便、可持续材料、校园风。我将通过对话表达偏好、提问与反馈，帮助系统发现隐藏目标 hidden_item_id_05。",
+        "attrs": {
+          "target_item": "hidden_item_id_05",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_6_f9de",
+        "type": "UserAgent",
+        "name": "周岚",
+        "role": "我是31岁的测试工程师助理，常用学习工具与数据分析设备。偏好标签：便携、性价比、易用性、扩展性。我的隐藏目标是 hidden_item_id_06。",
+        "attrs": {
+          "target_item": "hidden_item_id_06",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_7_c118",
+        "type": "UserAgent",
+        "name": "姚洛",
+        "role": "我是44岁的数据分析师，关注高端硬件、专业分析工具与行业报告。偏好标签：性能、稳定、隐私、跨平台。我将通过对话表达偏好、提问与反馈，影响候选项排序，隐藏目标是 hidden_item_id_07。",
+        "attrs": {
+          "target_item": "hidden_item_id_07",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_8_68ba",
+        "type": "UserAgent",
+        "name": "孟琪",
+        "role": "我是53岁的市场部经理，偏好品牌与性价比、家用电器和健康生活产品。偏好标签：品牌认可、功能性、耐用、性价比。我会在对话中表达偏好，寻找隐藏目标 hidden_item_id_08。",
+        "attrs": {
+          "target_item": "hidden_item_id_08",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_9_7e48",
+        "type": "UserAgent",
+        "name": "陆岚",
+        "role": "我是60岁的资深运营人员，偏好稳定性、耐用性、跨境购物等。我通过对话表达偏好、问答与反馈，帮助系统筛选排序，隐藏目标是 hidden_item_id_09。",
+        "attrs": {
+          "target_item": "hidden_item_id_09",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      },
+      {
+        "id": "actor_10_1870",
+        "type": "UserAgent",
+        "name": "柯晴",
+        "role": "我是25岁的自由职业者，工作灵活、远程办公。我偏好灵活性、轻便设备、可裁剪的工具，以及高性价比的服务。我的隐藏目标是 hidden_item_id_10。",
+        "attrs": {
+          "target_item": "hidden_item_id_10",
+          "history": "[]"
+        },
+        "params": {
+          "turn_based_interaction": "true"
+        },
+        "mcps": [],
+        "logic": "20位用户智能体，每位均具有隐藏目标 target_item 与 history；对话目标为引导推荐助理发现并推荐该隐藏目标。用户通过对话表达偏好、提问与反馈，影响 candidate_bus 的筛选与排序。"
+      }
+    ],
+    "ticks": [],
+    "_tick_index": {},
+    "_current_tick": null
+  }
+}

@@ -1,6 +1,6 @@
 "use client"
 
-import { Star, HardDrive } from "lucide-react"
+import { HardDrive } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -27,11 +27,9 @@ interface ModelCardProps {
   model: ModelInfo
   onDetail: () => void
   onChat: () => void
-  isFavorite: boolean
-  onToggleFavorite: () => void
 }
 
-export default function ModelCard({ model, onDetail, onChat, isFavorite, onToggleFavorite }: ModelCardProps) {
+export default function ModelCard({ model, onDetail, onChat }: ModelCardProps) {
   const formatDownloads = (downloads: string) => {
     const num = parseFloat(downloads)
     if (num >= 1000000) {
@@ -45,56 +43,33 @@ export default function ModelCard({ model, onDetail, onChat, isFavorite, onToggl
 
   return (
     <Card className="h-full hover:shadow-lg transition-shadow duration-200">
-      <CardContent className="p-6">
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-1">{model.displayName}</h3>
-            <p className="text-sm text-gray-600">{model.company}</p>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className={`p-2 hover:bg-transparent ${isFavorite ? 'text-yellow-500' : 'text-gray-400 hover:text-yellow-500'}`}
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                onToggleFavorite()
-              }}
-            >
-              <Star className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
-            </Button>
-          </div>
+      <CardContent className="p-4 sm:p-6">
+        <div className="mb-2 sm:mb-3">
+          <h3 className="text-sm sm:text-lg font-semibold text-gray-900 mb-1 truncate">{model.displayName}</h3>
+          <p className="text-xs sm:text-sm text-gray-600 truncate">{model.company}</p>
         </div>
 
-        <p className="text-sm text-gray-700 mb-4 line-clamp-2 min-h-[40px]">
+        <p className="text-xs sm:text-sm text-gray-700 mb-3 sm:mb-4 line-clamp-2 min-h-[32px] sm:min-h-[40px]">
           {model.description}
         </p>
 
-        <div className="space-y-2 mb-4">
-          {/* <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Download className="w-4 h-4" />
-            <span>{formatDownloads(model.downloads)}</span>
-          </div> */}
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <HardDrive className="w-4 h-4" />
-            <span>模型参数量: {model.size}</span>
+        <div className="space-y-1 sm:space-y-2 mb-3 sm:mb-4">
+          <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-600">
+            <HardDrive className="w-3 h-3 sm:w-4 sm:h-4" />
+            <span className="text-xs truncate">参数量: {model.size}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex flex-wrap gap-1 sm:gap-2 mb-3 sm:mb-4">
           {model.languages.map((lang, index) => (
-            <Badge key={index} variant="secondary" className="text-xs">
+            <Badge key={index} variant="secondary" className="text-xs px-1 sm:px-2">
               {lang}
             </Badge>
           ))}
         </div>
 
         <div className="flex gap-2">
-          {/* <Button variant="outline" size="sm" className="flex-1" onClick={onDetail}>
-            详情
-          </Button> */}
-          <Button size="sm" className="flex-1 bg-black hover:bg-gray-800 text-white" onClick={onChat}>
+          <Button size="sm" className="flex-1 bg-black hover:bg-gray-800 text-white text-xs sm:text-sm" onClick={onChat}>
             问答
           </Button>
         </div>

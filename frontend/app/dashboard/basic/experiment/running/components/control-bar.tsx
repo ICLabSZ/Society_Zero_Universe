@@ -22,8 +22,10 @@ import {
   PanelRightClose,
   BarChart3,
   FlaskConical,
+  X,
 } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { FrontendExperiment } from "@/app/dashboard/basic/experiment/running/lib/society-zero"
 import { api } from "@/app/dashboard/basic/experiment/running/lib/society-zero"
 
@@ -65,6 +67,7 @@ export function ControlBar({
 }: ControlBarProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   // 获取API数据
 
@@ -96,204 +99,278 @@ export function ControlBar({
   }
 
   return (
-    <div className="h-16 bg-background border-b border-border flex items-center justify-between px-4 shadow-sm relative">
-      {/* 左侧控制 */}
-      <div className="flex items-center gap-3 flex-1">
-        {/* <Button
-          variant="ghost"
-          size="sm"
-          onClick={onToggleLeftPanel}
-          className="p-2 hover:bg-accent transition-colors"
-          title="切换实验列表"
-        >
-          <Menu className="h-4 w-4" />
-        </Button> */}
+    <div className="h-auto lg:h-16 bg-background border-b border-border px-4 shadow-sm relative">
+      {/* 桌面端：单行布局 */}
+      <div className="hidden lg:flex items-center justify-between h-16">
+        {/* 左侧控制 */}
+        <div className="flex items-center gap-3 flex-1">
+          {currentExperiment && (
+            <Badge variant="secondary" className="ml-2 shadow-sm">
+              {currentExperiment.name}
+            </Badge>
+          )}
 
-        {/* <div className="text-lg font-semibold text-foreground">Society0</div> */}
+          {/* 播放控制组 */}
+          {currentExperiment && (
+            <div className="flex items-center gap-2 ml-4 border-r pr-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onTickChange(0)}
+                disabled={displayTick === 0 || true}
+                title="重置到开始"
+                className="hover:bg-accent transition-colors"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
 
+              <Button
+                variant={isPlaying ? "default" : "ghost"}
+                size="sm"
+                onClick={onTogglePlay}
+                title={isPlaying ? "暂停" : "播放"}
+                className={isPlaying ? "shadow-sm" : "hover:bg-accent transition-colors"}
+              >
+                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* 中间Tick控制 */}
         {currentExperiment && (
-          <Badge variant="secondary" className="ml-2 shadow-sm">
-            {currentExperiment.name}
-          </Badge>
-        )}
+          <div className="flex items-center gap-3 min-w-[350px] justify-center">
+            <span className="text-sm text-muted-foreground whitespace-nowrap">Step:</span>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-mono font-semibold min-w-[40px] text-right">{displayTick}</span>
+              <span className="text-sm text-muted-foreground">/</span>
+              <span className="text-sm font-mono min-w-[40px]">{completedTicks}</span>
+            </div>
+            <Slider
+              value={[displayTick]}
+              onValueChange={(value) => onTickChange(value[0])}
+              max={completedTicks}
+              step={1}
+              className="w-48"
+            />
 
-        {/* 播放控制组 */}
-        {currentExperiment && (
-          <div className="flex items-center gap-2 ml-4 border-r pr-4">
+            {/* 同步按钮 */}
             <Button
-              variant="ghost"
+              variant={syncToLatest ? "default" : "ghost"}
               size="sm"
-              onClick={() => onTickChange(0)}
-              disabled={displayTick === 0 || true}
-              title="重置到开始"
-              className="hover:bg-accent transition-colors"
+              onClick={onSyncToggle}
+              className={`transition-all ${
+                syncToLatest
+                  ? "bg-green-500 hover:bg-green-600 border-green-500 text-white shadow-sm"
+                  : "hover:bg-green-50 hover:text-green-700"
+              }`}
+              title={syncToLatest ? "已同步至最新Tick" : "点击同步至最新Tick"}
             >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-
-            <Button
-              variant={isPlaying ? "default" : "ghost"}
-              size="sm"
-              onClick={onTogglePlay}
-              title={isPlaying ? "暂停" : "播放"}
-              className={isPlaying ? "shadow-sm" : "hover:bg-accent transition-colors"}
-            >
-              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              title="快进"
-              disabled={displayTick >= completedTicks || true}
-              onClick={() => onTickChange(Math.min(displayTick + 5, completedTicks))}
-              className="hover:bg-accent transition-colors"
-            >
-              <FastForward className="h-4 w-4" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              title="从当前Tick创建分支"
-              className="hover:bg-blue-50 hover:text-blue-600 transition-colors"
-            >
-              <GitBranch className="h-4 w-4" />
+              <RefreshCw className={`h-4 w-4`} />
             </Button>
           </div>
         )}
+
+        {/* 右侧控制 */}
+        <div className="flex items-center gap-2 flex-1 justify-end">
+          {/* 结构化插槽 */}
+          {structureControls}
+
+          {/* 统计和测试按钮 */}
+          <Button
+            variant="ghost"
+            size="sm"
+            title="统计数据"
+            className="hover:bg-accent transition-colors"
+            onClick={onOpenStats}
+          >
+            <BarChart3 className="h-4 w-4" />
+          </Button>
+
+          <div className="border-l pl-2 ml-2 flex items-center gap-2">
+            {/* 搜索 */}
+            <div className="relative">
+              {/* <Button
+                variant="ghost"
+                size="sm"
+                title="搜索"
+                className="hover:bg-accent transition-colors"
+                onClick={() => setSearchOpen(!searchOpen)}
+              >
+                <Search className="h-4 w-4" />
+              </Button> */}
+
+              {searchOpen && (
+                <Card className="absolute top-12 right-0 w-64 z-50 shadow-lg animate-in slide-in-from-top-2 duration-200">
+                  <CardContent className="p-3">
+                    <Input
+                      placeholder="搜索Actor、事件、参数..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="text-sm"
+                      autoFocus
+                    />
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {/* 导出菜单 */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" title="导出" className="hover:bg-accent transition-colors">
+                  <Download className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="animate-in slide-in-from-top-2 duration-200">
+                <DropdownMenuItem onClick={handleExportExperiment}>
+                  <Download className="h-4 w-4 mr-2" />
+                  导出实验
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  导出数据
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
       </div>
 
-      {/* 中间Tick控制 */}
-      {currentExperiment && (
-        <div className="flex items-center gap-3 min-w-[350px] justify-center">
-          <span className="text-sm text-muted-foreground whitespace-nowrap">Step:</span>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-mono font-semibold min-w-[40px] text-right">{displayTick}</span>
-            <span className="text-sm text-muted-foreground">/</span>
-            <span className="text-sm font-mono min-w-[40px]">{completedTicks}</span>
-            {/* <span className="text-sm text-muted-foreground ml-1">({expectedTicks})</span> */}
-          </div>
-          <Slider
-            value={[displayTick]}
-            onValueChange={(value) => onTickChange(value[0])}
-            max={completedTicks}
-            step={1}
-            className="w-48"
-          />
+      {/* 手机端：简化布局 */}
+      <div className="lg:hidden py-3">
+        {currentExperiment && (
+          <div className="flex items-center justify-between gap-2">
+            {/* 左侧：汉堡菜单 */}
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-10 w-10 p-0 hover:bg-accent transition-colors"
+                  title="更多选项"
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-80">
+                <SheetHeader>
+                  <SheetTitle>
+                    <Badge variant="secondary" className="text-base">
+                        {currentExperiment.name} 
+                    </Badge>
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="mt-6 space-y-4">
+                  {/* 结构化插槽 */}
+                  {structureControls && (
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium">实验控制</h4>
+                      <div className="space-y-2">
+                        {structureControls}
+                      </div>
+                    </div>
+                  )}
 
-          {/* 同步按钮 - 保留激活状态的强调样式 */}
-          <Button
-            variant={syncToLatest ? "default" : "ghost"}
-            size="sm"
-            onClick={onSyncToggle}
-            className={`transition-all ${
-              syncToLatest
-                ? "bg-green-500 hover:bg-green-600 border-green-500 text-white shadow-sm"
-                : "hover:bg-green-50 hover:text-green-700"
-            }`}
-            title={syncToLatest ? "已同步至最新Tick" : "点击同步至最新Tick"}
-          >
-            <RefreshCw className={`h-4 w-4`} />
-          </Button>
-        </div>
-      )}
+                  {/* 功能按钮 */}
+                  <div className="space-y-2">
+                    <h4 className="text-sm font-medium">功能</h4>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onOpenStats}
+                        className="justify-start"
+                      >
+                        <BarChart3 className="h-4 w-4 mr-2" />
+                        统计数据
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleExportExperiment}
+                        className="justify-start"
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        导出实验
+                      </Button>
 
-      {/* 右侧控制 */}
-      <div className="flex items-center gap-2 flex-1 justify-end">
-        {/* 结构化插槽 */}
-        {structureControls}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="justify-start"
+                      >
+                        <BarChart3 className="h-4 w-4 mr-2" />
+                        导出数据
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
 
-        {/* 统计和测试按钮 */}
-        <Button
-          variant="ghost"
-          size="sm"
-          title="统计数据"
-          className="hover:bg-accent transition-colors"
-          onClick={onOpenStats}
-        >
-          <BarChart3 className="h-4 w-4" />
-        </Button>
+            {/* 中间：Step计数器 */}
+            <div className="flex-1 flex items-center justify-center gap-2">
+              <span className="text-sm text-muted-foreground whitespace-nowrap">Step:</span>
+              <div className="flex items-center gap-1">
+                <span className="text-sm font-mono font-semibold min-w-[30px] text-right">{displayTick}</span>
+                <span className="text-sm text-muted-foreground">/</span>
+                <span className="text-sm font-mono min-w-[30px]">{completedTicks}</span>
+              </div>
+            </div>
 
-        <Button
-          variant="ghost"
-          size="sm"
-          title="AB测试"
-          className="hover:bg-accent transition-colors"
-          onClick={onOpenABTest}
-          disabled={true}
-        >
-          <FlaskConical className="h-4 w-4" />
-        </Button>
-
-        <div className="border-l pl-2 ml-2 flex items-center gap-2">
-          {/* 搜索 */}
-          <div className="relative">
-            <Button
-              variant="ghost"
-              size="sm"
-              title="搜索"
-              className="hover:bg-accent transition-colors"
-              onClick={() => setSearchOpen(!searchOpen)}
-            >
-              <Search className="h-4 w-4" />
-            </Button>
-
-            {searchOpen && (
-              <Card className="absolute top-12 right-0 w-64 z-50 shadow-lg animate-in slide-in-from-top-2 duration-200">
-                <CardContent className="p-3">
-                  <Input
-                    placeholder="搜索Actor、事件、参数..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="text-sm"
-                    autoFocus
-                  />
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            title="截图"
-            className="hover:bg-accent transition-colors"
-            onClick={handleScreenshot}
-            disabled={true}
-          >
-            <Camera className="h-4 w-4" />
-          </Button>
-
-          {/* 导出菜单 */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" title="导出" className="hover:bg-accent transition-colors">
-                <Download className="h-4 w-4" />
+            {/* 右侧：播放控制按钮 */}
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onTickChange(0)}
+                disabled={displayTick === 0 || true}
+                title="重置到开始"
+                className="h-9 w-9 p-0 hover:bg-accent transition-colors"
+              >
+                <RotateCcw className="h-4 w-4" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="animate-in slide-in-from-top-2 duration-200">
-              <DropdownMenuItem onClick={handleExportExperiment}>
-                <Download className="h-4 w-4 mr-2" />
-                导出实验
-              </DropdownMenuItem>
-              {/* <DropdownMenuItem>
-                <BarChart3 className="h-4 w-4 mr-2" />
-                导出数据
-              </DropdownMenuItem> */}
-            </DropdownMenuContent>
-          </DropdownMenu>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onToggleRightPanel}
-            className="p-2 hover:bg-accent transition-colors"
-            title={rightPanelOpen ? "关闭详情面板" : "打开详情面板"}
-          >
-            {rightPanelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
-          </Button>
-        </div>
+              <Button
+                variant={isPlaying ? "default" : "ghost"}
+                size="sm"
+                onClick={onTogglePlay}
+                title={isPlaying ? "暂停" : "播放"}
+                className={`h-10 w-10 ${isPlaying ? "shadow-sm" : "hover:bg-accent transition-colors"}`}
+              >
+                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              </Button>
+
+              <Button
+                variant={syncToLatest ? "default" : "ghost"}
+                size="sm"
+                onClick={onSyncToggle}
+                className={`h-9 w-9 p-0 transition-all ${
+                  syncToLatest
+                    ? "bg-green-500 hover:bg-green-600 border-green-500 text-white shadow-sm"
+                    : "hover:bg-green-50 hover:text-green-700"
+                }`}
+                title={syncToLatest ? "已同步至最新Tick" : "点击同步至最新Tick"}
+              >
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* 手机端Tick滑块 */}
+        {currentExperiment && (
+          <div className="mt-3 px-2">
+            <Slider
+              value={[displayTick]}
+              onValueChange={(value) => onTickChange(value[0])}
+              max={completedTicks}
+              step={1}
+              className="w-full"
+            />
+          </div>
+        )}
       </div>
 
       {/* 搜索遮罩 */}

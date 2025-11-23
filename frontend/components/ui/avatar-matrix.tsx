@@ -61,7 +61,7 @@ export function AvatarMatrix({ currentAvatar, onSelectAvatar }: AvatarMatrixProp
   const avatarSlots = [...DEFAULT_AVATARS, null] // null表示自定义上传格子
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-1">
       {/* 隐藏的文件上传input */}
       <input
         ref={fileInputRef}
@@ -72,7 +72,7 @@ export function AvatarMatrix({ currentAvatar, onSelectAvatar }: AvatarMatrixProp
       />
 
       {/* 4x4 矩阵网格 */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-2">
         {avatarSlots.map((avatar, index) => (
           <div
             key={index}
@@ -119,11 +119,6 @@ export function AvatarMatrix({ currentAvatar, onSelectAvatar }: AvatarMatrixProp
         ))}
       </div>
 
-      {/* 提示文字 */}
-      <div className="text-center text-sm text-gray-500 space-y-1">
-        <p>点击头像直接选择，或点击右下角 <span className="font-medium">+</span> 上传自定义头像</p>
-        <p className="text-xs">图片会自动压缩优化 (最大400×400像素, 支持最大10MB)</p>
       </div>
-    </div>
   )
 }

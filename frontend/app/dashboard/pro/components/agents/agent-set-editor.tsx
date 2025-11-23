@@ -382,7 +382,7 @@ export function AgentSetEditor(props: AgentSetEditorProps) {
 				<MoreControls />
 			</div>
 
-			<div className="flex-1 overflow-hidden">
+			<div className="flex-1 overflow-hidden overflow-x-auto">
 				{set.types.length === 0 ? (
 					<div className="h-full flex items-center justify-center">
 						<div className="text-center space-y-4">
@@ -430,14 +430,14 @@ export function AgentSetEditor(props: AgentSetEditorProps) {
 			</div>
 
 			<Dialog open={showAddTypeDialog} onOpenChange={setShowAddTypeDialog}>
-				<DialogContent>
+				<DialogContent className="max-w-md w-[85vw] max-w-[85vw] max-h-[75vh] flex flex-col">
 					<DialogHeader>
 						<DialogTitle>添加智能体类型</DialogTitle>
 						<DialogDescription>
 							创建一个新的智能体类型，可以定义公共的状态和画像
 						</DialogDescription>
 					</DialogHeader>
-					<div className="space-y-4 py-4">
+					<div className="space-y-4 py-4 flex-1 overflow-y-auto min-h-0">
 						<div className="space-y-2">
 							<Label htmlFor="type-name">类型名称</Label>
 							<Input

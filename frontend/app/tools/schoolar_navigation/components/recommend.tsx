@@ -60,36 +60,36 @@ export function Recommend() {
   ]
 
   return (
-    <div className="mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">为你推荐</h2>
+    <div className="mb-6 sm:mb-8">
+      <div className="flex items-center justify-between mb-4 sm:mb-6">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-900">为你推荐</h2>
       </div>
 
       <div className="space-y-4">
         {recommendations.map((paper) => (
           <Card key={paper.id} className="hover:shadow-md transition-shadow">
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <Badge variant="secondary" className="bg-green-100 text-green-800">
+                  <div className="flex flex-col sm:flex-row sm:items-center space-y-1 sm:space-y-0 sm:space-x-2 mb-2">
+                    <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs w-fit">
                       {paper.type}
                     </Badge>
-                    <span className="text-sm text-gray-500">{paper.journal}</span>
+                    <span className="text-xs sm:text-sm text-gray-500">{paper.journal}</span>
                   </div>
-                  <Link 
-                    href={paper.link} 
-                    target="_blank" 
+                  <Link
+                    href={paper.link}
+                    target="_blank"
                     className="group"
                   >
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-blue-600 flex items-center gap-2">
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2 group-hover:text-blue-600 flex items-start sm:items-center gap-2 leading-tight">
                       {paper.title}
-                      <ExternalLink className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-0.5 sm:mt-0" />
                     </h3>
                   </Link>
-                  <p className="text-gray-600 text-sm mb-3">{paper.description}</p>
-                  <div className="flex items-center space-x-4 text-sm text-gray-500">
-                    <span>作者: {paper.authors.join(", ")}</span>
+                  <p className="text-gray-600 text-xs sm:text-sm mb-3 line-clamp-2 sm:line-clamp-none">{paper.description}</p>
+                  <div className="flex flex-col space-y-1 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-4 text-xs sm:text-sm text-gray-500">
+                    <span className="break-words">作者: {paper.authors.join(", ")}</span>
                     <span>{paper.date}</span>
                   </div>
                 </div>

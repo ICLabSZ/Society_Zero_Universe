@@ -91,18 +91,18 @@ export function BasicExperimentContent() {
   };
 
   return (
-    <div className="relative z-10 w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8 min-h-[80vh] flex flex-col">
+    <div className="relative z-10 w-full max-w-5xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8 min-h-[80vh] flex flex-col">
       <div className="flex-1 flex flex-col justify-center">
-        <div className="mb-8 text-center">
+        <div className="mb-6 sm:mb-8 text-center">
           <div className="inline-flex items-center justify-center mb-3">
-            <img src="/logo/logob.png" alt="Logo" className="w-27 h-27" />
+            <img src="/logo/logob.png" alt="Logo" className="w-20 h-20 sm:w-24 sm:h-24 lg:w-27 lg:h-27" />
           </div>
-          <h1 className="text-2xl font-bold mb-2">
+          <h1 className="text-xl sm:text-2xl font-bold mb-2">
             <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
               欢迎使用 Society Zero Universe
             </span>
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">
+          <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm px-2">
             在这里您可以创建自定义的社会科学智能体，观察它们在虚拟环境中的交互行为
           </p>
         </div>
@@ -120,11 +120,11 @@ export function BasicExperimentContent() {
             isHighlighting={isHighlighting}
           />
 
-          <div className="mt-6 text-center">
-            <div className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+          <div className="mt-4 sm:mt-6 text-center">
+            <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-2 sm:mb-3">
               💡 快速开始：选择一个预设模板
             </div>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 max-w-md mx-auto">
               {templatesData.map((template, index) => {
                 const IconComponent = template.icon;
                 return (
@@ -137,10 +137,10 @@ export function BasicExperimentContent() {
                     <Button
                       onClick={() => handleApplyTemplate(template.id)}
                       variant="outline"
-                      className={`flex items-center gap-3 px-4 py-2 h-auto text-base ${template.bgColor} ${template.borderColor} ${template.hoverBgColor} hover:border-gray-400 dark:hover:border-gray-500 transition-colors`}
+                      className={`flex items-center justify-center gap-2 sm:gap-3 px-2 py-2 sm:px-4 h-auto text-xs sm:text-sm w-full ${template.bgColor} ${template.borderColor} ${template.hoverBgColor} hover:border-gray-400 dark:hover:border-gray-500 transition-colors`}
                     >
-                      <IconComponent className={`w-5 h-5 ${template.color}`} />
-                      <span className="text-gray-700 dark:text-gray-300">{template.name}</span>
+                      <IconComponent className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 ${template.color}`} />
+                      <span className="text-gray-700 dark:text-gray-300 truncate">{template.name}</span>
                     </Button>
                   </motion.div>
                 )

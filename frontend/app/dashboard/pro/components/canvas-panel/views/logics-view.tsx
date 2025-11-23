@@ -345,7 +345,7 @@ export function LogicsView() {
 
 	return (
 		<div className="h-full flex flex-col bg-background">
-			<div className="px-6 pt-6 pb-2 flex-shrink-0">
+			<div className="px-3 sm:px-6 pt-6 pb-2 flex-shrink-0">
 				<div>
 					<h2 className="text-2xl font-bold">控制逻辑</h2>
 					<p className="text-muted-foreground text-sm">项目的逻辑模块列表</p>
@@ -354,7 +354,7 @@ export function LogicsView() {
 
 			<LogicsProcessingOverlay />
 			{error && (
-				<div className="px-6 pt-2 pb-4 flex-shrink-0">
+				<div className="px-3 sm:px-6 pt-2 pb-4 flex-shrink-0">
 					<Alert variant="destructive">
 						<AlertTitle>操作失败</AlertTitle>
 						<AlertDescription>{error.message}</AlertDescription>
@@ -362,7 +362,7 @@ export function LogicsView() {
 				</div>
 			)}
 
-			<div className="flex-1 min-h-0 overflow-hidden">
+			<div className="flex-1 min-h-0 overflow-auto overflow-x-auto">
 				{view === "list" && (
 					<>
 						<LogicsList
@@ -373,14 +373,14 @@ export function LogicsView() {
 						/>
 
 						<Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-						<DialogContent className="max-w-2xl">
+						<DialogContent className="max-w-lg w-[85vw] max-w-[85vw] max-h-[80vh] flex flex-col">
 							<DialogHeader>
 								<DialogTitle>新建 Logic 模块</DialogTitle>
 								<DialogDescription>
 									为 Logic 模块指定唯一的 Python 文件名以及初始说明。
 								</DialogDescription>
 							</DialogHeader>
-							<div className="space-y-4 py-2">
+							<div className="space-y-4 py-2 flex-1 overflow-y-auto min-h-0">
 								<div className="space-y-2">
 									<Label htmlFor="logic-module-name">模块名称</Label>
 									<Input

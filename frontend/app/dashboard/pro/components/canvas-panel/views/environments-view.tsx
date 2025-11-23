@@ -301,9 +301,9 @@ export function EnvironmentsView() {
   }
 
   const renderEditorSkeleton = () => (
-    <div className="h-full space-y-4 p-6">
+    <div className="h-full space-y-4 px-3 sm:px-6 pt-4 pb-6">
       <Skeleton className="h-6 w-48" />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (
           <Skeleton key={index} className="h-52 rounded-lg" />
         ))}
@@ -313,7 +313,7 @@ export function EnvironmentsView() {
 
   return (
     <div className="h-full flex flex-col bg-background">
-      <div className="px-6 pt-6 pb-2 flex-shrink-0">
+      <div className="px-3 sm:px-6 pt-6 pb-2 flex-shrink-0">
         <div>
           <h2 className="text-2xl font-bold">模拟空间</h2>
           <p className="text-muted-foreground text-sm">项目的环境配置列表</p>
@@ -322,7 +322,7 @@ export function EnvironmentsView() {
 
       <EnvironmentsProcessingOverlay />
       {highlightInfo && (
-        <div className="px-6 pt-2 pb-4 flex-shrink-0">
+        <div className="px-3 sm:px-6 pt-2 pb-4 flex-shrink-0">
           <Alert>
             <AlertTitle>Environment</AlertTitle>
             <AlertDescription>{highlightInfo.message}</AlertDescription>
@@ -330,7 +330,7 @@ export function EnvironmentsView() {
         </div>
       )}
 
-      <div className="flex-1 min-h-0 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-hidden overflow-x-auto">
         {view === "list" ? (
           <div className="h-full overflow-auto">
             <EnvironmentsList
@@ -387,12 +387,12 @@ export function EnvironmentsView() {
 
       {/* 新建 Environment 对话框 */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent>
+        <DialogContent className="max-w-md w-[85vw] max-w-[85vw] flex flex-col max-h-[75vh]">
           <DialogHeader>
             <DialogTitle>新建 Environment</DialogTitle>
             <DialogDescription>为环境资产指定名称与类型，配置值将依据类型 Schema 自动生成默认值。</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-2">
+          <div className="space-y-4 py-2 flex-1 overflow-y-auto min-h-0">
             <div className="space-y-2">
               <Label htmlFor="env-name">名称</Label>
               <Input id="env-name" placeholder="例如：my_social_env" value={createForm.name} onChange={(e) => setCreateForm((f) => ({ ...f, name: e.target.value }))} />
@@ -418,17 +418,17 @@ export function EnvironmentsView() {
 
       {/* 编辑信息 对话框 */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent>
+        <DialogContent className="max-w-md w-[85vw] max-w-[85vw] flex flex-col max-h-[75vh]">
           <DialogHeader>
             <DialogTitle>编辑 Environment 信息</DialogTitle>
             <DialogDescription>修改环境的说明、作者、版本与标签（逗号分隔）。</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-4 flex-1 overflow-y-auto min-h-0">
             <div className="space-y-2">
               <Label htmlFor="env-description">描述</Label>
               <Input id="env-description" value={editForm.description} onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))} />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="env-author">作者</Label>
                 <Input id="env-author" value={editForm.author} onChange={(e) => setEditForm((f) => ({ ...f, author: e.target.value }))} />
@@ -452,12 +452,12 @@ export function EnvironmentsView() {
 
       {/* 复制 对话框 */}
       <Dialog open={showDuplicateDialog} onOpenChange={setShowDuplicateDialog}>
-        <DialogContent>
+        <DialogContent className="max-w-md w-[85vw] max-w-[85vw] flex flex-col max-h-[75vh]">
           <DialogHeader>
             <DialogTitle>复制 Environment</DialogTitle>
             <DialogDescription>为复制的环境指定一个新名称</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-4 flex-1 overflow-y-auto min-h-0">
             <div className="space-y-2">
               <Label>来源</Label>
               <Input value={duplicateForm.source} disabled />
@@ -475,7 +475,7 @@ export function EnvironmentsView() {
       </Dialog>
       {/* 删除确认 */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-sm mx-4">
           <AlertDialogHeader>
             <AlertDialogTitle>删除 Environment</AlertDialogTitle>
             <AlertDialogDescription>

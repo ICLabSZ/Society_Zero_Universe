@@ -271,14 +271,9 @@ export default function UserProfile() {
                   )}
                 </Avatar>
                 <div>
-                  <h3 className="font-semibold text-lg">{user.name}</h3>
-                  <p className="text-gray-600">{user.email}</p>
+                  <h3 className="font-semibold text-2xl">{user.name}</h3>
+                  <p className="text-gray-600 py-1">{user.email}</p>
                   <Badge className="mt-1">活跃用户</Badge>
-                  {user.avatar?.startsWith('/default/') && (
-                    <p className="text-xs text-gray-500 mt-1">
-                      默认头像: {user.avatar.split('/').pop()}
-                    </p>
-                  )}
                 </div>
               </div>
               <div className="pt-4 space-y-2">
@@ -337,45 +332,38 @@ export default function UserProfile() {
 
         {/* 修改个人信息对话框 */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="sm:max-w-[425px] bg-white dark:bg-gray-800">
-            <DialogHeader>
-              <DialogTitle>修改个人信息</DialogTitle>
-              <DialogDescription>
-                头像选择即时生效，点击"保存修改"关闭对话框
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right">
+          <DialogContent className="sm:max-w-[380px] bg-white dark:bg-gray-800 py-10">
+            <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-4 items-center gap-3">
+                <Label htmlFor="name" className="text-right text-base">
                   昵称
                 </Label>
                 <Input
                   id="name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="col-span-3"
+                  className="col-span-3 h-8 text-sm"
                   placeholder={user.name}
                 />
               </div>
-              <div className="col-span-4 space-y-4">
-                <div className="text-center">
-                  <h3 className="text-lg font-medium mb-2">选择头像</h3>
-                  <p className="text-sm text-gray-500 mb-4">
-                    点击头像直接选择，或点击右下角 + 上传自定义头像
-                  </p>
+              <div className="flex flex-col gap-3 p-5">
+                <div className="text-center mb-1">
+                  <h3 className="text-base font-medium">选择头像</h3>
                 </div>
-                <AvatarMatrix
-                  currentAvatar={user?.avatar}
-                  onSelectAvatar={handleSelectAvatar}
-                />
+                <div className="scale-100 origin-top">
+                  <AvatarMatrix
+                    currentAvatar={user?.avatar}
+                    onSelectAvatar={handleSelectAvatar}
+                  />
+                </div>
               </div>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+            <DialogFooter className="flex-row gap-2 justify-end">
+              <Button variant="outline" onClick={() => setIsEditDialogOpen(false)} className="h-7 text-base px-3">
                 取消
               </Button>
-              <Button onClick={handleUpdateProfile}>
-                保存修改
+              <Button onClick={handleUpdateProfile} className="h-7 text-base px-3">
+                保存
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -383,16 +371,10 @@ export default function UserProfile() {
 
         {/* 修改密码对话框 */}
         <Dialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
-          <DialogContent className="sm:max-w-[425px] bg-white dark:bg-gray-800">
-            <DialogHeader>
-              <DialogTitle>修改密码</DialogTitle>
-              <DialogDescription>
-                请输入您的旧密码和新密码
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="oldPassword" className="text-right">
+          <DialogContent className="sm:max-w-[380px] bg-white dark:bg-gray-800 py-6">
+            <div className="grid gap-2 py-3">
+              <div className="grid grid-cols-4 items-center gap-3">
+                <Label htmlFor="oldPassword" className="text-right text-sm">
                   旧密码
                 </Label>
                 <Input
@@ -400,11 +382,12 @@ export default function UserProfile() {
                   type="password"
                   value={oldPassword}
                   onChange={(e) => setOldPassword(e.target.value)}
-                  className="col-span-3"
+                  className="col-span-3 h-8 text-base"
+                  placeholder="输入旧密码"
                 />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="newPassword" className="text-right">
+              <div className="grid grid-cols-4 items-center gap-3 py-4">
+                <Label htmlFor="newPassword" className="text-right text-sm">
                   新密码
                 </Label>
                 <Input
@@ -412,11 +395,12 @@ export default function UserProfile() {
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="col-span-3"
+                  className="col-span-3 h-8 text-base"
+                  placeholder="输入新密码"
                 />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="confirmPassword" className="text-right">
+              <div className="grid grid-cols-4 items-center gap-3">
+                <Label htmlFor="confirmPassword" className="text-right text-sm">
                   确认密码
                 </Label>
                 <Input
@@ -424,16 +408,17 @@ export default function UserProfile() {
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="col-span-3"
+                  className="col-span-3 h-8 text-base"
+                  placeholder="再次输入新密码"
                 />
               </div>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsPasswordDialogOpen(false)}>
+            <DialogFooter className="flex-row gap-2 justify-end pt-2">
+              <Button variant="outline" onClick={() => setIsPasswordDialogOpen(false)} className="h-8 text-xs px-3">
                 取消
               </Button>
-              <Button onClick={handleChangePassword}>
-                修改密码
+              <Button onClick={handleChangePassword} className="h-8 text-xs px-3">
+                确认修改
               </Button>
             </DialogFooter>
           </DialogContent>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { CheckCircle, Circle, Play, Upload } from 'lucide-react';
+import { CheckCircle, Circle, Play, Upload, ChevronDown, ChevronRight } from 'lucide-react';
 import {
   ExperimentConfig,
   ModelAPIConfig,
@@ -40,7 +40,7 @@ export const StepExperimentConfig: React.FC<Props> = ({
     name: '',
     models: [],
     agents: [],
-    surveyType: 'acs2019',
+    surveyType: '',
     experimentType: 'naive',
     batchSize: 10,
     maxPermutations: 50,
@@ -56,8 +56,32 @@ export const StepExperimentConfig: React.FC<Props> = ({
   const [tempBaseUrl, setTempBaseUrl] = useState('');
   const [showCustomUpload, setShowCustomUpload] = useState(false);
   const [customSurvey, setCustomSurvey] = useState<CustomSurveyData | null>(null);
+  const [expandedSteps, setExpandedSteps] = useState<number[]>([0]); // 默认展开第一步
+  const [experimentNameError, setExperimentNameError] = useState<string>(''); // 实验名错误提示
+  const [editingApiConfig, setEditingApiConfig] = useState<ModelAPIConfig | null>(null); // 正在编辑的API配置
 
   const manager = MultiExperimentManager.getInstance();
+
+  // 验证实验名是否重复
+  const validateExperimentName = useCallback((name: string): string => {
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      return '';
+    }
+
+    if (manager.isExperimentNameExists(trimmedName)) {
+      return '实验名已存在，请使用不同的名称';
+    }
+
+    return '';
+  }, [manager]);
+
+  // 处理实验名变化
+  const handleExperimentNameChange = useCallback((value: string) => {
+    setConfig(prev => ({ ...prev, name: value }));
+    setExperimentNameError(validateExperimentName(value));
+  }, [validateExperimentName]);
 
   // 加载用户保存的API配置
   React.useEffect(() => {
@@ -87,35 +111,75 @@ export const StepExperimentConfig: React.FC<Props> = ({
   // 重置自定义问卷
   const handleResetCustomSurvey = useCallback(() => {
     setCustomSurvey(null);
-    setConfig(prev => ({ ...prev, surveyType: 'acs2019', customSurveyData: undefined }));
+    setConfig(prev => ({ ...prev, surveyType: '', customSurveyData: undefined }));
   }, []);
 
-  // 添加API配置
-  const addApiConfig = useCallback(async () => {
-    if (!tempApiKey || !tempModelId) return;
+  // 切换步骤展开状态
+  const toggleStepExpansion = useCallback((stepIndex: number) => {
+    setExpandedSteps(prev =>
+      prev.includes(stepIndex)
+        ? prev.filter(i => i !== stepIndex)
+        : [...prev, stepIndex]
+    );
+  }, []);
 
-    const newConfig: ModelAPIConfig = {
-      name: `${selectedProvider}-${tempModelId}`,
+  // 添加或更新API配置
+  const saveApiConfig = useCallback(async () => {
+    if (!tempApiKey || !tempModelId || !tempBaseUrl) return;
+
+    const configData: ModelAPIConfig = {
+      name: editingApiConfig ? editingApiConfig.name : `${selectedProvider}-${tempModelId}`,
       provider: selectedProvider as 'openai' | 'anthropic',
       apiKey: tempApiKey,
       modelId: tempModelId,
-      baseUrl: tempBaseUrl || undefined,
+      baseUrl: tempBaseUrl,
       temperature: 1
     };
 
-    const updatedConfigs = [...apiConfigs, newConfig];
+    let updatedConfigs: ModelAPIConfig[];
+    if (editingApiConfig) {
+      // 更新现有配置
+      updatedConfigs = apiConfigs.map(config =>
+        config.name === editingApiConfig.name ? configData : config
+      );
+    } else {
+      // 添加新配置
+      updatedConfigs = [...apiConfigs, configData];
+    }
+
     setApiConfigs(updatedConfigs);
     setConfig(prev => ({
       ...prev,
       models: prev.models,
-      apiKeys: { ...prev.apiKeys, [newConfig.name]: tempApiKey }
+      apiKeys: { ...prev.apiKeys, [configData.name]: tempApiKey }
     }));
 
     await manager.saveApiConfigs(updatedConfigs);
+
+    // 清空表单
     setTempApiKey('');
     setTempModelId('');
     setTempBaseUrl('');
-  }, [selectedProvider, tempApiKey, tempModelId, tempBaseUrl, apiConfigs, manager]);
+    setEditingApiConfig(null);
+  }, [editingApiConfig, selectedProvider, tempApiKey, tempModelId, tempBaseUrl, apiConfigs, manager]);
+
+  // 开始编辑API配置
+  const startEditApiConfig = useCallback((config: ModelAPIConfig) => {
+    setEditingApiConfig(config);
+    setSelectedProvider(config.provider);
+    setTempApiKey(config.apiKey);
+    setTempModelId(config.modelId);
+    setTempBaseUrl(config.baseUrl || '');
+  }, []);
+
+  // 取消编辑
+  const cancelEditApiConfig = useCallback(() => {
+    setEditingApiConfig(null);
+    setTempApiKey('');
+    setTempModelId('');
+    setTempBaseUrl('');
+    setSelectedProvider('openai');
+  }, []);
 
   // 移除API配置
   const removeApiConfig = useCallback(async (name: string) => {
@@ -135,7 +199,7 @@ export const StepExperimentConfig: React.FC<Props> = ({
   const isStepCompleted = useCallback((stepIndex: number) => {
     switch (stepIndex) {
       case 0: // 基本信息
-        return config.name.trim() && config.surveyType && config.experimentType;
+        return config.name.trim() && config.surveyType && config.experimentType && !experimentNameError;
       case 1: // 模型配置
         return config.models.length > 0;
       case 2: // 智能体配置
@@ -145,7 +209,7 @@ export const StepExperimentConfig: React.FC<Props> = ({
       default:
         return false;
     }
-  }, [config]);
+  }, [config, experimentNameError]);
 
   // 计算步骤列表
   const steps: Step[] = [
@@ -183,6 +247,10 @@ export const StepExperimentConfig: React.FC<Props> = ({
     }
   ];
 
+  // 手机端的步骤数量（不包含配置确认）
+  const mobileStepsCount = 3;
+  const mobileCompletedCount = steps.slice(0, 3).filter(s => s.isCompleted).length;
+
   // 渲染当前步骤的内容
   const renderStepContent = () => {
     switch (currentStep) {
@@ -201,13 +269,22 @@ export const StepExperimentConfig: React.FC<Props> = ({
                   <input
                     type="text"
                     value={config.name}
-                    onChange={(e) => setConfig(prev => ({ ...prev, name: e.target.value }))}
+                    onChange={(e) => handleExperimentNameChange(e.target.value)}
                     placeholder="输入实验名称，例如：GPT-4 vs Claude 调查实验"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                      experimentNameError ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   />
-                  <p className="text-xs text-gray-500 mt-1">
-                    实验名称将用于标识实验结果和导出文件
-                  </p>
+                  {experimentNameError && (
+                    <p className="text-xs text-red-600 mt-1">
+                      {experimentNameError}
+                    </p>
+                  )}
+                  {!experimentNameError && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      实验名称将用于标识实验结果和导出文件
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -230,6 +307,7 @@ export const StepExperimentConfig: React.FC<Props> = ({
                         }}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
+                        <option value="">请选择调查类型</option>
                         {Object.entries(SURVEY_FORMS).map(([key, form]) => (
                           <option key={key} value={key}>{form.name}</option>
                         ))}
@@ -372,7 +450,7 @@ export const StepExperimentConfig: React.FC<Props> = ({
                       type="url"
                       value={tempBaseUrl}
                       onChange={(e) => setTempBaseUrl(e.target.value)}
-                      placeholder="例如: https://api.example.com/v1"
+                      placeholder="必填，例如: https://api.example.com/v1"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
@@ -390,14 +468,22 @@ export const StepExperimentConfig: React.FC<Props> = ({
                     />
                   </div>
 
-                  <div className="flex items-end">
+                  <div className="flex items-end space-x-2">
                     <button
-                      onClick={addApiConfig}
-                      disabled={!tempApiKey || !tempModelId}
-                      className="w-full px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400"
+                      onClick={saveApiConfig}
+                      disabled={!tempApiKey || !tempModelId || !tempBaseUrl}
+                      className="flex-1 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400"
                     >
-                      添加模型
+                      {editingApiConfig ? '更新模型' : '添加模型'}
                     </button>
+                    {editingApiConfig && (
+                      <button
+                        onClick={cancelEditApiConfig}
+                        className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600"
+                      >
+                        取消
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -420,8 +506,8 @@ export const StepExperimentConfig: React.FC<Props> = ({
                 ) : (
                   <div className="space-y-2">
                     {apiConfigs.map((apiConfig) => (
-                      <div key={apiConfig.name} className="flex items-center justify-between bg-white rounded p-3 border border-gray-200">
-                        <div className="flex items-center flex-1">
+                      <div key={apiConfig.name} className="flex items-center justify-between bg-white rounded p-3 border border-gray-200 hover:bg-gray-50">
+                        <div className="flex items-center flex-1 cursor-pointer" onClick={() => startEditApiConfig(apiConfig)}>
                           <input
                             type="checkbox"
                             id={`model-${apiConfig.name}`}
@@ -440,6 +526,7 @@ export const StepExperimentConfig: React.FC<Props> = ({
                               }
                             }}
                             className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded mr-3"
+                            onClick={(e) => e.stopPropagation()}
                           />
                           <div className="flex-1">
                             <div>
@@ -455,18 +542,30 @@ export const StepExperimentConfig: React.FC<Props> = ({
                             )}
                           </div>
                         </div>
-                        <button
-                          onClick={async () => {
-                            setConfig(prev => ({
-                              ...prev,
-                              models: prev.models.filter(model => model !== apiConfig.name)
-                            }));
-                            await removeApiConfig(apiConfig.name);
-                          }}
-                          className="text-red-600 hover:text-red-700 text-sm ml-4"
-                        >
-                          移除
-                        </button>
+                        <div className="flex items-center space-x-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startEditApiConfig(apiConfig);
+                            }}
+                            className="text-blue-600 hover:text-blue-700 text-sm"
+                          >
+                            编辑
+                          </button>
+                          <button
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              setConfig(prev => ({
+                                ...prev,
+                                models: prev.models.filter(model => model !== apiConfig.name)
+                              }));
+                              await removeApiConfig(apiConfig.name);
+                            }}
+                            className="text-red-600 hover:text-red-700 text-sm"
+                          >
+                            移除
+                          </button>
+                        </div>
                       </div>
                     ))}
                     {config.models.length === 0 && (
@@ -559,7 +658,7 @@ export const StepExperimentConfig: React.FC<Props> = ({
                     // 启动实验的逻辑将在父组件中处理
                     onExperimentComplete?.(config);
                   }}
-                  disabled={!config.name.trim() || config.models.length === 0 || config.agents.length === 0 || isStarting || !canStartNewExperiment}
+                  disabled={!config.name.trim() || config.models.length === 0 || config.agents.length === 0 || isStarting || !canStartNewExperiment || !!experimentNameError}
                   className="flex items-center px-8 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-gray-400 shadow-lg"
                 >
                   <Play className="w-5 h-5 mr-2" />
@@ -575,60 +674,363 @@ export const StepExperimentConfig: React.FC<Props> = ({
     }
   };
 
-  return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div className="flex">
-        {/* 左侧步骤导航 */}
-        <div className="w-80 bg-gray-50 border-r border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-6">配置步骤</h3>
-
+  // 为移动端渲染特定步骤的内容（不包含标题）
+  const renderSpecificStepContent = (stepIndex: number) => {
+    switch (stepIndex) {
+      case 0: // 基本信息 - 简化版本
+        return (
           <div className="space-y-4">
-            {steps.map((step, index) => (
-              <div key={step.id} className="flex items-start">
-                <button
-                  onClick={() => setCurrentStep(index)}
-                  className={`flex items-start text-left group transition-colors ${
-                    step.isCurrent ? 'text-blue-600' : 'text-gray-600 hover:text-gray-900'
-                  }`}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                实验名称 <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={config.name}
+                onChange={(e) => handleExperimentNameChange(e.target.value)}
+                placeholder="输入实验名称"
+                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm ${
+                  experimentNameError ? 'border-red-500' : 'border-gray-300'
+                }`}
+              />
+              {experimentNameError && (
+                <p className="text-xs text-red-600 mt-1">
+                  {experimentNameError}
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  调查类型
+                </label>
+                <select
+                  value={config.surveyType}
+                  onChange={(e) => {
+                    const newSurveyType = e.target.value as any;
+                    if (newSurveyType === 'custom') {
+                      setShowCustomUpload(true);
+                    } else {
+                      setConfig(prev => ({ ...prev, surveyType: newSurveyType, customSurveyData: undefined }));
+                      setCustomSurvey(null);
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                 >
-                  <div className="mr-3 mt-0.5">
-                    {step.isCompleted ? (
-                      <CheckCircle className="w-5 h-5 text-green-500" />
-                    ) : step.isCurrent ? (
-                      <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
-                        <div className="w-2 h-2 bg-white rounded-full"></div>
-                      </div>
-                    ) : (
-                      <Circle className="w-5 h-5" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-medium">{step.title}</div>
-                    <div className="text-sm text-gray-500 mt-0.5">{step.description}</div>
-                  </div>
+                  <option value="">请选择调查类型</option>
+                  {Object.entries(SURVEY_FORMS).map(([key, form]) => (
+                    <option key={key} value={key}>{form.name}</option>
+                  ))}
+                  <option value="custom">自定义问卷</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  实验类型
+                </label>
+                <select
+                  value={config.experimentType}
+                  onChange={(e) => setConfig(prev => ({ ...prev, experimentType: e.target.value as any }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                >
+                  {EXPERIMENT_TYPES.map(type => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {config.surveyType === 'custom' && (
+              <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-md p-3">
+                <div className="flex-1">
+                  <p className="text-sm text-blue-800 font-medium">
+                    {customSurvey ? customSurvey.name : '请上传自定义问卷'}
+                  </p>
+                  {customSurvey && (
+                    <p className="text-xs text-blue-600">
+                      {customSurvey.questions.length} 个问题
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={() => setShowCustomUpload(true)}
+                  className="flex items-center text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
+                >
+                  <Upload className="w-3 h-3 mr-1" />
+                  {customSurvey ? '更换' : '上传'}
                 </button>
               </div>
-            ))}
+            )}
           </div>
+        );
 
-          {/* 进度指示器 */}
-          <div className="mt-8">
-            <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-              <span>进度</span>
-              <span>{steps.filter(s => s.isCompleted).length}/{steps.length}</span>
+      case 1: // 模型配置 - 简化版本
+        return (
+          <div className="space-y-4">
+            <div className="max-h-64 overflow-y-auto pr-2 space-y-3">
+              {apiConfigs.length === 0 ? (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                  <p className="text-sm text-yellow-800">
+                    还没有配置任何模型，请在下方添加您的API模型配置
+                  </p>
+                </div>
+              ) : (
+                apiConfigs.map((apiConfig) => (
+                  <div key={apiConfig.name} className="border border-gray-200 rounded-lg p-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center">
+                        <input
+                          type="checkbox"
+                          id={`mobile-model-${apiConfig.name}`}
+                          checked={config.models.includes(apiConfig.name)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setConfig(prev => ({
+                                ...prev,
+                                models: [...prev.models, apiConfig.name]
+                              }));
+                            } else {
+                              setConfig(prev => ({
+                                ...prev,
+                                models: prev.models.filter(model => model !== apiConfig.name)
+                              }));
+                            }
+                          }}
+                          className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded mr-3"
+                        />
+                        <div>
+                          <div className="font-medium text-sm text-gray-900">{apiConfig.name}</div>
+                          <div className="text-xs text-gray-500">
+                            {apiConfig.provider} - {apiConfig.modelId}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${(steps.filter(s => s.isCompleted).length / steps.length) * 100}%` }}
+
+            {config.models.length === 0 && apiConfigs.length > 0 && (
+              <p className="text-sm text-yellow-600">
+                ⚠️ 请至少选择一个模型
+              </p>
+            )}
+
+            {/* 简化的添加模型表单 */}
+            <div className="border-t pt-3">
+              <p className="text-sm font-medium text-gray-700 mb-2">快速添加模型</p>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={tempModelId}
+                  onChange={(e) => setTempModelId(e.target.value)}
+                  placeholder="模型ID (如: gpt-4)"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+                <input
+                  type="password"
+                  value={tempApiKey}
+                  onChange={(e) => setTempApiKey(e.target.value)}
+                  placeholder="API密钥"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+                <input
+                  type="text"
+                  value={tempBaseUrl}
+                  onChange={(e) => setTempBaseUrl(e.target.value)}
+                  placeholder="Base URL (必填，API地址)"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+                <button
+                  onClick={saveApiConfig}
+                  disabled={!tempApiKey || !tempModelId || !tempBaseUrl}
+                  className="w-full px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400 text-sm"
+                >
+                  {editingApiConfig ? '更新模型' : '添加模型'}
+                </button>
+                {editingApiConfig && (
+                  <button
+                    onClick={cancelEditApiConfig}
+                    className="w-full px-3 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 text-sm"
+                  >
+                    取消
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+
+      case 2: // 智能体配置 - 简化版本
+        return (
+          <div className="space-y-4">
+            <div className="max-h-96 overflow-y-auto pr-2">
+              <AgentManager
+                selectedAgents={config.agents}
+                onAgentsChange={(selectedAgentIds, allAgents) => {
+                  setConfig(prev => ({ ...prev, agents: selectedAgentIds }));
+                  setAgents(allAgents);
+                }}
               />
             </div>
+            {config.agents.length === 0 && (
+              <p className="text-sm text-yellow-600 sticky bottom-0 bg-white py-2 border-t">
+                ⚠️ 请至少选择一个智能体
+              </p>
+            )}
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <>
+      {/* 桌面端：左右分栏布局 */}
+      <div className="hidden sm:block bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="flex">
+          {/* 左侧步骤导航 */}
+          <div className="w-80 bg-gray-50 border-r border-gray-200 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-6">配置步骤</h3>
+
+            <div className="space-y-4">
+              {steps.map((step, index) => (
+                <div key={step.id} className="flex items-start">
+                  <button
+                    onClick={() => setCurrentStep(index)}
+                    className={`flex items-start text-left group transition-colors ${
+                      step.isCurrent ? 'text-blue-600' : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    <div className="mr-3 mt-0.5">
+                      {step.isCompleted ? (
+                        <CheckCircle className="w-5 h-5 text-green-500" />
+                      ) : step.isCurrent ? (
+                        <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
+                        </div>
+                      ) : (
+                        <Circle className="w-5 h-5" />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-medium">{step.title}</div>
+                      <div className="text-sm text-gray-500 mt-0.5">{step.description}</div>
+                    </div>
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* 进度指示器 */}
+            <div className="mt-8">
+              <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+                <span>进度</span>
+                <span>{steps.filter(s => s.isCompleted).length}/{steps.length}</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div
+                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${(steps.filter(s => s.isCompleted).length / steps.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 右侧步骤内容 */}
+          <div className="flex-1 p-6">
+            {renderStepContent()}
+          </div>
+        </div>
+      </div>
+
+      {/* 手机端：可折叠步骤 */}
+      <div className="block sm:hidden space-y-3">
+        {/* 进度条 */}
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+            <span>配置进度</span>
+            <span>{mobileCompletedCount}/{mobileStepsCount}</span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${(mobileCompletedCount / mobileStepsCount) * 100}%` }}
+            />
           </div>
         </div>
 
-        {/* 右侧步骤内容 */}
-        <div className="flex-1 p-6">
-          {renderStepContent()}
+        {/* 只显示前3个步骤为可折叠卡片 */}
+        {steps.slice(0, 3).map((step, index) => {
+          const isExpanded = expandedSteps.includes(index);
+          const stepContent = renderSpecificStepContent(index);
+
+          return (
+            <div key={step.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+              <button
+                onClick={() => toggleStepExpansion(index)}
+                className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+              >
+                <div className="flex items-center">
+                  <div className="mr-3">
+                    {step.isCompleted ? (
+                      <CheckCircle className="w-5 h-5 text-green-500" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-gray-400" />
+                    )}
+                  </div>
+                  <div className="text-left">
+                    <div className="font-medium text-gray-900">{step.title}</div>
+                    <div className="text-sm text-gray-500">{step.description}</div>
+                  </div>
+                </div>
+                <div className={`transform transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>
+                  <ChevronDown className="w-5 h-5 text-gray-400" />
+                </div>
+              </button>
+
+              {/* 可展开的内容 */}
+              <div className={`transition-all duration-300 ${isExpanded ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}>
+                <div className="px-4 pb-4 border-t border-gray-100">
+                  {stepContent}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* 启动按钮 - 单独放在最后 */}
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <button
+            onClick={() => {
+              // 启动实验的逻辑
+              onExperimentComplete?.(config);
+            }}
+            disabled={!config.name.trim() || config.models.length === 0 || config.agents.length === 0 || isStarting || !canStartNewExperiment || !!experimentNameError}
+            className="w-full flex items-center justify-center px-4 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:bg-gray-400 shadow-lg transition-colors"
+          >
+            <Play className="w-4 h-4 mr-2" />
+            {isStarting ? '启动中...' : '启动实验'}
+          </button>
+          {!config.name.trim() && (
+            <p className="text-xs text-red-600 mt-2">请输入实验名称</p>
+          )}
+          {experimentNameError && config.name.trim() && (
+            <p className="text-xs text-red-600 mt-2">{experimentNameError}</p>
+          )}
+          {config.models.length === 0 && config.name.trim() && !experimentNameError && (
+            <p className="text-xs text-yellow-600 mt-2">请至少选择一个模型</p>
+          )}
+          {config.agents.length === 0 && config.models.length > 0 && config.name.trim() && !experimentNameError && (
+            <p className="text-xs text-yellow-600 mt-2">请至少选择一个智能体</p>
+          )}
         </div>
       </div>
 
@@ -657,6 +1059,6 @@ export const StepExperimentConfig: React.FC<Props> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

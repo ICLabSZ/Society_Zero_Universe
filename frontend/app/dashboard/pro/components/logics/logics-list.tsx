@@ -23,7 +23,7 @@ export function LogicsList({
 	const hasModules = Array.isArray(modules) && modules.length > 0
 
 	return (
-		<div className="h-full flex flex-col p-6 pt-4 space-y-6">
+		<div className="h-full flex flex-col px-3 sm:px-6 pt-4 pb-6 space-y-6">
 			{/* Header - 移除重复标题，父组件已包含 */}
 
 			{!hasModules && isLoading ? (
@@ -33,7 +33,7 @@ export function LogicsList({
 					))}
 				</div>
 			) : hasModules ? (
-				<div className="grid grid-cols-2 @lg:grid-cols-3 gap-4">
+				<div className="grid grid-cols-1 sm:grid-cols-2 @lg:grid-cols-3 gap-4" >
 					{modules.map((module, index) => (
 						<LogicModuleCard
 							key={module.moduleName}

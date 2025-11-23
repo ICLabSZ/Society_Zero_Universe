@@ -186,29 +186,32 @@ export default function AgentsPage() {
         onStartExperiment={handleStartExperiment}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6 overflow-hidden">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-6 overflow-hidden">
         {!isPopulated && !isGenerating ? (
           <EmptyState onGenerate={startGeneration} onImport={handleImport} />
         ) : (
-          <div className="h-full">
+          <div className="h-full flex flex-col">
             {isGenerating && <GenerationStatusDisplay status={generationStatus} onStop={stopGeneration} />}
 
             {/* 批量保存按钮 */}
             {hasUnsavedChanges && !isGenerating && (
-              <div className="mb-4 flex justify-end">
+              <div className="mb-3 sm:mb-4 flex justify-end px-1">
                 <Button
                   onClick={saveChanges}
                   disabled={isSaving}
-                  className="bg-green-500 hover:bg-green-600 text-white"
+                  className="bg-green-500 hover:bg-green-600 text-white text-xs sm:text-sm px-2 sm:px-4 h-7 sm:h-9"
                 >
-                  <Save className="w-4 h-4 mr-1" />
-                  {isSaving ? "保存中..." : "保存所有更改"}
+                  <Save className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-1" />
+                  <span className="hidden sm:inline">{isSaving ? "保存中..." : "保存所有更改"}</span>
+                  <span className="sm:hidden">{isSaving ? "保存" : "保存"}</span>
                 </Button>
               </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 h-full">
-              <div className="lg:col-span-2 h-full flex flex-col">
+            {/* Mobile Layout: Stacked panels */}
+            <div className="flex-1 lg:hidden flex flex-col gap-3">
+              {/* Agent List Panel - Mobile */}
+              <div className="h-[30vh] min-h-[250px]">
                 <AgentsListPanel
                   agents={filteredAgents}
                   selectedAgent={selectedAgent}
@@ -223,7 +226,9 @@ export default function AgentsPage() {
                   agentTypes={agentTypes}
                 />
               </div>
-              <div className="lg:col-span-3 h-full">
+
+              {/* Agent Detail Panel - Mobile */}
+              <div className="flex-1 min-h-[350px]">
                 <AgentDetailPanel
                   selectedAgent={selectedAgent}
                   onUpdate={updateAgent}
@@ -231,6 +236,36 @@ export default function AgentsPage() {
                   agentTypes={agentTypes}
                   isSaving={isSaving}
                 />
+              </div>
+            </div>
+
+            {/* Desktop Layout: Side by side panels */}
+            <div className="hidden lg:flex lg:flex-col h-full">
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 h-full">
+                <div className="lg:col-span-2 h-full flex flex-col">
+                  <AgentsListPanel
+                    agents={filteredAgents}
+                    selectedAgent={selectedAgent}
+                    searchTerm={searchTerm}
+                    filterType={filterType}
+                    onSearchTermChange={setSearchTerm}
+                    onFilterTypeChange={setFilterType}
+                    onSelectAgent={setSelectedAgent}
+                    onAddAgent={addAgent}
+                    onCopyAgent={copyAgent}
+                    onDeleteAgent={handleDeleteAgent}
+                    agentTypes={agentTypes}
+                  />
+                </div>
+                <div className="lg:col-span-3 h-full">
+                  <AgentDetailPanel
+                    selectedAgent={selectedAgent}
+                    onUpdate={updateAgent}
+                    onSave={saveAgent}
+                    agentTypes={agentTypes}
+                    isSaving={isSaving}
+                  />
+                </div>
               </div>
             </div>
           </div>

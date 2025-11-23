@@ -114,6 +114,18 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 	const { toast } = useToast()
 	const [isMounted, setIsMounted] = useState(false)
 	const [showInitializing, setShowInitializing] = useState(false)
+
+	// 检测是否为移动端
+	const [isMobile, setIsMobile] = useState(false)
+
+	useEffect(() => {
+		const checkMobile = () => {
+			setIsMobile(window.innerWidth < 768)
+		}
+		checkMobile()
+		window.addEventListener('resize', checkMobile)
+		return () => window.removeEventListener('resize', checkMobile)
+	}, [])
 	const [workflowState, setWorkflowState] =
 		useState<ExperimentWorkflowState>(createInitialWorkflowState)
 	const [showOnboarding, setShowOnboarding] = useState(false) // 项目配置现在在项目管理页面处理，禁用onboarding
@@ -851,6 +863,7 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 						assetPreviewLoading={workflowState.isPreparing}
 						assetPreviewError={null}
 						reviewData={workflowState.reviewData}
+						isMobile={isMobile}
 					/>
 				)}
 				<AlertDialog

@@ -396,7 +396,7 @@ export function ModelsView() {
 					</div>
 					<Separator />
 					<ScrollArea className='flex-1 min-h-0'>
-						<div className='grid grid-cols-2 gap-4'>
+						<div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
 							<div className='space-y-2'>
 								<Label htmlFor='name'>模型名称</Label>
 								<Input

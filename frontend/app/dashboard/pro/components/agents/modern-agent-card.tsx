@@ -115,7 +115,7 @@ export function ModernAgentCard({ card, onClick, index = 0 }: ModernAgentCardPro
 				backgroundColor: card.colors.primary,
 				boxShadow: `0 10px 30px ${card.colors.shadow}`,
 			}}
-			className="chroma-card w-full h-100 @md:h-84 @xl:h-72 cursor-pointer overflow-hidden rounded-xl transition-all duration-300"
+			className="chroma-card w-80 h-100 flex-shrink-0 cursor-pointer overflow-hidden rounded-xl transition-all duration-300"
 		>
 			<div className="relative flex h-full flex-col overflow-hidden rounded-xl" style={{ color: card.colors.text }}>
 				{/* 背景装饰 */}
@@ -154,28 +154,30 @@ export function ModernAgentCard({ card, onClick, index = 0 }: ModernAgentCardPro
 				</div>
 
 				{/* 卡片内容 */}
-				<div className="flex-1 px-3 py-1 min-h-0">
+				<div className="flex-1 px-3 py-1 min-h-0 min-h-[100px]">
 					<div
-						className="rounded-lg p-3 backdrop-blur-sm h-full flex flex-col"
+						className="rounded-lg p-3 backdrop-blur-sm h-full flex flex-col overflow-hidden"
 						style={{
 							backgroundColor: `${card.colors.text}10`,
 							border: `1px solid ${card.colors.text}20`
 						}}
 					>
-						<div className="flex items-center gap-1.5 mb-2">
+						<div className="flex items-center gap-1.5 mb-2 shrink-0">
 							<Users className="h-3 w-3 opacity-80" />
 							<span className="text-xs font-medium">
 								{card.instanceCount} 个智能体
 							</span>
 						</div>
-						<p className="text-xs leading-relaxed line-clamp-none opacity-90 flex-1 min-h-0">
-							{card.description}
-						</p>
+						<div className="flex-1 min-h-0 overflow-y-auto">
+							<p className="text-xs leading-relaxed opacity-90">
+								{card.description}
+							</p>
+						</div>
 					</div>
 				</div>
 
 				{/* 卡片底部 */}
-				<div className="p-3">
+				<div className="p-3 shrink-0">
 					<div
 						className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs backdrop-blur-sm"
 						style={{

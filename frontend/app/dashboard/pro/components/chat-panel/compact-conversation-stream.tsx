@@ -23,7 +23,6 @@ import { useChatController } from "./contexts/chat-controller-context"
 
 export function CompactConversationStream() {
 	const [isMounted, setIsMounted] = useState(false)
-	const messagesEndRef = useRef<HTMLDivElement>(null)
 	const viewportRef = useRef<HTMLDivElement | null>(null)
 	const eventBus = useEventBus()
 	const [isAutoScroll, setIsAutoScroll] = useState(true)
@@ -179,13 +178,26 @@ export function CompactConversationStream() {
 		return unsubscribe
 	}, [eventBus])
 
-	// 自动滚动到底部
+	const scrollToBottom = useCallback(() => {
+		const viewport = viewportRef.current
+		if (!viewport) {
+			return
+		}
+		const target = viewport.scrollHeight - viewport.clientHeight
+		if (target <= 0) {
+			return
+		}
+		// 只滚动内部 viewport，避免移动端把整个页面一起带到底部
+		viewport.scrollTo({ top: target, behavior: "smooth" })
+	}, [])
+
+	// 自动滚动到底部（仅作用于内部 viewport，避免影响页面整体滚动）
 	useEffect(() => {
 		if (!isAutoScroll) {
 			return
 		}
-		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-	}, [messages, isLoading, isAutoScroll])
+		scrollToBottom()
+	}, [isAutoScroll, isLoading, messages, scrollToBottom])
 
 	const AUTO_SCROLL_THRESHOLD = 64
 	const hasStreamingActions = messages.some((message) => {
@@ -286,14 +298,10 @@ export function CompactConversationStream() {
 
 	return (
 		<ScrollArea
-			className='h-full px-4'
+			className='h-full px-1 sm:px-2 md:px-4'
 			viewportRef={viewportRef}
 			viewportProps={{
 				onScroll: handleViewportScroll,
-			}}
-			style={{
-				scrollBehavior: "auto",
-				WebkitOverflowScrolling: "auto",
 			}}
 		>
 			<div className='space-y-4 pb-32'>
@@ -333,7 +341,7 @@ export function CompactConversationStream() {
 				)}
 
 				{/* 滚动目标 */}
-				<div ref={messagesEndRef} />
+				<div />
 			</div>
 		</ScrollArea>
 	)

@@ -358,8 +358,8 @@ export default function AuthPage() {
         </div>
 
         <div className="w-full max-w-5xl mx-auto h-auto max-h-[85vh] flex flex-col md:flex-row rounded-2xl shadow-2xl overflow-hidden bg-card">
-          {/* Left Panel */}
-          <div className="w-full md:w-2/5 bg-slate-900 flex flex-col items-center justify-center p-12 text-center">
+          {/* Left Panel - 桌面端显示，移动端隐藏 */}
+          <div className="hidden md:flex md:w-2/5 bg-slate-900 flex-col items-center justify-center p-12 text-center">
             <Image src="/logo/logow.png" alt="Society Zero Universe Logo" width={150} height={150} className="mb-6" />
             <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
               探索、模拟、洞察
@@ -372,8 +372,9 @@ export default function AuthPage() {
           {/* Right Panel */}
           <div className="w-full md:w-3/5 flex flex-col items-center justify-center p-6 sm:p-8 lg:p-12 overflow-y-auto min-h-[500px]">
             <div className="w-full max-w-md">
+    
                           <CardHeader className="text-center px-0 pb-4">
-                            <CardTitle className="text-3xl font-bold tracking-tight text-foreground lg:text-4xl">欢迎使用 Society Zero Universe</CardTitle>
+                            <CardTitle className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">欢迎使用 Society Zero Universe</CardTitle>
                           </CardHeader>
               <CardContent className="px-0">
                 {error && (
@@ -384,8 +385,8 @@ export default function AuthPage() {
 
                 <Tabs defaultValue="login" className="w-full">
                   <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="login" className="text-base data-[state=active]:text-blue-600">登录</TabsTrigger>
-                    <TabsTrigger value="register" className="text-base data-[state=active]:text-blue-600">注册</TabsTrigger>
+                    <TabsTrigger value="login" className="text-sm sm:text-base data-[state=active]:text-blue-600">登录</TabsTrigger>
+                    <TabsTrigger value="register" className="text-sm sm:text-base data-[state=active]:text-blue-600">注册</TabsTrigger>
                   </TabsList>
                   <TabsContent value="login">
                     <div className="space-y-6 pt-6">
@@ -434,7 +435,7 @@ export default function AuthPage() {
                           <span className="w-full border-t" />
                         </div>
                         <div className="relative flex justify-center text-xs uppercase">
-                          <span className="bg-background px-2 text-muted-foreground">或者通过 <span className="font-semibold text-foreground">深圳大学统一身份认证</span> 登录</span>
+                          <span className="bg-background px-2 text-muted-foreground">或者通过 <span className="font-semibold text-foreground hidden sm:inline">深圳大学统一身份认证</span><span className="font-semibold text-foreground sm:hidden">深大认证</span> 登录</span>
                         </div>
                       </div>
                       <div className="grid grid-cols-1 gap-4">
@@ -492,13 +493,22 @@ export default function AuthPage() {
                               variant="outline"
                               onClick={sendEmailVerificationCode}
                               disabled={emailCodeSending || emailCodeCountdown > 0 || !registerForm.email}
-                              className="whitespace-nowrap"
+                              className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-3"
                             >
-                              {emailCodeSending
-                                ? "发送中..."
-                                : emailCodeCountdown > 0
-                                ? `${emailCodeCountdown}s`
-                                : "发送验证码"}
+                              <span className="hidden sm:inline">
+                                {emailCodeSending
+                                  ? "发送中..."
+                                  : emailCodeCountdown > 0
+                                  ? `${emailCodeCountdown}s`
+                                  : "发送验证码"}
+                              </span>
+                              <span className="sm:hidden">
+                                {emailCodeSending
+                                  ? "发送中"
+                                  : emailCodeCountdown > 0
+                                  ? `${emailCodeCountdown}s`
+                                  : "发送"}
+                              </span>
                             </Button>
                           </div>
                         </div>
@@ -614,13 +624,22 @@ export default function AuthPage() {
                         variant="outline"
                         onClick={sendResetVerificationCode}
                         disabled={resetCodeSending || resetCodeCountdown > 0 || !resetForm.email}
-                        className="whitespace-nowrap"
+                        className="whitespace-nowrap text-xs sm:text-sm px-2 sm:px-3"
                       >
-                        {resetCodeSending
-                          ? "发送中..."
-                          : resetCodeCountdown > 0
-                          ? `${resetCodeCountdown}s`
-                          : "发送验证码"}
+                        <span className="hidden sm:inline">
+                          {resetCodeSending
+                            ? "发送中..."
+                            : resetCodeCountdown > 0
+                            ? `${resetCodeCountdown}s`
+                            : "发送验证码"}
+                        </span>
+                        <span className="sm:hidden">
+                          {resetCodeSending
+                            ? "发送中"
+                            : resetCodeCountdown > 0
+                            ? `${resetCodeCountdown}s`
+                            : "发送"}
+                        </span>
                       </Button>
                     </div>
                   </div>

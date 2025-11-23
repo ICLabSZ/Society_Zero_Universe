@@ -9,8 +9,7 @@ import { useAuth } from "@/app/login/context"
 interface ModelMarketplaceProps {
   onSelectModel: (model: ModelInfo) => void
   onStartChat?: (model: ModelInfo) => void
-  favoriteModels: { [key: string]: boolean }
-  onToggleFavorite: (modelId: string) => void
+  disabled?: boolean // 新增：是否禁用卡片点击
 }
 
 const mockModels: ModelInfo[] = [
@@ -138,11 +137,10 @@ const mockModels: ModelInfo[] = [
 
 const categories = ["全部", "语言模型", "Llama", "DeepSeek"]
 
-export default function ModelMarketplace({ 
-  onSelectModel, 
-  onStartChat, 
-  favoriteModels, 
-  onToggleFavorite 
+export default function ModelMarketplace({
+  onSelectModel,
+  onStartChat,
+  disabled = false
 }: ModelMarketplaceProps) {
   const { user } = useAuth()
   const [searchQuery, setSearchQuery] = useState("")
@@ -163,6 +161,7 @@ export default function ModelMarketplace({
   }
 
   const handleModelChat = (model: ModelInfo) => {
+    if (disabled) return // 如果禁用，不处理点击
     if (onStartChat) {
       onStartChat(model)
     } else {
@@ -170,83 +169,21 @@ export default function ModelMarketplace({
     }
   }
 
-  const toggleFavorite = async (modelInfo: ModelInfo) => {
-    if (!user) return // 如果用户未登录，不允许收藏
-    
-    const modelId = modelInfo.id
-    const action = favoriteModels[modelId] ? 'remove' : 'add'
-
-    try {
-      const response = await fetch('/api/models/favorite', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userId: user.id,
-          modelId,
-          action,
-          // 添加完整的模型配置
-          modelConfig: {
-            id: modelId,
-            name: modelInfo.displayName,
-            apiKey: modelInfo.defaultApiKey || "",
-            baseUrl: modelInfo.defaultBaseUrl || "https://api.siliconflow.cn/v1",
-            model: modelInfo.name,
-            temperature: 0.7,
-            maxTokens: 4096,
-            topP: 0.9,
-            frequencyPenalty: 0,
-            presencePenalty: 0,
-            // 添加更多模型信息
-            provider: modelInfo.company,
-            description: modelInfo.description,
-            parameters: modelInfo.parameters,
-            size: modelInfo.size,
-            languages: modelInfo.languages,
-            rating: modelInfo.rating,
-            category: modelInfo.category,
-            downloads: modelInfo.downloads,
-            // 模型特性
-            enableThinking: modelInfo.name.includes("QwQ") || modelInfo.name.includes("thinking"),
-            thinkingBudget: 4096,
-            minP: 0.05,
-            topK: 50,
-            n: 1,
-            stop: null,
-            // 状态信息
-            status: "active",
-            isDeployed: false,
-            lastUsed: new Date().toISOString()
-          }
-        }),
-      })
-
-      if (response.ok) {
-        const { success, favorites, models } = await response.json()
-        if (success) {
-          onToggleFavorite(modelId)
-          // 这里可以添加回调函数来更新父组件的模型列表
-        }
-      }
-    } catch (error) {
-      console.error('更新收藏状态失败:', error)
-    }
-  }
-
+  
   return (
     <div className="space-y-6">
       {/* 标题和搜索 */}
       <div>
-        <p className="text-gray-600 mb-6">通过和我们推荐的模型进行对话，体验大模型的强大能力吧</p>
-        
-        <div className="relative mb-6">
+        <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">通过和我们推荐的模型进行对话，体验大模型的强大能力吧</p>
+
+        <div className="relative mb-4 sm:mb-6">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
           <Input
             placeholder="搜索模型名称或描述..."
             value={searchQuery}
+            withLeftIcon
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="pl-10 text-sm"
           />
         </div>
       </div>
@@ -270,22 +207,20 @@ export default function ModelMarketplace({
       </div> */}
 
       {/* 模型网格 */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 ${disabled ? 'opacity-60 pointer-events-none' : ''}`}>
         {filteredModels.map((model) => (
           <ModelCard
             key={model.id}
             model={model}
             onDetail={() => handleModelDetail(model)}
             onChat={() => handleModelChat(model)}
-            isFavorite={favoriteModels[model.id] || false}
-            onToggleFavorite={() => toggleFavorite(model)}
           />
         ))}
       </div>
 
       {filteredModels.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500">没有找到匹配的模型</p>
+        <div className="text-center py-8 sm:py-12">
+          <p className="text-sm sm:text-base text-gray-500">没有找到匹配的模型</p>
         </div>
       )}
     </div>

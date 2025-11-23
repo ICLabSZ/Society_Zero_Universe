@@ -84,12 +84,16 @@ export class ProjectService {
 					: []
 			return rawList.map((item: any) => this.normalizeProject(item))
 		} catch (error) {
-			if (isNetworkError(error)) {
+			// 标记为网络错误以便上层处理
+			if (isNetworkError(error) || error?.code === 'NETWORK_ERROR' || error?.message?.includes('Network Error')) {
 				console.warn("获取项目列表失败：后端不可用")
+				const networkError = new Error('Network Error')
+				networkError.code = 'NETWORK_ERROR'
+				throw networkError
 			} else {
 				console.error("获取项目列表失败:", error)
+				throw error
 			}
-			throw error
 		}
 	}
 
