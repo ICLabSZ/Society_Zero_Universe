@@ -50,19 +50,20 @@ export default function VersionSelector() {
                   <Zap className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
                 <div className="flex items-baseline gap-1">
-                  <h2 className="text-base sm:text-lg font-bold">Basic</h2>
+                  <h2 className="text-base sm:text-3xl font-bold">Basic</h2>
                 </div>
-                <p className="text-xs opacity-90">适合入门用户的基础实验</p>
+                <p className="text-xs opacity-90">适合入门用户的体验社会模拟</p>
               </div>
 
               {/* Content */}
               <div className="p-3 sm:p-4 md:p-5 flex-1 flex flex-col justify-center">
                 <div className="space-y-2 sm:space-y-3 mb-6">
                   {[
+                    "简洁易用界面",
+                    "支持MCPs功能",
+                    "使用自然语言启动模拟实验",
                     "体验仿真实验运行",
-                    "问卷调查系统",
-                    "基础学术工具",
-                    "简洁易用界面"
+                    "四种可用的模拟模版",
                   ].map((feature, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <div className="w-3 h-3 sm:w-4 sm:h-4 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -103,20 +104,20 @@ export default function VersionSelector() {
                   <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
                 <div className="flex items-baseline gap-1">
-                  <h2 className="text-base sm:text-lg font-bold">Pro</h2>
+                  <h2 className="text-base sm:text-3xl font-bold">Pro</h2>
                 </div>
-                <p className="text-xs opacity-90">专业用户的进阶功能</p>
+                <p className="text-xs opacity-90">专业的社会模拟实验设计</p>
               </div>
 
               {/* Content */}
               <div className="p-3 sm:p-4 md:p-5 flex-1 flex flex-col justify-center">
                 <div className="space-y-1 sm:space-y-1.5 mb-4">
                   {[
-                    "所有 Basic 版功能",
-                    "AI对话式实验设计",
-                    "高级数据分析工具",
-                    "实验记录本功能",
-                    "专业技术支持"
+                    "对话式实验设计",
+                    "全自动资产生成",
+                    "支持10万+智能体模拟",
+                    "支持全息实验记录本",
+                    "模拟实验全流程可跟踪",
                   ].map((feature, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <div className="w-3 h-3 sm:w-4 sm:h-4 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">

@@ -57,6 +57,7 @@ class ExperimentCoordinator:
         project_id: str,
         workspace_root: Path,
         specification: ExperimentSpecification,
+        user_id: str,
     ) -> ExperimentPreparationResult:
         """
         静态化实验资产并生成实验目录。
@@ -110,6 +111,7 @@ class ExperimentCoordinator:
             agent_set_name=agent_set_name,
             environment_name=environment_name,
             reduction_meta=reduction_meta,
+            user_id=user_id,
         )
 
         def _workspace_path(path_like: Path | str) -> str:
@@ -221,6 +223,7 @@ class ExperimentCoordinator:
         agent_set_name: str,
         environment_name: str,
         reduction_meta: Optional[Dict[str, Any]] = None,
+        user_id: str,
     ) -> Tuple[ExperimentPackageSummary, Dict[str, str]]:
         """写入实验目录及所有静态化文件，并构建运行时模型配置。"""
 
@@ -306,6 +309,7 @@ class ExperimentCoordinator:
         runtime_config, env_overrides = self._generate_runtime_model_assets(
             schedule_data=schedule_data,
             agent_set_data=agent_set_data,
+            user_id=user_id,
         )
         runtime_path = experiment_root / "runtime_models.json"
         runtime_path.write_text(json.dumps(runtime_config, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -369,6 +373,7 @@ class ExperimentCoordinator:
         *,
         schedule_data: Dict[str, Any],
         agent_set_data: Dict[str, Any],
+        user_id: str,
     ) -> Tuple[Dict[str, Any], Dict[str, str]]:
         """生成运行时模型配置文件内容与环境变量映射。"""
 
@@ -390,7 +395,7 @@ class ExperimentCoordinator:
             runtime_config["default_model_id"] = next(iter(model_ids))
 
         for model_id in sorted(model_ids):
-            config = self.model_config_service.resolve_model_config(model_id)
+            config = self.model_config_service.resolve_model_config(model_id, user_id=user_id)
             if config is None:
                 raise ValueError(f"未找到模型配置: {model_id}")
 

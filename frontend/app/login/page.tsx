@@ -364,9 +364,9 @@ export default function AuthPage() {
             <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
               探索、模拟、洞察
             </h2>
-            <p className="text-slate-400 max-w-sm text-sm lg:text-base">
-              在 Society Zero Universe 中构建复杂的虚拟社会，运行模拟实验，并从智能体的涌现行为中获得前所未有的洞察。
-            </p>
+            {/* <p className="text-slate-400 max-w-sm text-sm lg:text-base">
+              在 Society Zero Universe 中构建复杂的虚拟社会，运行模拟实验，获得前所未有的洞察。
+            </p> */}
           </div>
 
           {/* Right Panel */}

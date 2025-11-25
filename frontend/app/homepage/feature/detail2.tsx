@@ -4,10 +4,10 @@ import { CheckCircle2 } from 'lucide-react';
 
 // 将特性列表定义为一个数组，方便维护
 const features = [
-  '专业化的社会科学实验系统，涵盖问卷设计、实验流程管理、数据收集与分析等功能',
-    '多样化的实验模板，支持在线实验、线下实验、混合实验等多种形式',
-    '便捷的协作工具，支持团队成员共同设计与管理实验项目',
-    '丰富的数据导出选项，支持多种格式，方便后续数据分析与处理',
+  '提供实验记录本用以复现实验',
+  '实验每个步骤产生的数据同步被记录，确保实验可重复。',
+  '平台完整保存智能体的思考过程让实验过程逻辑清晰，纠错能力得到保证',
+  '告别黑盒，自动生成“结构化实验记录本”，关键指标全程留痕',
 ];
 
 const FeatureSection2 = () => {
@@ -18,10 +18,10 @@ const FeatureSection2 = () => {
         {/* 顶部标题区域 */}
         <div className="text-center">
           <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-tight">
-            完善的实验生态
+            完善的实验记录
           </h2>
           <p className="mt-4 text-lg text-secondary-foreground sm:text-xl">
-            “荔算万象”提供专业化的应用系统，满足不同科研场景的需求
+            “Society Zero Universe” 提供全程数据可追踪的设计理念，实现实验运行的“透明化”
           </p>
         </div>
 
@@ -31,7 +31,7 @@ const FeatureSection2 = () => {
           {/* 左侧图片展示 */}
           <div>
             <Image
-              src="https://fastchart.cn/assets/feature_charts.webp" // 对应 public 文件夹中的图片路径
+              src="./feature/data.svg" // 对应 public 文件夹中的图片路径
               alt="文献罗盘产品界面截图"
               width={1200}
               height={900}

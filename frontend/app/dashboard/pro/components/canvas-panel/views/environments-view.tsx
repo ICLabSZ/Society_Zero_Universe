@@ -315,8 +315,8 @@ export function EnvironmentsView() {
     <div className="h-full flex flex-col bg-background">
       <div className="px-3 sm:px-6 pt-6 pb-2 flex-shrink-0">
         <div>
-          <h2 className="text-2xl font-bold">模拟空间</h2>
-          <p className="text-muted-foreground text-sm">项目的环境配置列表</p>
+          <h2 className="text-2xl font-bold">模拟空间(Environment)</h2>
+          <p className="text-muted-foreground text-sm">模拟实验中对模拟环境的设置</p>
         </div>
       </div>
 

@@ -30,7 +30,7 @@ const Footer = () => {
               </div>
             </div>
             <p className="text-sm">
-              Society Zero Universe 致力于与国内同行一起打造优秀的“社会科学+大语言模型”仿真模拟平台
+              Society Zero Universe 致力于与国内同行一起打造优秀的 “社会科学+大语言模型” 仿真模拟平台
             </p>
             {/* <div className="flex space-x-4">
               {socialLinks.map((link, index) => (
@@ -77,10 +77,10 @@ const Footer = () => {
         </div>
 
         {/* 底部版权和备案信息 */}
-        <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center text-sm">
-          <p className="mb-4 md:mb-0">&copy; 2025 荔算万象 (Society Zero Universe)</p>
+        {/* <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center text-sm">
+          <p className="mb-4 md:mb-0">&copy; 2025 Society Zero Universe (Society Zero Universe)</p>
           <p>粤ICP备xxxxxx号</p>
-        </div>
+        </div> */}
       </div>
     </footer>
   );

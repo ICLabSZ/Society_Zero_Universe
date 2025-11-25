@@ -319,9 +319,9 @@ export default function SidebarPage() {
         <div className={`p-4 border-b border-gray-700 flex h-[100px] ${isCollapsed ? 'flex-col justify-center items-center space-y-2' : 'flex-row items-center justify-between'}`}>
           <Link href="/dashboard/overview" className="flex items-center cursor-pointer">
             <Image
-                src={isCollapsed ? "/logo/logow.png" : "/logo/logowrf.png"}
+                src={isCollapsed ? "/logo/logow.png" : "/logo/wenzi.png"}
                 alt="Society Zero Universe Logo"
-                width={isCollapsed ? 40 : 120}
+                width={isCollapsed ? 40 : 140}
                 height={isCollapsed ? 40 : 50}
                 className="text-black flex-shrink-0 hover:opacity-80 transition-opacity"
               />

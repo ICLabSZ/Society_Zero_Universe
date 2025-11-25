@@ -4,10 +4,12 @@ import { CheckCircle2 } from 'lucide-react';
 
 // 将特性列表定义为一个数组，方便维护
 const features = [
-  '所见即所得，通过与大语言模型对话，实时调整实验内容与流程',
-  '深度设计实验方案，涵盖世界环境、智能体设定、变量控制、数据收集等环节',
-  '保存实验记录本，便于回顾与修改，支持多轮迭代完善实验设计',
+  '将社会学家的“定性构想”无损转化为“实验思路”',
   '低门槛使用，无需编程基础，任何用户均可轻松上手设计复杂实验',
+  '将自然语言描述的研究构想方案自动解构为具体的实验资产配置',
+  '自动生成智能体、模拟空间、控制逻辑、实验流程四大实验必需的资源以保证实验从设计到运行',
+  '强调对环境、交互规则和数据的精确定义与控制',
+
 ];
 
 const FeatureSection = () => {
@@ -18,10 +20,10 @@ const FeatureSection = () => {
         {/* 顶部标题区域 */}
         <div className="text-center">
           <h2 className="text-3xl sm:text-4xl font-bold text-primary tracking-tight">
-            强大的实验扩展功能
+            人文社科引导，AI辅助实验设计
           </h2>
           <p className="mt-4 text-lg text-secondary-foreground sm:text-xl">
-            “荔算万象”提供自由度极高的实验扩展功能，通过与先进的大语言模型对话，来逐渐设计实验实验内容
+            “Society Zero Universe” 提供自由度极高的实验扩展功能，通过与通用大语言模型或垂类学科大模型对话，自动化生成实验内容
           </p>
         </div>
 
@@ -48,10 +50,10 @@ const FeatureSection = () => {
           {/* 右侧图片展示 */}
           <div>
             <Image
-              src="./images/chat-jiemian.png" // 对应 public 文件夹中的图片路径
+              src="./feature/chat.svg" // 对应 public 文件夹中的图片路径
               alt="文献罗盘产品界面截图"
-              width={1200}
-              height={900}
+              width={1600}
+              height={1200}
               className="rounded-xl shadow-2xl"
             />
           </div>

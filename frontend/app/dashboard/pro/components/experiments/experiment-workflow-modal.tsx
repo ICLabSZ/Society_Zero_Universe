@@ -67,7 +67,7 @@ interface ExperimentWorkflowModalProps {
 }
 
 const STEP_LABELS: Record<ExperimentWorkflowModalProps["step"], string> = {
-	select: "选择 Schedule",
+	select: "选择实验流程",
 	review: "速览确认",
 }
 
@@ -244,7 +244,7 @@ export function ExperimentWorkflowModal({
 				<div>
 					<CardTitle className={cn(isMobile ? 'text-sm' : 'text-base')}>运行步骤预览</CardTitle>
 					<CardDescription className={cn(isMobile ? 'text-xs mt-0.5' : 'text-sm')}>
-						{isMobile ? '查看所选 Schedule 的运行流程' : '预览所选 Schedule 的运行流程。'}
+						{isMobile ? '查看所选 Schedule 的运行流程' : '预览所选 实验流程的运行流程。'}
 					</CardDescription>
 				</div>
 				{/* {isMobile ? null : (
@@ -257,7 +257,7 @@ export function ExperimentWorkflowModal({
 				isMobile ? 'px-3 pb-3' : 'flex-1 overflow-y-auto'
 			)}>
 				{!selectedScheduleName ? (
-					<p className={cn('text-muted-foreground', isMobile ? 'text-xs' : 'text-sm')}>请先在上方选择一个 Schedule。</p>
+					<p className={cn('text-muted-foreground', isMobile ? 'text-xs' : 'text-sm')}>请先在上方选择一个实验流程。</p>
 				) : isLoadingSteps ? (
 					<div className={cn('flex items-center gap-2 text-muted-foreground', isMobile ? 'text-xs' : 'text-sm')}>
 						<Loader2 className={cn('animate-spin', isMobile ? 'h-3 w-3' : 'h-4 w-4')} />
@@ -570,8 +570,8 @@ export function ExperimentWorkflowModal({
 						<DialogTitle>{STEP_LABELS[step]}</DialogTitle>
 						<DialogDescription>
 							{step === "select"
-								? "请选择要运行的 Schedule。"
-								: "确认关联资产与配置，无需再手动选择智能体与模拟空间。"}
+								? "请选择要运行的实验流程"
+								: "确认关联资产与配置，无需再手动选择智能体与模拟空间"}
 						</DialogDescription>
 					</DialogHeader>
 				)}
@@ -584,8 +584,8 @@ export function ExperimentWorkflowModal({
 						<h2 className="text-base font-semibold mb-1.5">{STEP_LABELS[step]}</h2>
 						<p className="text-xs text-muted-foreground leading-relaxed">
 							{step === "select"
-								? "请选择要运行的 Schedule。"
-								: "确认关联资产与配置，无需再手动选择智能体与模拟空间。"}
+								? "请选择要运行的实验流程"
+								: "确认关联资产与配置，无需再手动选择智能体与模拟空间"}
 						</p>
 					</div>
 				)}

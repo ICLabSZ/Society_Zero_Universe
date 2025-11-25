@@ -243,7 +243,7 @@ class AgentManager:
             # },
             # supports_strict_mode=False,  # DeepSeek API 不支持 strict mode
             base_url="https://open.bigmodel.cn/api/coding/paas/v4/",
-            api_key="e3551d39b3de15a0ddcd05c8d887cac0.hnGI7DEUu4ky15Vz",
+            api_key="5151d81f81584938be4ab607e84c112b.8hDoAAl7wq5QDuZb",
             model="glm-4.6",
             extra_body={
                 "enable_thinking": False

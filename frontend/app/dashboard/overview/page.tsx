@@ -12,7 +12,7 @@ import {
   PlaySquare,
   Share2,
   User,
-  Home,
+  BookCheck,
 } from "lucide-react"
 
 import {
@@ -43,8 +43,8 @@ const featureHighlights = [
         icon: <Share2 className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600"/>
     },
     {
-        title: "Notebook 集成",
-        description: "无缝集成Jupyter Notebook，提供强大的数据分析和自定义脚本能力。",
+        title: "问卷调查",
+        description: "集成问卷调查功能，支持使用自定义问卷对LLM模拟的预设角色进行调研。",
         icon: <Notebook className="h-5 w-5 sm:h-6 sm:w-6 text-gray-600"/>
     },
 ]
@@ -58,9 +58,9 @@ export default function OverviewPage() {
         <Card className="bg-gradient-to-br from-gray-50 to-gray-100 border-0 shadow-sm">
             <CardContent className="p-4 sm:p-6 md:p-8 flex flex-col items-center gap-4 sm:gap-6 md:gap-8">
                 <div className="flex-1 text-center">
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-gray-900">欢迎来到智能体社会模拟平台</h1>
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-gray-900">欢迎来到LLMs社会仿真模拟平台</h1>
                     <p className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600">
-                        在这里，您可以构建复杂的虚拟社会，设计拥有不同行为逻辑的智能体（Agent），并通过运行模拟实验来探索和验证您的社会科学理论。
+                        在这里，您可以构建复杂的虚拟社会，设计拥有不同行为逻辑的智能体，并通过运行模拟实验来探索和验证您的社会科学理论。
                     </p>
                 </div>
             </CardContent>
@@ -71,21 +71,21 @@ export default function OverviewPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-xs sm:text-sm font-medium">精选实验案例</CardTitle>
-              <Bot className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+              <BookCheck className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-xl sm:text-2xl font-bold">20+</div>
+              <div className="text-xl sm:text-2xl font-bold">4</div>
               <p className="text-xs text-muted-foreground">内置社会学、经济学等经典场景</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-xs sm:text-sm font-medium">开放模型架构</CardTitle>
-              <Cpu className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+              <CardTitle className="text-xs sm:text-sm font-medium">单系统并发支持</CardTitle>
+              <Bot className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-xl sm:text-2xl font-bold">开放架构</div>
-              <p className="text-xs text-muted-foreground">内置免费模型，并支持接入付费API</p>
+              <div className="text-xl sm:text-2xl font-bold">100k+</div>
+              <p className="text-xs text-muted-foreground">支持十万级别的智能体数量模拟</p>
             </CardContent>
           </Card>
           <Card>
@@ -94,7 +94,7 @@ export default function OverviewPage() {
               <Library className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-xl sm:text-2xl font-bold">14+</div>
+              <div className="text-xl sm:text-2xl font-bold">12</div>
               <p className="text-xs text-muted-foreground">覆盖新闻、金融、健康等领域</p>
             </CardContent>
           </Card>
@@ -105,7 +105,7 @@ export default function OverviewPage() {
             </CardHeader>
             <CardContent>
               <div className="text-xl sm:text-2xl font-bold">3+</div>
-              <p className="text-xs text-muted-foreground">城市、网络、市场等多种结构</p>
+              <p className="text-xs text-muted-foreground">城市、网络、Round-Robin等多种结构</p>
             </CardContent>
           </Card>
         </div>
@@ -127,7 +127,7 @@ export default function OverviewPage() {
                     <div className="flex items-start gap-2 sm:gap-3 justify-end">
                         <div className="bg-primary text-primary-foreground p-2 sm:p-3 rounded-lg max-w-[75%] sm:max-w-[85%]">
                             <p className="text-xs sm:text-sm italic">
-                                "模拟一个包含基本面投资者和趋势投资者的金融市场，观察在没有外部冲击的情况下，资产泡沫如何内生形成与崩溃..."
+                                我想模拟一个包含100人的社区，观察谣言在社区里的传播
                             </p>
                         </div>
                         <Avatar className="h-6 w-6 sm:h-8 sm:w-8">
@@ -144,11 +144,39 @@ export default function OverviewPage() {
                         </Avatar>
                         <div className="bg-white border p-2 sm:p-3 rounded-lg max-w-[75%] sm:max-w-[85%]">
                             <p className="text-xs sm:text-sm">
-                                好的，已理解您的实验意图。正在为您生成包含两种投资者Agent的金融市场蓝图，并配置价格波动和交易行为的核心逻辑...
+                                谣言的初始传播人数是几人呢？
+                            </p>
+                            {/* <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+                                <Loader2 className="h-3 w-3 animate-spin"/>
+                                <span className="text-xs">实验资产生成中...</span>
+                            </div> */}
+                        </div>
+                    </div>
+                     <div className="flex items-start gap-2 sm:gap-3 justify-end">
+                        <div className="bg-primary text-primary-foreground p-2 sm:p-3 rounded-lg max-w-[75%] sm:max-w-[85%]">
+                            <p className="text-xs sm:text-sm italic">
+                                定为10人吧
+                            </p>
+                        </div>
+                        <Avatar className="h-6 w-6 sm:h-8 sm:w-8">
+                            <AvatarFallback className="text-xs sm:text-sm"><User className="h-3 w-3 sm:h-4 sm:w-4"/></AvatarFallback>
+                        </Avatar>
+                    </div>
+
+                    {/* Assistant Message */}
+                    <div className="flex items-start gap-2 sm:gap-3">
+                        <Avatar className="h-6 w-6 sm:h-8 sm:w-8">
+                            <AvatarFallback className="bg-blue-600 text-white">
+                                <Bot className="h-3 w-3 sm:h-4 sm:w-4"/>
+                            </AvatarFallback>
+                        </Avatar>
+                        <div className="bg-white border p-2 sm:p-3 rounded-lg max-w-[75%] sm:max-w-[85%]">
+                            <p className="text-xs sm:text-sm">
+                                好的，这就为您生成实验用资产！
                             </p>
                             <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
                                 <Loader2 className="h-3 w-3 animate-spin"/>
-                                <span className="text-xs">蓝图生成中...</span>
+                                <span className="text-xs">实验资产生成中...</span>
                             </div>
                         </div>
                     </div>
@@ -158,7 +186,7 @@ export default function OverviewPage() {
             {/* Core Features Section */}
             <Card className="lg:col-span-1 flex flex-col">
                 <CardHeader>
-                    <CardTitle className="text-lg sm:text-xl md:text-2xl">平台特色功能</CardTitle>
+                    <CardTitle className="text-lg sm:text-xl md:text-2xl">其他平台特色功能</CardTitle>
                     <CardDescription className="text-sm sm:text-base">我们提供了一系列强大工具来支持您的研究。</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow grid grid-cols-1 gap-4 sm:gap-6">

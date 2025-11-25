@@ -156,13 +156,13 @@ const initialProvidedModels: Model[] = [
     image: "https://brandlogos.net/wp-content/uploads/2025/02/deepseek_logo_icon-logo_brandlogos.net_s5bgc-512x389.png",
   },
   {
-    id: "provided-2",
+    id: "qwen3-30b",
     name: "Qwen3 30B MoE",
     provider: "Alibaba Cloud",
-    modelId: "qwen3-30b-moe",
-    model: "Qwen/Qwen3-30B",
-    baseUrl: "https://api.siliconflow.cn/v1",
-    apiKey: "sk-hmcloyqlruxzstojwexnhzvjvxwuqmevkokdhvtryxmsuvow",
+    modelId: "qwen3-30b",
+    model: "qwen3-30b",
+    baseUrl: "http://172.31.198.123:4000",
+    apiKey: "sk-1234",
     image: "https://img.alicdn.com/imgextra/i2/O1CN01Qta2HJ20Hu4u7BbWM_!!6000000006825-2-tps-1024-1024.png",
   },
   {
@@ -856,7 +856,7 @@ function ModelSettingsContent() {
             </div>
           </div>
 
-          <div className="relative mb-12">
+          {/* <div className="relative mb-12">
             <div className="absolute left-0 top-1 h-7 w-1 bg-green-500 rounded-full"></div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-800 mb-2 pl-4">提供的模型</h2>
             <p className="text-xs sm:text-sm text-gray-500 mb-4 sm:mb-6 pl-4">我们提供了一系列高性能的开源模型供您免费使用。</p>
@@ -870,7 +870,7 @@ function ModelSettingsContent() {
                 />
               ))}
             </div>
-          </div>
+          </div> */}
 
           <div className="relative mt-8 sm:mt-12">
             <div className="absolute left-0 top-1 h-7 w-1 bg-blue-500 rounded-full"></div>

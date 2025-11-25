@@ -358,7 +358,7 @@ export function LogicEditor({
 						<div className="border-b px-3 sm:px-6 py-2 flex items-center justify-between">
 							<TabsList>
 								<TabsTrigger value="info">说明</TabsTrigger>
-								<TabsTrigger value="source">源码</TabsTrigger>
+								{/* <TabsTrigger value="source">源码</TabsTrigger> */}
 							</TabsList>
 						</div>
 												<TabsContent value="info" className="flex-1 overflow-auto px-3 sm:px-6 pt-4 pb-6 space-y-6">

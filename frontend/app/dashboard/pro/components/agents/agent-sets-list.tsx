@@ -110,45 +110,8 @@ export function AgentSetsList({
 			.then((models) => {
 				if (!active) return
 
-				// 添加预设的"提供的模型"到列表中
-				const providedModels: ModelSummary[] = [
-					{
-						modelId: "deepseek-v2",
-						name: "DeepSeek-V2",
-						type: "llm",
-						baseUrl: "",
-						model: "deepseek-chat",
-						concurrency: null,
-						timeout: null,
-						metadata: { source: "provided" },
-						hasApiKey: true,
-					},
-					{
-						modelId: "qwen3-30b-moe",
-						name: "Qwen3 30B MoE",
-						type: "llm",
-						baseUrl: "",
-						model: "qwen3-30b",
-						concurrency: null,
-						timeout: null,
-						metadata: { source: "provided" },
-						hasApiKey: true,
-					},
-					{
-						modelId: "llama3-70b-instruct",
-						name: "Llama3-70B-Instruct",
-						type: "llm",
-						baseUrl: "",
-						model: "llama3-70b-instruct",
-						concurrency: null,
-						timeout: null,
-						metadata: { source: "provided" },
-						hasApiKey: true,
-					},
-				]
-
-				// 合并系统模型、用户模型和预设提供的模型
-				const allModels = [...models, ...providedModels]
+				// 直接使用后端API返回的模型列表（与model_setting页面保持一致）
+				const allModels = models
 				setAvailableModels(allModels)
 			})
 			.catch((error) => {

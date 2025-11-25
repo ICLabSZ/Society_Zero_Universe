@@ -9,7 +9,7 @@ qwen3_llm = LLMClient(base_url="https://hk.uniapi.io/v1", model="gpt-5-mini", th
 qwen3_llm_no_thinking = LLMClient(base_url="http://172.31.198.123:4000", model="qwen3-30b", thinking_mode=False)
 
 # gpt4_1_llm = LLMClient(base_url="https://api.agicto.cn/v1", api_key="sk-vDJLTC4AEExnmIOff6vZOnR149y8UHWJsyap8os3ZPyNRdnU", model="gpt-4.1")
-gpt4_1_llm = LLMClient(base_url="https://open.bigmodel.cn/api/coding/paas/v4/", api_key="e3551d39b3de15a0ddcd05c8d887cac0.hnGI7DEUu4ky15Vz", model="glm-4.6")
+gpt4_1_llm = LLMClient(base_url="https://open.bigmodel.cn/api/coding/paas/v4/", api_key="5151d81f81584938be4ab607e84c112b.8hDoAAl7wq5QDuZb", model="glm-4.6")
 
 os.environ["AMAP_MAPS_API_KEY"] = "a477edf89d6571229f25884005c5eb81"
 

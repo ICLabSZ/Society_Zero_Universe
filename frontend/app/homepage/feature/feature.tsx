@@ -1,5 +1,5 @@
 import { motion } from "framer-motion"
-import { MessageSquareText, Puzzle, BarChart3 } from "lucide-react"
+import { MessageSquareText, UsersRound, NotebookPen, PencilRuler } from "lucide-react"
 
 interface StudyCard {
   title: string
@@ -9,20 +9,25 @@ interface StudyCard {
 
 const studies: StudyCard[] = [
   {
-    title: "自然语言构建场景",
-    description: "无需编码，直接用自然语言设定模拟场景的运转规则。平台自动将指令转化为精确、可执行的模拟蓝图，让研究者专注于研究设计，并可随时调整模拟参数。",
+    title: "人文社科引领",
+    description: "以人文社科研究为核心导向，AI为辅助工具，聚焦社会科学实验研究。",
+    icon: <UsersRound className="w-8 h-8" />
+  },
+  {
+    title: "生成式工作流程",
+    description: '通过自然语言描述模拟构想，自动生成实验所需的资产。',
     icon: <MessageSquareText className="w-8 h-8" />
   },
   {
-    title: "高度可扩展的框架",
-    description: '基于开放的"能力模块"(MCPs)框架，支持智能体多样化技能。系统可自动生成新规则，轻松应对复杂场景，满足不同研究需求。',
-    icon: <Puzzle className="w-8 h-8" />
+    title: "动态生态扩展",
+    description: "使用模型上下文协议（MCP）作为平台的USB接口，获取外部数据用于模拟实验研究。",
+    icon: <PencilRuler className="w-8 h-8" />
   },
-  {
-    title: "全景数据分析",
-    description: "提供宏观群体行为到微观个体决策的完整数据视角，打通现象与动机的分析链路，为研究提供深度洞察。",
-    icon: <BarChart3 className="w-8 h-8" />
-  }
+    {
+    title: "全流程数据捕捉",
+    description: "每一步模拟均记录模拟环境变化与智能体思维过程，实验过程清晰。",
+    icon: <NotebookPen className="w-8 h-8" />
+  },
 ]
 
 export function FeaturedStudies() {
@@ -43,7 +48,7 @@ export function FeaturedStudies() {
             <p className="mx-auto max-w-2xl text-secondary-foreground text-lg sm:text-xl">我们的技术优势</p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full">
             {studies.map((study, index) => (
               <motion.div
                 key={index}

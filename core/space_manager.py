@@ -1652,6 +1652,7 @@ class SpaceManager:
         project_id: str,
         *,
         specification: ExperimentSpecification,
+        user_id: str,
     ) -> ExperimentPreparationResult:
         if self._experiment_coordinator is None:
             raise SpaceManagerError("ExperimentCoordinator 未初始化，无法静态化实验")
@@ -1661,6 +1662,7 @@ class SpaceManager:
             project_id=project_id,
             workspace_root=space.workspace_root,
             specification=specification,
+            user_id=user_id,
         )
         if result.env_overrides:
             async with self._env_overrides_lock:

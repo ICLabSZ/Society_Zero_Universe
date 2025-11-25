@@ -91,13 +91,13 @@ export function TrialRunDialog(props: TrialRunDialogProps) {
           <p className="text-xs uppercase text-muted-foreground">Trial Run</p>
           <DialogTitle>快速试运行</DialogTitle>
           <DialogDescription>
-            选择一个 Schedule，并设置最小步数与最大智能体数量，进行快速试运行验证。
+            选择一个实验流程，并设置最小步数与最大智能体数量，进行快速试运行验证。
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 flex-1 overflow-y-auto min-h-0 py-4">
           <div className="space-y-2">
-            <Label>选择 Schedule</Label>
+            <Label>选择实验流程</Label>
             {isLoadingOptions ? (
               <div className="flex h-24 items-center justify-center text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin" />

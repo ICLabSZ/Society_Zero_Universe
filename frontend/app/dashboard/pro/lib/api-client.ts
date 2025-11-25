@@ -147,30 +147,32 @@ apiClient.interceptors.response.use(
         }
 
         // 3. 其他错误（HTTP 4xx, 5xx 等）：正常打印
-        console.error("Response error:", error)
+        // 在浏览器环境使用 warn 避免 Next 开发环境弹出 "Console Error" 叠层
+        const logError = typeof window === "undefined" ? console.error : console.warn
+        logError("Response error:", error)
         if (error.response) {
             // 服务器返回错误状态码
             const status = error.response.status || 'unknown'
             const statusText = error.response.statusText || 'unknown'
-            console.error(`HTTP ${status}: ${statusText}`)
+            logError(`HTTP ${status}: ${statusText}`)
 
             // 打印详细的错误信息（安全检查）
             if (error.response && typeof error.response === 'object' && 'data' in error.response) {
                 const errorData = error.response.data
                 if (errorData && typeof errorData === 'object' && Object.keys(errorData).length === 0) {
-                    console.error("Error details: [Empty error object]")
+                    logError("Error details: [Empty error object]")
                 } else if (errorData) {
-                    console.error("Error details:", errorData)
+                    logError("Error details:", errorData)
                 } else {
-                    console.error("Error details: [No error data available]")
+                    logError("Error details: [No error data available]")
                 }
             }
         } else if (error.request) {
             // 请求发出但没有收到响应（应该已被上面的 isNetworkError 捕获）
-            console.error("No response received:", error.request)
+            logError("No response received:", error.request)
         } else {
             // 其他错误
-            console.error("Error:", error.message)
+            logError("Error:", error.message)
         }
         return Promise.reject(error)
     }

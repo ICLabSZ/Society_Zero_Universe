@@ -19,7 +19,7 @@
     "config": {
       "base_url": "https://hk.uniapi.io/v1",
       "model": "gpt-5-mini",
-      "api_key": "sk-PmAuvydpEyWjrCh_J7PHykLLlHooBnN1pfRXagEjR-wFx8NyM6y5L0cGGJk",
+      "api_key": "sk-DQrfn3KDqPm5vKr_Xna1SdcjWl0rYYw9D2c8RmeJZ_728cmRjz7oBmd-pLo",
       "concurrency": null,
       "timeout": null,
       "metadata": {}
@@ -33,6 +33,45 @@
       "base_url": "https://hk.uniapi.io/v1",
       "model": "gpt-4o",
       "api_key": "ccc",
+      "concurrency": null,
+      "timeout": null,
+      "metadata": {}
+    }
+  },
+  {
+    "model_id": "qwen3-30b",
+    "name": "Qwen3 30B MoE",
+    "type": "llm",
+    "config": {
+      "base_url": "http://172.31.198.123:4000",
+      "model": "openai/qwen3-30b",
+      "api_key": "sk-1234",
+      "concurrency": null,
+      "timeout": null,
+      "metadata": {}
+    }
+  },
+  {
+    "model_id": "THUDM/GLM-4-9B-0414",
+    "name": "GLM4 9B",
+    "type": "llm",
+    "config": {
+      "base_url": "https://api.siliconflow.cn/v1",
+      "model": "THUDM/GLM-4-9B-0414",
+      "api_key": "sk-hmcloyqlruxzstojwexnhzvjvxwuqmevkokdhvtryxmsuvow",
+      "concurrency": null,
+      "timeout": null,
+      "metadata": {}
+    }
+  },
+  {
+    "model_id": "qwen3-32b",
+    "name": "Qwen3 32B",
+    "type": "llm",
+    "config": {
+      "base_url": "https://cloud.infini-ai.com/maas/v1",
+      "model": "qwen3-32b",
+      "api_key": "sk-dat2d43ibh3n4opa",
       "concurrency": null,
       "timeout": null,
       "metadata": {}

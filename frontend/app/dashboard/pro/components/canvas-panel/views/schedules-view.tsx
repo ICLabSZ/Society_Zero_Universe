@@ -187,8 +187,8 @@ export function SchedulesView() {
     <div className='relative h-full overflow-hidden flex flex-col'>
       <div className="px-3 sm:px-6 pt-6 pb-2 flex-shrink-0">
         <div>
-          <h2 className="text-2xl font-bold">实验流程</h2>
-          <p className="text-muted-foreground text-sm">实验进程的详情设计</p>
+          <h2 className="text-2xl font-bold">实验流程(Schedule)</h2>
+          <p className="text-muted-foreground text-sm">对模拟实验的实验流程进行设计</p>
         </div>
       </div>
 

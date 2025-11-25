@@ -77,7 +77,7 @@ export default function HomePage() {
             </h1>
             <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-6xl font-bold tracking-tighter text-primary">Society Zero Universe</h3>
             <p className="mx-auto mb-6 sm:mb-10 max-w-2xl text-pretty text-sm sm:text-base md:text-lg lg:text-xl leading-relaxed text-gray-300">
-            本平台设计的AI智能体可由不同的大语言模型（LLMs）驱动，具备复杂的认知能力。针对社科研究，可以模拟不同社交网络中的意见领袖、模拟消费者/企业/政府等不同角色、模拟不同人格特质的个体。每个智能体都能进行推理、记忆，并基于自身状态（如情绪、目标）的变化做出决策，贴近现实的动态与不确定性。
+            一个面向社科领域的直观、可交互实验平台，用户可以接入ChatGPT、Deepseek V3等通用大语言模型，以及任何垂类学科大模型进行自然语言交互进行模拟仿真。
             </p>
 
             <div className="mb-16 ">

@@ -10,6 +10,7 @@ export interface ModelSummary {
 	timeout?: number | null
 	metadata: Record<string, unknown>
 	hasApiKey: boolean
+	apiKey?: string | null
 }
 
 export interface ModelUpsertPayload {

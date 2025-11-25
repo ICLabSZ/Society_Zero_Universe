@@ -95,7 +95,7 @@ export function BasicExperimentContent() {
       <div className="flex-1 flex flex-col justify-center">
         <div className="mb-6 sm:mb-8 text-center">
           <div className="inline-flex items-center justify-center mb-3">
-            <img src="/logo/logob.png" alt="Logo" className="w-20 h-20 sm:w-24 sm:h-24 lg:w-27 lg:h-27" />
+            <img src="/logo/ologo.png" alt="Logo" className="w-20 h-20 sm:w-24 sm:h-24 lg:w-27 lg:h-27" />
           </div>
           <h1 className="text-xl sm:text-2xl font-bold mb-2">
             <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
