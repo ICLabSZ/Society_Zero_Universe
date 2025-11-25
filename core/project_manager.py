@@ -227,3 +227,38 @@ class ProjectManager:
         except Exception as exc:  # pragma: no cover - 防御
             logger.error("Failed to delete project directory for %s: %s", project_id, exc)
             raise
+
+    @staticmethod
+    async def get_all_projects() -> list:
+        """
+        获取所有项目（不进行用户隔离）
+
+        Returns:
+            所有项目的列表
+        """
+        try:
+            project_root = Path(__file__).resolve().parent.parent
+            projects_dir = project_root / "data" / "projects"
+
+            if not projects_dir.exists():
+                return []
+
+            all_projects = []
+            for project_path in projects_dir.iterdir():
+                if not project_path.is_dir():
+                    continue
+
+                project_id = project_path.name
+
+                # 获取项目元数据
+                metadata = await ProjectManager.get_project_metadata(project_id)
+                if metadata:
+                    all_projects.append(metadata)
+
+            # 按最后更新时间排序
+            all_projects.sort(key=lambda x: x.get("last_updated", 0), reverse=True)
+            return all_projects
+
+        except Exception as e:
+            logger.error(f"Error getting all projects: {e}")
+            return []

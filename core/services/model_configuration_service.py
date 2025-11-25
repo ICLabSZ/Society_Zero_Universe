@@ -5,7 +5,7 @@
 """
 
 from __future__ import annotations
-
+import os
 import json
 import logging
 import threading
@@ -188,11 +188,11 @@ class ModelConfigurationService:
         model_id = "system_llm"
         config = ModelConfig(
             model_id=model_id,
-            name="Qwen3-30B-A3B",
+            name=os.getenv('OPENAI_MODEL'),
             model_type="llm",
-            base_url=raw.get("LLM_BASE_URL", ""),
-            model=raw.get("LLM_MODEL", ""),
-            api_key=raw.get("LLM_API_KEY"),
+            base_url=os.getenv('OPENAI_BASE_URL'),
+            model=os.getenv('OPENAI_MODEL'),
+            api_key=os.getenv('OPENAI_API_KEY'),
             concurrency=self._safe_int(raw.get("LLM_CONCURRENCY")),
             timeout=self._safe_float(raw.get("LLM_TIMEOUT")),
             metadata={"source": "builtin"},

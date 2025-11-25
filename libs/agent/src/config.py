@@ -43,7 +43,7 @@ def load_llm_config(path: Optional[str] = None) -> LLMConfig:
         with candidate.open("rb") as f:
             config_data = tomllib.load(f).get("llm", {})
 
-    base_url = env_base or config_data.get("base_url", "http://127.0.0.1:11434/v1")
+    base_url = env_base or config_data.get("base_url", os.getenv('OPENAI_BASE_URL'))
     model = env_model or config_data.get("model", "gpt-4o-mini")
     api_key = env_key or config_data.get("api_key", "")
 

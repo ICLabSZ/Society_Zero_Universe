@@ -6,7 +6,7 @@
 
 按照resource_management_design.md重构：移除全局状态，采用依赖注入。
 """
-
+import os
 import uuid
 import math
 import asyncio
@@ -74,9 +74,9 @@ async def ollama_embed(texts: List[str], dimensions: int = 512) -> Dict[str, Any
         for text in texts:
             response = await asyncio.to_thread(
                 ollama.embeddings,
-                model="nomic-embed-text",
+                model=os.getenv('EMBEDDING_MODEL'),
                 prompt=text,
-                options={"host": "http://172.31.198.119:11434"}
+                options={"host": os.getenv('EMBEDDING_BASE_URL')}
             )
             embeddings.append(response["embedding"])
             
@@ -458,34 +458,7 @@ class Memory:
     async def _evaluate_importance(self, content: str, memory_type: str) -> float:
         """使用LLM评估记忆重要性"""
         if not self.llm_call:
-            # 如果没有LLM调用函数，使用启发式规则
             return 3.0  # 默认moderate重要性
-
-        # ⚠️ 临时调整：高并发实验中关闭记忆重要性评估的 LLM 调用，固定返回默认分值
-        # try:
-        #     prompt = f"""请评估以下{memory_type}记忆的重要性，使用0-5的评分标准，其中3表示中等重要性。
-        #
-        # 记忆内容: {content}
-        #
-        # 评估标准:
-        # - 0-1: 非常不重要，日常琐事
-        # - 2-3: 一般重要性，常规信息  
-        # - 4-5: 非常重要，关键信息或深刻洞见
-        #
-        # 请只返回一个0-5之间的数字评分。"""
-        #     response = await self.llm_call({
-        #         "messages": [
-        #             {"role": "system", "content": "你是一个记忆重要性评估专家。"},
-        #             {"role": "user", "content": prompt}
-        #         ]
-        #     })
-        #     content_text = response.get("content", "3.0")
-        #     score = float(content_text.strip())
-        #     return max(0.0, min(5.0, score))
-        # except Exception as e:
-        #     logger.error(f"Error evaluating importance: {e}")
-        #     return 3.0
-
         return 3.0  # 默认重要性
 
     def export_memories(self) -> List[Dict[str, Any]]:

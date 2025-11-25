@@ -1,10 +1,5 @@
 """
 环境类型只读 API 路由。
-
-提供：
-- GET /api/environments/types         -> 列出可用环境类型（简要信息）
-- GET /api/environments/{type}/schema -> 返回指定类型的 config/state JSON Schema
-- GET /api/environments/schemas       -> 聚合返回所有环境类型的完整 schema
 """
 from __future__ import annotations
 

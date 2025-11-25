@@ -10,7 +10,6 @@ export interface Project {
 	id: string
 	name: string
 	description?: string
-	user_id?: string
 	created_at: number
 	last_updated: number
 	updated_at?: number
@@ -64,7 +63,6 @@ export class ProjectService {
 			id,
 			name: raw?.name || (id ? `项目 ${String(id).slice(-8)}` : "未命名项目"),
 			description: raw?.description,
-			user_id: raw?.user_id,  // 添加用户ID字段
 			created_at: createdAt,
 			last_updated: updatedAt,
 			updated_at: updatedAt,
@@ -308,47 +306,7 @@ export class ProjectService {
 		}
 	}
 
-		/**
-		 * 自动生成对话标题（非流式）
-		 */
-	async autoTitleConversation(
-		projectId: string,
-		conversationId: string
-	): Promise<string> {
-		try {
-			const response = await apiClient.post(
-				`${apiPrefix}/projects/${projectId}/chat/auto-title`,
-				{ conversation_id: conversationId }
-			)
 
-			const result = response.data
-
-			if (result?.type === "title_complete" && result?.title) {
-				if (result.success !== true) {
-					console.warn(
-						"自动生成对话标题未能持久化",
-						result.error || "未知原因"
-					)
-				}
-				return result.title as string
-			}
-
-			if (result?.type === "error") {
-				throw new Error(result.error || "自动命名失败")
-			}
-
-			throw new Error("自动命名失败")
-		} catch (error) {
-			if (isNetworkError(error)) {
-				console.warn("自动生成对话标题失败：后端不可用")
-			} else {
-				console.error("自动生成对话标题失败:", error)
-			}
-			throw error
-		}
-	}
-
-	// 移除项目自动命名功能
 
 	/**
 	 * 删除项目

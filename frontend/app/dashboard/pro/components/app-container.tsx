@@ -728,9 +728,8 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 
 	useEffect(() => {
 		const isProProjectsPage = pathname === "/dashboard/pro"
-		const isBasicProjectsPage = pathname === "/dashboard/basic"
-		const isProjectsPage = isProProjectsPage || isBasicProjectsPage || pathname === "/projects"
-		const isProjectDetail = pathname.startsWith("/dashboard/pro/project/") || pathname.startsWith("/dashboard/basic/project/") || pathname.startsWith("/project/")
+		const isProjectsPage = isProProjectsPage || pathname === "/projects"
+		const isProjectDetail = pathname.startsWith("/dashboard/pro/project/") || pathname.startsWith("/project/")
 		const hasActiveProject =
 			state.currentProjectId && state.currentProjectId !== DEFAULT_PROJECT_ID
 
@@ -835,10 +834,12 @@ function AppLayout({ showInitializingDialog = false }: { showInitializingDialog?
 
 		return (
 			<div className='h-screen bg-background text-foreground font-sans flex flex-col' style={{ height: '100dvh' }}>
-				{/* 全局头部 */}
-				<div className='flex-shrink-0'>
-					<GlobalHeader />
-				</div>
+				{/* 只在非移动端显示全局头部，避免与移动端导航重复 */}
+				{!isMobile && (
+					<div className='flex-shrink-0'>
+						<GlobalHeader />
+					</div>
+				)}
 
 				{/* 主内容区域 */}
 				<div className='flex-1 min-h-0 overflow-y-auto'>

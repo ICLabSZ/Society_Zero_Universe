@@ -3,20 +3,15 @@
 import { useState, useEffect } from "react"
 import { Sidebar } from "@/app/sidebar/page"
 import { useSidebar } from "@/lib/sidebar-context"
-import { ProtectedRoute } from "@/app/users/protected-route"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
-import { Menu, Rocket, Settings, FlaskConical, Component, Store, LibraryBig, Activity, Search, HelpCircle, BadgeInfo } from "lucide-react"
+import { Menu, Rocket, FlaskConical, Component, ClipboardList } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { UserAvatar } from "@/components/ui/user-avatar"
-import { useAuth } from "@/app/login/context"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 
 function MobileSidebar({ setSidebarOpen }: { setSidebarOpen: (open: boolean) => void }) {
-  const { user, isAdmin } = useAuth()
   const router = useRouter()
 
   const handleNavigation = (href: string) => {
@@ -60,6 +55,7 @@ function MobileSidebar({ setSidebarOpen }: { setSidebarOpen: (open: boolean) => 
           开始实验
         </button>
 
+        {/* 实验空间三个功能直接显示 */}
         <button
           onClick={() => {
             console.log('实验管理 button clicked');
@@ -83,98 +79,12 @@ function MobileSidebar({ setSidebarOpen }: { setSidebarOpen: (open: boolean) => 
           onClick={() => handleNavigation("/tools/survey")}
           className="w-full justify-start h-10 px-4 hover:bg-gray-800 flex items-center text-gray-300 hover:text-white"
         >
-          <BadgeInfo className="h-4 w-4 mr-3" />
+          <ClipboardList className="h-4 w-4 mr-3" />
           问卷调查
-        </button>
-
-        <button
-          onClick={() => handleNavigation("/tools/model_lib")}
-          className="w-full justify-start h-10 px-4 hover:bg-gray-800 flex items-center text-gray-300 hover:text-white"
-        >
-          <Store className="h-4 w-4 mr-3" />
-          了解大模型
-        </button>
-
-        <button
-          onClick={() => handleNavigation("/tools/datasets_lib")}
-          className="w-full justify-start h-10 px-4 hover:bg-gray-800 flex items-center text-gray-300 hover:text-white"
-        >
-          <LibraryBig className="h-4 w-4 mr-3" />
-          数据集
-        </button>
-
-        <button
-          onClick={() => window.open("http://172.31.226.59:8000/SocialBot/", "_blank")}
-          className="w-full justify-start h-10 px-4 hover:bg-gray-800 flex items-center text-gray-300 hover:text-white"
-        >
-          <Activity className="h-4 w-4 mr-3" />
-          InfoPulse
-        </button>
-
-        <button
-          onClick={() => handleNavigation("/tools/schoolar_navigation")}
-          className="w-full justify-start h-10 px-4 hover:bg-gray-800 flex items-center text-gray-300 hover:text-white"
-        >
-          <Search className="h-4 w-4 mr-3" />
-          论文助手
-        </button>
-
-        <button
-          onClick={() => handleNavigation("/tools/help_center")}
-          className="w-full justify-start h-10 px-4 hover:bg-gray-800 flex items-center text-gray-300 hover:text-white"
-        >
-          <BadgeInfo className="h-4 w-4 mr-3" />
-          帮助中心
-        </button>
-
-        <button
-          onClick={() => handleNavigation("/tools/faq")}
-          className="w-full justify-start h-10 px-4 hover:bg-gray-800 flex items-center text-gray-300 hover:text-white"
-        >
-          <HelpCircle className="h-4 w-4 mr-3" />
-          常见问题
         </button>
       </nav>
 
-      {/* User Profile */}
-      <div className="p-2 border-t border-gray-700">
-        {user ? (
-          <button
-            onClick={() => handleNavigation("/dashboard/user_info")}
-            className="flex items-center hover:bg-gray-800 rounded-lg p-2 cursor-pointer transition-colors w-full text-left"
-          >
-            <UserAvatar user={user} size="md" className="flex-shrink-0" />
-            <div className="ml-3 overflow-hidden">
-              <p className="text-sm font-medium text-gray-100 truncate">
-                {user.name}
-              </p>
-              <p className="text-xs text-gray-400 truncate">
-                {user.email}
-              </p>
-            </div>
-          </button>
-        ) : (
-          <button
-            onClick={() => handleNavigation("/login")}
-            className="flex items-center hover:bg-gray-800 rounded-lg p-2 cursor-pointer transition-colors w-full text-left"
-          >
-            <Avatar className="h-8 w-8 flex-shrink-0">
-              <AvatarFallback className="bg-gray-600 text-white">
-                ?
-              </AvatarFallback>
-            </Avatar>
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-100 truncate">
-                未登录
-              </p>
-              <p className="text-xs text-gray-400 truncate">
-                点击登录
-              </p>
-            </div>
-          </button>
-        )}
       </div>
-    </div>
   )
 }
 
@@ -242,8 +152,6 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
 
 export default function DashboardLayoutProvider({ children }: { children: React.ReactNode }) {
   return (
-    <ProtectedRoute>
-      <DashboardLayout>{children}</DashboardLayout>
-    </ProtectedRoute>
+    <DashboardLayout>{children}</DashboardLayout>
   )
 }

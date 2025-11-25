@@ -25,54 +25,23 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 
-async def verify_project_ownership(project_id: str, request: Request) -> bool:
-    """验证用户是否拥有项目的访问权限"""
-    try:
-        # 从请求状态中获取用户ID
-        user_id = getattr(request.state, 'user_id', None)
-
-        if not user_id:
-            raise HTTPException(status_code=401, detail="用户未认证")
-
-        # 获取项目元数据
-        metadata = await ProjectManager.get_project_metadata(project_id)
-
-        if not metadata:
-            raise HTTPException(status_code=404, detail=f"项目 {project_id} 不存在")
-
-        # 检查项目所有者
-        if metadata.get("user_id") != user_id:
-            raise HTTPException(status_code=403, detail="无权访问此项目")
-
-        return True
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"验证项目权限失败: {e}")
-        raise HTTPException(status_code=500, detail="验证项目权限失败")
+# 已移除项目所有权验证 - 不再进行用户隔离
 
 
 @router.get("")
 async def list_projects(request: Request):
-    """获取当前用户的项目列表"""
+    """获取所有项目列表（不进行用户隔离）"""
     try:
-        # 从请求状态中获取用户ID
-        user_id = getattr(request.state, 'user_id', None)
-
-        if not user_id:
-            raise HTTPException(status_code=401, detail="用户未认证")
-
-        # 使用 ProjectManager 获取用户项目
-        user_projects = await ProjectManager.get_user_projects(user_id)
+        # 使用 ProjectManager 获取所有项目
+        all_projects = await ProjectManager.get_all_projects()
 
         # 转换为响应格式
         projects = []
-        for metadata in user_projects:
+        for metadata in all_projects:
             project_id = metadata.get("project_id", "")
             projects.append({
                 "id": project_id,
                 "name": metadata.get("name", f"项目 {project_id[-8:]}"),
-                "user_id": metadata.get("user_id"),
                 "is_default_name": metadata.get("is_default_name", True),
                 "created_at": metadata.get("created_at", 0),
                 "last_updated": metadata.get("last_updated", 0),
@@ -89,27 +58,20 @@ async def list_projects(request: Request):
 
 @router.post("")
 async def create_project(request: Request):
-    """创建新项目"""
+    """创建新项目（不进行用户隔离）"""
     try:
-        # 从请求状态中获取用户ID
-        user_id = getattr(request.state, 'user_id', None)
-
-        if not user_id:
-            raise HTTPException(status_code=401, detail="用户未认证")
-
         # 生成新的项目ID
         project_id = f"project_{uuid.uuid4().hex[:8]}"
 
-        # 创建项目元数据 - 传递用户ID
+        # 创建项目元数据 - 不传递用户ID
         metadata = await ProjectManager.create_project_metadata(
-            project_id, f"项目 {project_id[-8:]}", user_id
+            project_id, f"项目 {project_id[-8:]}", None
         )
 
         if metadata:
             return {
                 "project_id": metadata["project_id"],
                 "name": metadata["name"],
-                "user_id": metadata["user_id"],
                 "is_default_name": metadata["is_default_name"],
                 "created_at": metadata["created_at"],
                 "last_updated": metadata["last_updated"],
@@ -132,9 +94,6 @@ async def get_project_status(
     deps: CommonDependencies = Depends(),
 ):
     """获取项目状态"""
-    # 验证项目权限
-    await verify_project_ownership(project_id, request)
-
     stats = deps.agent_manager.get_stats()
     return {
         "project_id": project_id,
@@ -152,21 +111,15 @@ async def update_project(
 ):
     """更新项目元数据（如名称、描述等）"""
     try:
-        # 验证项目权限
-        await verify_project_ownership(project_id, request)
-
-        # 获取用户ID用于名称唯一性检查
-        user_id = getattr(request.state, 'user_id', None)
-
         # 更新项目名称
         if "name" in payload:
             name = payload["name"]
             if not name or not isinstance(name, str) or not name.strip():
                 raise HTTPException(status_code=400, detail="项目名称不能为空")
 
-            # 检查名称是否已被其他项目使用（限制在同一用户范围内）
+            # 检查名称是否已被其他项目使用（全局检查）
             name_exists = await ProjectManager.check_project_name_exists(
-                name.strip(), exclude_project_id=project_id, user_id=user_id
+                name.strip(), exclude_project_id=project_id, user_id=None
             )
             if name_exists:
                 raise HTTPException(
@@ -186,7 +139,6 @@ async def update_project(
         return {
             "project_id": metadata["project_id"],
             "name": metadata["name"],
-            "user_id": metadata.get("user_id"),
             "is_default_name": metadata.get("is_default_name", False),
             "created_at": metadata.get("created_at", 0),
             "last_updated": metadata.get("last_updated", 0),
@@ -208,9 +160,6 @@ async def clear_conversation(
 ):
     """清空指定项目的对话记录"""
     try:
-        # 验证项目权限
-        await verify_project_ownership(project_id, request)
-
         success = await deps.agent_manager.clear_conversation(project_id)
         return {
             "success": success,
@@ -229,9 +178,6 @@ async def delete_project(
     space_manager = Depends(get_space_manager),
 ):
     """删除指定项目并清理其沙箱与资源。"""
-
-    # 验证项目权限
-    await verify_project_ownership(project_id, request)
 
     exists = await ProjectManager.project_exists(project_id)
     if not exists:

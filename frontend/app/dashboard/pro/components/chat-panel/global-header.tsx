@@ -92,7 +92,7 @@ export function GlobalHeader({
 					{hasProject && (
 						<Button
 							variant='ghost'
-							onClick={() => router.push("/dashboard/pro")}
+							onClick={() => router.push("/")}
 							className='h-8 sm:h-9 rounded-lg px-2 sm:px-3 text-xs sm:text-sm text-white transition-colors hover:bg-accent/60 hover:text-foreground'
 							title='返回项目列表'
 						>

@@ -22,7 +22,6 @@ from fastapi.responses import StreamingResponse, FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from api.core.dependencies import CommonDependencies, get_space_manager
-from api.routers.model_configs import get_current_user_id
 from core.experiments import ExperimentPreparationResult, ExperimentSpecification
 from core.space_manager import SpaceError, SpaceManager, SpaceManagerError
 from simengine.streaming import StreamingMessage
@@ -471,13 +470,12 @@ async def _prepare_experiment(
     project_id: str,
     request: ExperimentRequest,
     space_manager: SpaceManager,
-    user_id: str,
 ) -> ExperimentPreparationResult:
     try:
         return await space_manager.prepare_experiment(
             project_id,
             specification=_build_specification(request),
-            user_id=user_id,
+            user_id=None,
         )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -515,13 +513,11 @@ async def prepare_experiment(
     body: ExperimentRequest,
     deps: CommonDependencies = Depends(),
     space_manager: SpaceManager = Depends(get_space_manager),
-    user_id: str = Depends(get_current_user_id),
 ) -> ExperimentPreparationResponse:
     result = await _prepare_experiment(
         project_id=deps.project_id,
         request=body,
         space_manager=space_manager,
-        user_id=user_id,
     )
     return ExperimentPreparationResponse(
         experiment_id=result.experiment_id,
@@ -537,13 +533,11 @@ async def create_experiment(
     body: ExperimentRequest,
     deps: CommonDependencies = Depends(),
     space_manager: SpaceManager = Depends(get_space_manager),
-    user_id: str = Depends(get_current_user_id),
 ) -> ExperimentResponse:
     result = await _prepare_experiment(
         project_id=deps.project_id,
         request=body,
         space_manager=space_manager,
-        user_id=user_id,
     )
     return ExperimentResponse(experiment_id=result.experiment_id, experiment_name=result.experiment_name)
 

@@ -1,10 +1,8 @@
-import type React from "react"
 import type { Metadata, Viewport } from "next"
 import "./globals.css"
-import { AuthProvider } from "@/app/login/context"
-import { SidebarProvider } from "@/lib/sidebar-context"
-import 'highlight.js/styles/github-dark.css'
 import { Inter } from "next/font/google"
+import 'highlight.js/styles/github-dark.css'
+import ClientLayout from "./client-layout"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -28,9 +26,7 @@ export default function RootLayout({
   return (
     <html lang="zh" className="h-full">
       <body className="h-full m-0 p-0 overflow-x-hidden font-sans">
-        <SidebarProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </SidebarProvider>
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   )

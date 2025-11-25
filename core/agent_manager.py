@@ -213,38 +213,9 @@ class AgentManager:
         instructions = SOCIETY0_INSTRUCTIONS
 
         llm = LiteLLMService(
-            # base_url="http://172.31.198.110:30000/v1",
-            # api_key="empty",
-            # model="qwen3-30b",
-
-            # base_url="https://cloud.infini-ai.com/maas/v1",
-            # api_key="sk-mgaxjx2vt3yantar",
-            # model="glm-4.6",
-
-            # base_url="https://api-inference.modelscope.cn/v1",
-            # api_key="ms-b5948a3d-4c66-44eb-8bc1-fdf3e5c34479",
-            # model="Qwen/Qwen3-235B-A22B",
-            # extra_body={
-            #     "enable_thinking": False
-            # }
-
-            # base_url="https://api.siliconflow.cn/v1/",
-            # api_key="sk-vhzerlbzweeltitrunokhxxphckzfeyfzmzvbrjhoexzflcr",
-            # model="zai-org/GLM-4.6",
-            # extra_body={
-            #     "enable_thinking": False
-            # }
-
-          # base_url="https://api.agicto.cn/v1",
-            # api_key="sk-RIjCybqWxNiKB53kcrpqWghzKnlKwBB2H7XwPkutFXiz5c4K",
-            # model="deepseek-v3.1",
-            # extra_body={
-            #     "enable_thinking": False
-            # },
-            # supports_strict_mode=False,  # DeepSeek API 不支持 strict mode
-            base_url="https://open.bigmodel.cn/api/coding/paas/v4/",
-            api_key="5151d81f81584938be4ab607e84c112b.8hDoAAl7wq5QDuZb",
-            model="glm-4.6",
+            base_url=os.getenv('OPENAI_BASE_URL'),
+            api_key=os.getenv('OPENAI_API_KEY'),
+            model=os.getenv('OPENAI_MODEL')
             extra_body={
                 "enable_thinking": False
             },

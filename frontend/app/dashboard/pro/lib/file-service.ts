@@ -220,7 +220,7 @@ export class FileService {
  */
 export function createFileService(projectId: string): FileService {
 	return new FileService({
-		apiBaseUrl: process.env.NEXT_PUBLIC_API_URL || "http://172.31.198.123:8000",
+		apiBaseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
 		projectId,
 	})
 }

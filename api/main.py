@@ -65,8 +65,7 @@ from core.services.secrets_service import SecretsService
 from pydantic import ConfigDict
 from pydantic._internal import _config as _pydantic_config
 
-## 组件依赖pro版后端实现
-from api.components.auth_middleware import AuthMiddleware
+## 组件依赖pro版后端实现 - 已移除用户隔离
 
 _original_prepare_config = _pydantic_config.prepare_config
 logger = logging.getLogger(__name__)
@@ -237,22 +236,16 @@ app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://172.31.198.110:3000",
-        "http://172.31.198.66:3000",
-        "http://172.31.226.176:3000",
-        "http://172.31.226.56:3000",
         "http://127.0.0.1:3000",
         "http://localhost:3000",
-        "http://172.31.198.123:3000",
+        "http://127.0.0.1",
+        "http://localhost",
 
     ],  # 允许所有来源，更灵活地支持各种开发环境
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# 添加认证中间件
-app.add_middleware(AuthMiddleware)
 
 # 注册路由 - 使用 /api/pro 前缀
 app.include_router(health_router, prefix="/api/pro")

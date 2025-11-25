@@ -605,84 +605,83 @@ export function ExperimentWorkflowModal({
 				)}
 
 				<DialogFooter className={cn(
-					'space-x-2',
-					isMobile ? 'flex-shrink-0 flex-row gap-1 px-4 pb-6 pt-4 border-t' : 'flex-shrink-0 px-6 py-4 border-t'
+					'flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2',
+					isMobile ? 'flex-shrink-0 gap-1 px-4 pb-6 pt-4 border-t' : 'flex-shrink-0 px-6 py-4 border-t'
 				)}>
-					{step === "review" && (
-						<Button
-							variant='outline'
-							type='button'
-							onClick={onBack}
-							disabled={isSubmitting}
-							className={cn(isMobile ? 'px-2 py-1.5 h-8 text-xs' : '')}
-						>
-							返回
-						</Button>
+					{step === "select" && (
+						<div className={cn('flex w-full sm:w-auto justify-between sm:space-x-2', isMobile ? 'gap-1' : '')}>
+							<Button
+								variant='ghost'
+								type='button'
+								onClick={onClose}
+								disabled={isSubmitting}
+								className={cn(isMobile ? 'px-3 py-1.5 h-8 text-xs flex-1' : '')}
+							>
+								取消
+							</Button>
+							<Button
+								type='button'
+								onClick={onNext}
+								disabled={disableNext || isLoadingOptions || isPreparing}
+								className={cn(isMobile ? 'px-3 py-1.5 h-8 text-xs flex-1' : '')}
+							>
+								{isPreparing ? (
+									<>
+										<Loader2 className={cn('animate-spin mr-1', isMobile ? 'h-3 w-3' : 'h-4 w-4')} />
+										准备中
+									</>
+								) : (
+									"下一步"
+								)}
+							</Button>
+						</div>
 					)}
-					<Button
-						variant='ghost'
-						type='button'
-						onClick={onClose}
-						disabled={isSubmitting}
-						className={cn(isMobile ? 'hidden' : '')}
-					>
-						取消
-					</Button>
-				{step === "select" ? (
-					<div className={cn(isMobile ? 'flex justify-between w-full' : 'space-x-2')}>
-						<Button
-							variant='ghost'
-							type='button'
-							onClick={onClose}
-							disabled={isSubmitting}
-							className={cn(isMobile ? 'px-3 py-1.5 h-8 text-xs' : '')}
-						>
-							取消
-						</Button>
-						<Button
-							type='button'
-							onClick={onNext}
-							disabled={disableNext || isLoadingOptions || isPreparing}
-							className={cn(isMobile ? 'px-3 py-1.5 h-8 text-xs' : '')}
-						>
-							{isPreparing ? (
-								<>
-									<Loader2 className={cn('animate-spin mr-1', isMobile ? 'h-3 w-3' : 'h-4 w-4')} />
-									准备中
-								</>
-							) : (
-								"下一步"
-							)}
-						</Button>
-					</div>
-				) : (
-					<>
-						{onTrialRun && (
+					{step === "review" && (
+						<>
 							<Button
 								variant='outline'
 								type='button'
-								onClick={onTrialRun}
+								onClick={onBack}
+								disabled={isSubmitting}
+								className={cn(isMobile ? 'px-2 py-1.5 h-8 text-xs' : '')}
+							>
+								返回
+							</Button>
+							<Button
+								variant='ghost'
+								type='button'
+								onClick={onClose}
+								disabled={isSubmitting}
+								className={cn(isMobile ? 'px-2 py-1.5 h-8 text-xs' : '')}
+							>
+								取消
+							</Button>
+							{onTrialRun && (
+								<Button
+									variant='outline'
+									type='button'
+									onClick={onTrialRun}
+									disabled={isSubmitting || disableNext}
+								>
+									Trial Run
+								</Button>
+							)}
+							<Button
+								type='button'
+								onClick={onConfirm}
 								disabled={isSubmitting || disableNext}
 							>
-								Trial Run
+								{isSubmitting ? (
+									<>
+										<Loader2 className='animate-spin mr-2 h-4 w-4' />
+										创建中
+									</>
+								) : (
+									"创建并运行"
+								)}
 							</Button>
-						)}
-						<Button
-							type='button'
-							onClick={onConfirm}
-							disabled={isSubmitting || disableNext}
-						>
-							{isSubmitting ? (
-								<>
-									<Loader2 className='animate-spin mr-2 h-4 w-4' />
-									创建中
-								</>
-							) : (
-								"创建并运行"
-							)}
-						</Button>
-					</>
-				)}
+						</>
+					)}
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

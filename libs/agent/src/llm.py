@@ -2,39 +2,12 @@ from openai import AsyncClient
 from typing import List, Dict, Any, AsyncGenerator
 import json
 import time
+import os
 
 
-# DEFAULT_BASE_URL = "http://172.31.198.66:30000/v1"
-# DEFAULT_BASE_URL = "http://100.73.125.61:30000/v1"
-# DEFAULT_MODEL = "qwen3-32b"
-
-
-# DEFAULT_API_KEY = "sk-y3B08w7KXgTfPWBPelFQBLokWEvrluqMGMYbNibFvqnxO7uR"
-# DEFAULT_BASE_URL = "https://api.moonshot.cn/v1"
-# DEFAULT_MODEL = "kimi-k2-turbo-preview"
-
-
-# DEFAULT_BASE_URL = "https://open.bigmodel.cn/api/paas/v4/"
-# DEFAULT_MODEL = "glm-4.5-air"
-# DEFAULT_API_KEY = "2dcd795f45ac478e9dac21a7d316aa1c.Fparw9E1lpOWMtEY"
-
-
-DEFAULT_BASE_URL = "https://api.siliconflow.cn/v1/"
-DEFAULT_API_KEY = "sk-vhzerlbzweeltitrunokhxxphckzfeyfzmzvbrjhoexzflcr"
-DEFAULT_MODEL = "Qwen/Qwen3-30B-A3B-Instruct-2507"
-# DEFAULT_MODEL = "Qwen/Qwen3-32B"
-
-
-# DEFAULT_API_KEY = "sk-y3B08w7KXgTfPWBPelFQBLokWEvrluqMGMYbNibFvqnxO7uR"
-
-# DEFAULT_BASE_URL = "http://172.31.198.110:30000/v1"
-# DEFAULT_MODEL = "qwen3-30b"
-
-
-# DEFAULT_API_KEY = "sk-a2b98530789449189f26394f0fb666bc"
-# DEFAULT_BASE_URL="https://dashscope.aliyuncs.co/m/compatible-mode/v1"
-# DEFAULT_MODEL = "qwen3-30b-a3b-instruct-2507"
-
+DEFAULT_BASE_URL = os.getenv('OPENAI_BASE_URL')
+DEFAULT_API_KEY = os.getenv('OPENAI_API_KEY')
+DEFAULT_MODEL = os.getenv('OPENAI_MODEL')
 
 class LLMClient:
     """A client to interact with the LLM."""

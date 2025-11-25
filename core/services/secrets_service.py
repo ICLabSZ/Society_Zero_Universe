@@ -4,7 +4,7 @@
 目前配置被硬编码在服务内部，未来可以轻松扩展为从主机环境变量、
 HashiCorp Vault 或其他配置中心读取。
 """
-
+import os
 from typing import Dict, List
 
 
@@ -25,19 +25,18 @@ class SecretsService:
         """
         # LLM 配置 - 暂时写死一套配置
         self._llm_config = {
-            "LLM_BASE_URL": "http://172.31.198.123:4000/",
-            # "LLM_MODEL": "qwen3-30b",
-            "LLM_MODEL": "openai/qwen3-30b",
-            "LLM_API_KEY": "sk-1234",
+            "LLM_BASE_URL": os.getenv('OPENAI_BASE_URL'),
+            "LLM_MODEL": os.getenv('OPENAI_MODEL'),
+            "LLM_API_KEY": os.getenv('OPENAI_API_KEY'),
             "LLM_CONCURRENCY": "1000",
             "LLM_TIMEOUT": "6000",
         }
 
         # Embedding 配置
         self._embedding_config = {
-            "EMBEDDING_BASE_URL": "http://172.31.198.110:11434/v1",
-            "EMBEDDING_MODEL": "nomic-embed-text",
-            "EMBEDDING_API_KEY": "ollama",
+            "EMBEDDING_BASE_URL": os.getenv('OPENAI_BASE_URL'),
+            "EMBEDDING_MODEL": os.getenv('EMBEDDING_MODEL'),
+            "EMBEDDING_API_KEY": os.getenv('EMBEDDING_API_KEY'),
             "EMBEDDING_CONCURRENCY": "100",
         }
 

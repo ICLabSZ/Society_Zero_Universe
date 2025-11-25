@@ -194,46 +194,6 @@ class SpacePlugin(BasePlugin):
     ) -> Dict[str, Any]:
         return await self._call_space(self._space.run_script, filename=filename)
 
-    # @plugin_tool(description="初始化新的仿真实验", tags=("experiments",))
-    # async def setup_experiment(
-    #     self,
-    #     description: str,
-    #     config_template: Dict[str, Any],
-    #     custom_script_files: Optional[Iterable[str]] = None,
-    #     ctx: Optional[PluginToolCallContext] = None,
-    # ) -> str:
-    #     print(
-    #         "[space-plugin-debug] custom_script_files=",
-    #         custom_script_files,
-    #         "type=",
-    #         type(custom_script_files),
-    #     )
-    #     scripts = []
-    #     if isinstance(custom_script_files, str):
-    #         scripts = [custom_script_files]
-    #     elif custom_script_files:
-    #         scripts = list(custom_script_files)
-
-    #     experiment_id = await self._call_space(
-    #         self._space.setup_experiment,
-    #         description=description,
-    #         config_template=config_template,
-    #         custom_script_files=scripts,
-    #     )
-    #     await self._record_snapshot(ctx, {"last_experiment": experiment_id})
-    #     return experiment_id
-
-    # @plugin_tool(description="启动实验并返回任务信息", tags=("experiments", "execution"))
-    # async def run_experiment(
-    #     self,
-    #     experiment_id: str,
-    #     steps: int = 10,
-    #     ctx: Optional[PluginToolCallContext] = None,
-    # ) -> Dict[str, Any]:
-    #     task = await self._call_space(self._space.run_experiment, experiment_id=experiment_id, steps=steps)
-    #     await self._record_snapshot(ctx, {"last_run": task})
-    #     return task
-
     @plugin_tool(description="查询实验状态", tags=("experiments",), hint="正在查询实验状态：{experiment_id}...")
     async def get_experiment_status(
         self,
